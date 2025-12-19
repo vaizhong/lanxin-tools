@@ -1,0 +1,155 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in {
+  animation: slide-in 0.3s ease-out;
+}
+
+@layer base {
+  * {
+    @apply border-gray-200;
+  }
+
+  html {
+    @apply antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  body {
+    @apply bg-white text-black;
+    @apply min-h-screen;
+  }
+
+  /* 标题字体粗细 */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-bold tracking-tight;
+  }
+
+  /* 按钮样式重置 */
+  button {
+    @apply font-medium tracking-wide;
+  }
+
+  /* 链接样式 */
+  a {
+    @apply transition-colors duration-150;
+  }
+
+  /* 输入框样式 */
+  input, textarea, select {
+    @apply transition-all duration-150;
+  }
+}
+
+@layer components {
+  /* 自定义按钮 */
+  .btn {
+    @apply px-4 py-2 font-medium tracking-wide transition-all duration-150;
+  }
+
+  .btn-primary {
+    @apply bg-black text-white hover:bg-gray-800;
+  }
+
+  .btn-secondary {
+    @apply border border-gray-300 hover:border-black;
+  }
+
+  /* 卡片 */
+  .card {
+    @apply border border-gray-200 hover:border-black transition-all;
+  }
+
+  /* 输入框 */
+  .input {
+    @apply w-full px-4 py-2 border border-gray-300 focus:border-black focus:ring-0 transition-all;
+  }
+}
+
+@layer utilities {
+  /* 文字平衡 */
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* 紧凑间距 */
+  .space-compact > * + * {
+    margin-top: 0.5rem;
+  }
+
+  /* 网格间隙 */
+  .grid-compact {
+    @apply grid gap-3;
+  }
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAFAFA;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D4D4D4;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A3A3A3;
+}
+
+/* Firefox滚动条 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #D4D4D4 #FAFAFA;
+}
+
+/* 选中文本 */
+::selection {
+  background-color: #000000;
+  color: #FFFFFF;
+}
+
+::-moz-selection {
+  background-color: #000000;
+  color: #FFFFFF;
+}
+
+/* 去除焦点outline，用border代替 */
+:focus-visible {
+  @apply outline-none ring-0;
+}
+
+/* Leaflet地图样式修复 */
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  z-index: 0;
+}
+
+.leaflet-container a {
+  color: #0078A8;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: #000;
+}
+

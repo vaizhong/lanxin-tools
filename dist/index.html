@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Primary Meta Tags -->
+    <title>LanXin Tools - Excel, PDF, Image, Map Online Tools</title>
+    <meta name="title" content="LanXin Tools - Excel, PDF, Image, Map Online Tools" />
+    <meta name="description" content="Professional online document processing tools for Excel, PDF, images, and maps. All operations are performed locally in your browser for maximum security." />
+    <meta name="keywords" content="Excel tools,PDF tools,image processing,document converter,online tools,free tools,data security,browser tools" />
+    <meta name="author" content="Document Processing Tools" />
+    <meta name="robots" content="index, follow" />
+    <meta name="language" content="English, Chinese" />
+    <meta name="revisit-after" content="7 days" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tools.lanxin.me/" />
+    <meta property="og:title" content="LanXin Tools - Excel, PDF, Image, Map Online Tools" />
+    <meta property="og:description" content="Professional online document processing tools for Excel, PDF, images, and maps. All operations are performed locally in your browser for maximum security." />
+    <meta property="og:image" content="https://tools.lanxin.me/og-image.png" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://tools.lanxin.me/" />
+    <meta property="twitter:title" content="LanXin Tools - Excel, PDF, Image, Map Online Tools" />
+    <meta property="twitter:description" content="Professional online document processing tools for Excel, PDF, images, and maps. All operations are performed locally in your browser for maximum security." />
+    <meta property="twitter:image" content="https://tools.lanxin.me/og-image.png" />
+    
+    <!-- Alternate Languages -->
+    <link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/?lang=zh" />
+    <link rel="alternate" hreflang="en" href="https://tools.lanxin.me/?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/" />
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://tools.lanxin.me/" />
+    
+    <!-- Inline script to update meta tags based on URL parameter -->
+    <script>
+      (function() {
+        // 检测URL参数中的语言
+        const params = new URLSearchParams(window.location.search);
+        const lang = params.get('lang') || (localStorage.getItem('language') || 'en');
+        const isZh = lang === 'zh';
+        
+        // SEO数据
+        const seoData = {
+          zh: {
+            title: '蓝心工具 - Excel、PDF、图片、地图在线处理工具',
+            description: '专业的在线文档处理工具集，支持Excel拆分合并、PDF处理、图片编辑、地图工具等。所有操作在浏览器本地完成，数据安全有保障。',
+            keywords: 'Excel工具,PDF工具,图片处理,文档转换,在线工具,免费工具,数据安全,浏览器工具',
+            ogLocale: 'zh_CN'
+          },
+          en: {
+            title: 'LanXin Tools - Excel, PDF, Image, Map Online Tools',
+            description: 'Professional online document processing tools for Excel, PDF, images, and maps. All operations are performed locally in your browser for maximum security.',
+            keywords: 'Excel tools,PDF tools,image processing,document converter,online tools,free tools,data security,browser tools',
+            ogLocale: 'en_US'
+          }
+        };
+        
+        const data = isZh ? seoData.zh : seoData.en;
+        
+        // 更新HTML lang属性
+        document.documentElement.setAttribute('lang', isZh ? 'zh-CN' : 'en');
+        
+        // 更新title
+        document.title = data.title;
+        
+        // 更新meta标签的辅助函数
+        function updateMeta(name, content, attribute) {
+          attribute = attribute || 'name';
+          let meta = document.querySelector('meta[' + attribute + '="' + name + '"]');
+          if (!meta) {
+            meta = document.createElement('meta');
+            meta.setAttribute(attribute, name);
+            document.head.appendChild(meta);
+          }
+          meta.setAttribute('content', content);
+        }
+        
+        // 更新所有meta标签
+        updateMeta('title', data.title);
+        updateMeta('description', data.description);
+        updateMeta('keywords', data.keywords);
+            updateMeta('og:title', data.title, 'property');
+            updateMeta('og:description', data.description, 'property');
+            updateMeta('og:url', 'https://tools.lanxin.me/', 'property');
+            updateMeta('og:image', 'https://tools.lanxin.me/og-image.png', 'property');
+            updateMeta('og:locale', data.ogLocale, 'property');
+            updateMeta('twitter:title', data.title, 'property');
+            updateMeta('twitter:description', data.description, 'property');
+            updateMeta('twitter:url', 'https://tools.lanxin.me/', 'property');
+            updateMeta('twitter:image', 'https://tools.lanxin.me/og-image.png', 'property');
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-4e798adc.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/react-vendor-db618d47.js">
+    <link rel="modulepreload" crossorigin href="/assets/pdf-vendor-2f639bcd.js">
+    <link rel="modulepreload" crossorigin href="/assets/image-vendor-1035222f.js">
+    <link rel="modulepreload" crossorigin href="/assets/map-vendor-7f9f6f67.js">
+    <link rel="stylesheet" href="/assets/index-ee4a55d2.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    
+  </body>
+</html>
+
+

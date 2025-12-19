@@ -1,0 +1,439 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <!-- 首页 -->
+  <url>
+    <loc>https://tools.lanxin.me/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/" />
+  </url>
+  
+  <!-- 工具页面 -->
+  <url>
+    <loc>https://tools.lanxin.me/tools/splitter</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/splitter?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/splitter?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/splitter" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/merger</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/merger?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/merger?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/merger" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/converter</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/converter?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/converter?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/converter" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/dedup</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/dedup?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/dedup?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/dedup" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/cleaner</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/cleaner?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/cleaner?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/cleaner" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/compare</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/compare?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/compare?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/compare" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/filter</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/filter?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/filter?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/filter" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/categorizer</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/categorizer?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/categorizer?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/categorizer" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/vlookup</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/vlookup?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/vlookup?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/vlookup" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/columns</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/columns?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/columns?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/columns" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/template</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/template?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/template?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/template" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/validator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/validator?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/validator?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/validator" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/qrcode</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/qrcode?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/qrcode?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/qrcode" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/generator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/generator?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/generator?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/generator" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/calculator</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/calculator?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/calculator?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/calculator" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/csv-viewer</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/csv-viewer?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/csv-viewer?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/csv-viewer" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/text-diff</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/text-diff?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/text-diff?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/text-diff" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/pdf-merger</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/pdf-merger?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/pdf-merger?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/pdf-merger" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/pdf-splitter</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/pdf-splitter?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/pdf-splitter?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/pdf-splitter" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/pdf-to-image</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/pdf-to-image?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/pdf-to-image?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/pdf-to-image" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-to-pdf</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-to-pdf?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-to-pdf?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-to-pdf" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/pdf-watermark</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/pdf-watermark?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/pdf-watermark?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/pdf-watermark" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/pdf-encrypt</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/pdf-encrypt?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/pdf-encrypt?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/pdf-encrypt" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/pdf-pages</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/pdf-pages?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/pdf-pages?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/pdf-pages" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/pdf-bookmarks</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/pdf-bookmarks?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/pdf-bookmarks?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/pdf-bookmarks" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/pdf-annotations</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/pdf-annotations?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/pdf-annotations?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/pdf-annotations" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/pdf-metadata</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/pdf-metadata?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/pdf-metadata?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/pdf-metadata" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/html-to-pdf</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/html-to-pdf?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/html-to-pdf?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/html-to-pdf" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/markdown-to-pdf</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/markdown-to-pdf?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/markdown-to-pdf?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/markdown-to-pdf" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-compressor</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-compressor?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-compressor?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-compressor" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-converter</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-converter?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-converter?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-converter" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-cropper</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-cropper?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-cropper?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-cropper" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-merger</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-merger?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-merger?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-merger" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-watermark</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-watermark?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-watermark?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-watermark" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-resizer</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-resizer?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-resizer?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-resizer" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-rotate</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-rotate?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-rotate?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-rotate" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-border</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-border?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-border?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-border" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/gif-maker</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/gif-maker?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/gif-maker?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/gif-maker" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-filter</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-filter?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-filter?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-filter" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-color-picker</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-color-picker?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-color-picker?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-color-picker" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-exif</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-exif?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-exif?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-exif" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-compare</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-compare?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-compare?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-compare" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-mosaic</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-mosaic?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-mosaic?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-mosaic" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/image-collage</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/image-collage?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/image-collage?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/image-collage" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/coordinate-converter</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/coordinate-converter?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/coordinate-converter?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/coordinate-converter" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/distance-measurement</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/distance-measurement?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/distance-measurement?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/distance-measurement" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/map-annotation</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/map-annotation?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/map-annotation?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/map-annotation" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/geocoding</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/geocoding?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/geocoding?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/geocoding" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/reverse-geocoding</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/reverse-geocoding?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/reverse-geocoding?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/reverse-geocoding" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/map-screenshot</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/map-screenshot?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/map-screenshot?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/map-screenshot" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/geofence</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/geofence?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/geofence?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/geofence" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/route-planner</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/route-planner?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/route-planner?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/route-planner" />
+  </url>
+  <url>
+    <loc>https://tools.lanxin.me/tools/heatmap</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://tools.lanxin.me/tools/heatmap?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.lanxin.me/tools/heatmap?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.lanxin.me/tools/heatmap" />
+  </url>
+</urlset>
