@@ -17,25 +17,27 @@ import type {
 } from './types'
 import type { PageSize } from '../html-to-pdf/types'
 import { PAGE_SIZES } from '../html-to-pdf/types'
+import { useTranslation } from '../../i18n'
 
 export default function MarkdownToPdf() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
   const previewRef = useRef<HTMLDivElement>(null)
 
   // 状态管理
   const [settings, setSettings] = useState<MarkdownToPdfSettings>({
-    markdown: `# Markdown转PDF示例
+    markdown: `# Markdown to PDF Example
 
-这是一个**Markdown**文档示例。
+This is a **Markdown** document example.
 
-## 功能特性
+## Features
 
-- 支持标准Markdown语法
-- 代码高亮
-- 表格支持
-- 数学公式（LaTeX）
+- Support standard Markdown syntax
+- Code highlighting
+- Table support
+- Math formulas (LaTeX)
 
-## 代码示例
+## Code Example
 
 \`\`\`javascript
 function hello() {
@@ -43,22 +45,22 @@ function hello() {
 }
 \`\`\`
 
-## 表格示例
+## Table Example
 
-| 列1 | 列2 | 列3 |
-|-----|-----|-----|
-| 数据1 | 数据2 | 数据3 |
-| 数据4 | 数据5 | 数据6 |
+| Column 1 | Column 2 | Column 3 |
+|----------|----------|----------|
+| Data 1 | Data 2 | Data 3 |
+| Data 4 | Data 5 | Data 6 |
 
-## 引用
+## Quote
 
-> 这是一段引用文字
+> This is a quote text
 
-## 列表
+## List
 
-1. 第一项
-2. 第二项
-3. 第三项
+1. First item
+2. Second item
+3. Third item
 `,
     outputFormat: 'pdf',
     pageSize: 'a4',
@@ -245,7 +247,7 @@ function hello() {
 
     if (headings.length === 0) return html
 
-    let tocHTML = '<div class="toc"><h2>目录</h2><ul>'
+    let tocHTML = '<div class="toc"><h2>Table of Contents</h2><ul>'
     let currentLevel = 0
 
     headings.forEach((heading, index) => {
@@ -484,7 +486,7 @@ function hello() {
       {/* Markdown输入 */}
       <div className="bg-white border border-gray-200 rounded-lg p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-medium">Markdown内容</h3>
+          <h3 className="font-medium">Markdown Content</h3>
           <div className="flex gap-2">
             <button
               onClick={() => setPreviewMode('markdown')}
@@ -495,7 +497,7 @@ function hello() {
               }`}
             >
               <Code className="w-4 h-4 inline mr-1" />
-              编辑
+              Edit
             </button>
             <button
               onClick={() => setPreviewMode('html')}
@@ -516,7 +518,7 @@ function hello() {
             value={settings.markdown}
             onChange={(e) => updateSettings({ markdown: e.target.value })}
             className="w-full h-96 px-3 py-2 border border-gray-300 rounded font-mono text-sm"
-            placeholder="输入Markdown内容..."
+            placeholder="Enter Markdown content..."
           />
         ) : (
           <div
@@ -533,12 +535,12 @@ function hello() {
 
       {/* 输出格式和设置 */}
       <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h3 className="font-medium mb-4">输出设置</h3>
+        <h3 className="font-medium mb-4">Output Settings</h3>
 
         <div className="space-y-6">
           {/* 输出格式 */}
           <div>
-            <label className="block text-sm font-medium mb-2">输出格式</label>
+            <label className="block text-sm font-medium mb-2">Output Format</label>
             <div className="grid grid-cols-2 gap-2">
               {(['pdf', 'html'] as OutputFormat[]).map((format) => (
                 <button
@@ -704,7 +706,7 @@ function hello() {
                       : 'bg-white border-gray-300 hover:border-blue-500'
                   }`}
                 >
-                  {theme === 'default' ? '默认' : theme === 'github' ? 'GitHub' : theme === 'dark' ? '暗色' : '自定义'}
+                  {theme === 'default' ? 'Default' : theme === 'github' ? 'GitHub' : theme === 'dark' ? 'Dark' : 'Custom'}
                 </button>
               ))}
             </div>
@@ -713,12 +715,12 @@ function hello() {
           {/* 自定义CSS */}
           {settings.theme === 'custom' && (
             <div>
-              <label className="block text-sm font-medium mb-2">自定义CSS</label>
+              <label className="block text-sm font-medium mb-2">Custom CSS</label>
               <textarea
                 value={settings.customCSS}
                 onChange={(e) => updateSettings({ customCSS: e.target.value })}
                 className="w-full h-32 px-3 py-2 border border-gray-300 rounded font-mono text-sm"
-                placeholder="输入自定义CSS样式..."
+                placeholder="Enter custom CSS styles..."
               />
             </div>
           )}
@@ -816,7 +818,7 @@ function hello() {
               <iframe
                 src={result.blobUrl}
                 className="w-full h-96 border border-gray-200 rounded"
-                title="PDF预览"
+                title={t('ui.common.pdfPreview')}
               />
             </div>
           )}
@@ -825,7 +827,7 @@ function hello() {
               <iframe
                 src={result.blobUrl}
                 className="w-full h-96 border border-gray-200 rounded"
-                title="HTML预览"
+                title={t('ui.common.htmlPreview')}
               />
             </div>
           )}

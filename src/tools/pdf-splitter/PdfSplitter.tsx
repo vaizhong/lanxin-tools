@@ -5,6 +5,7 @@ import * as pdfjsLib from 'pdfjs-dist'
 import JSZip from 'jszip'
 import type { SplitMode, PdfPage, PageRange, SplitProgress, SplitResultData } from './types'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 // 配置 PDF.js worker - 使用本地文件
 pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs'
@@ -27,6 +28,7 @@ export default function PdfSplitter() {
   
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   // 生成唯一ID
   const generateId = () => `range_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
@@ -39,7 +41,7 @@ export default function PdfSplitter() {
       const canvas = document.createElement('canvas')
       const context = canvas.getContext('2d')
       
-      if (!context) throw new Error('无法创建Canvas上下文')
+      if (!context) throw new Error('Failed to create canvas context')
       
       canvas.height = viewport.height
       canvas.width = viewport.width
@@ -64,12 +66,12 @@ export default function PdfSplitter() {
     if (!selectedFile) return
 
     if (selectedFile.type !== 'application/pdf') {
-      showError('文件类型错误', '只能上传PDF文件')
+      showError(t('ui.common.fileTypeError'), 'Only PDF files are allowed')
       return
     }
 
     if (selectedFile.size > 100 * 1024 * 1024) {
-      showError('文件过大', '文件大小不能超过100MB')
+      showError(t('ui.common.fileTooLarge'), 'File size cannot exceed 100MB')
       return
     }
 
@@ -108,14 +110,14 @@ export default function PdfSplitter() {
         ))
       }
 
-      success('文件加载成功', [
-        { label: '总页数', value: totalPages },
-        { label: '文件名', value: selectedFile.name }
+      success('File loaded successfully', [
+        { label: t('ui.common.totalPages'), value: totalPages },
+        { label: 'File Name', value: selectedFile.name }
       ])
 
     } catch (err) {
       console.error('加载PDF失败:', err)
-      showError('加载失败', (err as Error).message || '无法读取PDF文件')
+      showError('Load failed', (err as Error).message || 'Failed to read PDF file')
       setFile(null)
     } finally {
       setLoading(false)
@@ -158,7 +160,7 @@ export default function PdfSplitter() {
       id: generateId(),
       start: 1,
       end: Math.min(10, pages.length),
-      name: `范围 ${ranges.length + 1}`
+      name: `Range ${ranges.length + 1}`
     }
     setRanges([...ranges, newRange])
     // 清除之前的拆分结果
@@ -217,20 +219,20 @@ export default function PdfSplitter() {
       const filesCount = Math.ceil(totalPages / pagesPerFile)
       return {
         filesCount,
-        description: `将生成 ${filesCount} 个文件，每个文件包含 ${pagesPerFile} 页（最后一个文件可能较少）`
+        description: `Will generate ${filesCount} files, each containing ${pagesPerFile} pages (last file may have fewer)`
       }
     } else if (splitMode === 'by-range') {
       return {
         filesCount: ranges.length,
-        description: `将生成 ${ranges.length} 个文件，按指定范围拆分`
+        description: `Will generate ${ranges.length} files, split by specified ranges`
       }
     } else {
       const selectedCount = pages.filter(p => p.selected).length
       return {
         filesCount: selectedCount > 0 ? 1 : 0,
         description: selectedCount > 0 
-          ? `将提取 ${selectedCount} 个选中的页面到一个文件` 
-          : '请选择要提取的页面'
+          ? `Will extract ${selectedCount} selected pages into one file` 
+          : 'Please select pages to extract'
       }
     }
   }
@@ -244,13 +246,13 @@ export default function PdfSplitter() {
     if (splitMode === 'extract') {
       const selectedPages = pages.filter(p => p.selected)
       if (selectedPages.length === 0) {
-        showError('未选择页面', '请至少选择一个页面')
+        showError('No pages selected', 'Please select at least one page')
         return
       }
     }
 
     if (splitMode === 'by-range' && ranges.length === 0) {
-      showError('未添加范围', '请至少添加一个页面范围')
+        showError('No ranges added', 'Please add at least one page range')
       return
     }
 
@@ -338,11 +340,11 @@ export default function PdfSplitter() {
 
       setProgress(prev => ({ ...prev, status: 'completed' }))
 
-      success('拆分成功', [
-        { label: '生成文件', value: filesToCreate.length },
-        { label: '原始页数', value: totalPages },
-        { label: 'ZIP大小', value: formatFileSize(zipBlob.size) }
-      ], '拆分完成，点击下载按钮保存ZIP文件')
+      success('Split successful', [
+        { label: 'Files Generated', value: filesToCreate.length },
+        { label: 'Original Pages', value: totalPages },
+        { label: 'ZIP Size', value: formatFileSize(zipBlob.size) }
+      ], 'Split complete, click download button to save ZIP file')
 
     } catch (err) {
       console.error('拆分失败:', err)
@@ -351,7 +353,7 @@ export default function PdfSplitter() {
         status: 'error',
         error: (err as Error).message 
       }))
-      showError('拆分失败', (err as Error).message || '未知错误')
+      showError('Split failed', (err as Error).message || t('ui.common.unknownError'))
     }
   }
 
@@ -373,10 +375,10 @@ export default function PdfSplitter() {
           <label htmlFor="pdf-upload" className="cursor-pointer">
             <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
             <p className="text-lg font-medium text-gray-900 mb-2">
-              点击上传PDF文件
+              {t('ui.common.clickToUpload')}
             </p>
             <p className="text-sm text-gray-500">
-              支持单个PDF文件，不超过100MB
+              Support single PDF file, max 100MB
             </p>
           </label>
         </div>
@@ -386,7 +388,7 @@ export default function PdfSplitter() {
       {loading && (
         <div className="text-center py-12">
           <Loader2 className="h-12 w-12 text-blue-600 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">正在加载PDF...</p>
+          <p className="text-gray-600">{t('ui.common.loading')}</p>
         </div>
       )}
 
@@ -399,7 +401,7 @@ export default function PdfSplitter() {
               <div>
                 <h3 className="font-medium text-gray-900">{file.name}</h3>
                 <p className="text-sm text-gray-500 mt-1">
-                  共 {pages.length} 页 · {(file.size / (1024 * 1024)).toFixed(2)} MB
+                  {t('ui.common.totalPages')}: {pages.length} · {(file.size / (1024 * 1024)).toFixed(2)} MB
                 </p>
               </div>
               <button
@@ -410,14 +412,14 @@ export default function PdfSplitter() {
                 }}
                 className="text-sm text-gray-600 hover:text-black transition-colors"
               >
-                重新上传
+                {t('ui.common.reset')}
               </button>
             </div>
           </div>
 
           {/* 拆分模式选择 */}
           <div className="space-y-4">
-            <h3 className="text-lg font-bold">拆分方式</h3>
+            <h3 className="text-lg font-bold">Split Mode</h3>
             
             <div className="grid grid-cols-3 gap-3">
               <button
@@ -438,9 +440,9 @@ export default function PdfSplitter() {
                 `}
               >
                 <Scissors className="h-5 w-5 mb-2" />
-                <div className="font-medium text-sm">按页数拆分</div>
+                <div className="font-medium text-sm">Split by Pages</div>
                 <div className={`text-xs mt-1 ${splitMode === 'by-pages' ? 'text-gray-300' : 'text-gray-500'}`}>
-                  每N页一个文件
+                  N pages per file
                 </div>
               </button>
 
@@ -462,9 +464,9 @@ export default function PdfSplitter() {
                 `}
               >
                 <List className="h-5 w-5 mb-2" />
-                <div className="font-medium text-sm">按范围拆分</div>
+                <div className="font-medium text-sm">Split by Range</div>
                 <div className={`text-xs mt-1 ${splitMode === 'by-range' ? 'text-gray-300' : 'text-gray-500'}`}>
-                  指定页面范围
+                  Specify page ranges
                 </div>
               </button>
 
@@ -486,9 +488,9 @@ export default function PdfSplitter() {
                 `}
               >
                 <CheckSquare className="h-5 w-5 mb-2" />
-                <div className="font-medium text-sm">提取页面</div>
+                <div className="font-medium text-sm">Extract Pages</div>
                 <div className={`text-xs mt-1 ${splitMode === 'extract' ? 'text-gray-300' : 'text-gray-500'}`}>
-                  选择要提取的页面
+                  Select pages to extract
                 </div>
               </button>
             </div>
@@ -499,7 +501,7 @@ export default function PdfSplitter() {
             {splitMode === 'by-pages' && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  每个文件包含页数
+                  Pages per File
                 </label>
                 <input
                   type="number"
@@ -524,19 +526,19 @@ export default function PdfSplitter() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-sm font-medium text-gray-700">
-                    页面范围
+                    Page Ranges
                   </label>
                   <button
                     onClick={addRange}
                     className="text-sm text-blue-600 hover:text-blue-700"
                   >
-                    + 添加范围
+                    + Add Range
                   </button>
                 </div>
 
                 {ranges.length === 0 && (
                   <p className="text-sm text-gray-500 text-center py-4">
-                    点击"添加范围"开始配置
+                    Click "Add Range" to start configuration
                   </p>
                 )}
 
@@ -549,7 +551,7 @@ export default function PdfSplitter() {
                       value={range.start}
                       onChange={(e) => updateRange(range.id, 'start', parseInt(e.target.value) || 1)}
                       className="w-24 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                      placeholder="起始页"
+                      placeholder="Start Page"
                     />
                     <span className="text-gray-500">-</span>
                     <input
@@ -559,16 +561,16 @@ export default function PdfSplitter() {
                       value={range.end}
                       onChange={(e) => updateRange(range.id, 'end', parseInt(e.target.value) || 1)}
                       className="w-24 px-3 py-2 border border-gray-300 rounded-md text-sm"
-                      placeholder="结束页"
+                      placeholder="End Page"
                     />
                     <span className="text-sm text-gray-500 flex-1">
-                      ({range.end - range.start + 1} 页)
+                      ({range.end - range.start + 1} {t('ui.common.pages')})
                     </span>
                     <button
                       onClick={() => removeRange(range.id)}
                       className="text-sm text-red-600 hover:text-red-700"
                     >
-                      删除
+                      {t('ui.common.delete')}
                     </button>
                   </div>
                 ))}
@@ -583,13 +585,13 @@ export default function PdfSplitter() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-sm font-medium text-gray-700">
-                    选择要提取的页面
+                    Select Pages to Extract
                   </label>
                   <button
                     onClick={toggleSelectAll}
                     className="text-sm text-blue-600 hover:text-blue-700"
                   >
-                    {pages.every(p => p.selected) ? '取消全选' : '全选'}
+                    {pages.every(p => p.selected) ? 'Deselect All' : 'Select All'}
                   </button>
                 </div>
 
@@ -619,7 +621,7 @@ export default function PdfSplitter() {
             {splitMode !== 'extract' && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  输出文件名模式
+                  Output File Name Pattern
                 </label>
                 <input
                   type="text"
@@ -636,7 +638,7 @@ export default function PdfSplitter() {
                   placeholder="page_{start}-{end}"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                  可用变量：{'{start}'} {'{end}'} {'{index}'}
+                  Available variables: {'{start}'} {'{end}'} {'{index}'}
                 </p>
               </div>
             )}
@@ -645,7 +647,7 @@ export default function PdfSplitter() {
             {progress.status === 'processing' && (
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-700">正在拆分...</span>
+                  <span className="text-gray-700">{t('ui.common.processing')}</span>
                   <span className="text-gray-500">
                     {progress.current} / {progress.total}
                   </span>
@@ -656,8 +658,8 @@ export default function PdfSplitter() {
                     style={{ width: `${(progress.current / progress.total) * 100}%` }}
                   />
                 </div>
-                <p className="text-sm text-gray-600">
-                  当前: {progress.currentFileName}
+                  <p className="text-sm text-gray-600">
+                  Current: {progress.currentFileName}
                 </p>
               </div>
             )}
@@ -667,12 +669,12 @@ export default function PdfSplitter() {
               <div className="bg-green-50 border border-green-200 rounded-lg p-4">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <h4 className="font-medium text-green-900 mb-2">✓ 拆分完成</h4>
+                    <h4 className="font-medium text-green-900 mb-2">✓ Split Complete</h4>
                     <div className="grid grid-cols-2 gap-2 text-sm text-green-800">
-                      <div>生成文件: {splitResult.fileCount} 个</div>
-                      <div>原始页数: {splitResult.totalPages} 页</div>
-                      <div className="col-span-2">ZIP大小: {formatFileSize(splitResult.fileSize)}</div>
-                      <div className="col-span-2 font-medium">文件名: {splitResult.fileName}</div>
+                      <div>Files Generated: {splitResult.fileCount}</div>
+                      <div>Original Pages: {splitResult.totalPages}</div>
+                      <div className="col-span-2">ZIP Size: {formatFileSize(splitResult.fileSize)}</div>
+                      <div className="col-span-2 font-medium">File Name: {splitResult.fileName}</div>
                     </div>
                   </div>
                 </div>
@@ -687,7 +689,7 @@ export default function PdfSplitter() {
                   className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
                 >
                   <Download className="h-5 w-5" />
-                  下载拆分后的文件 (ZIP)
+                  {t('ui.common.download')} Split Files (ZIP)
                 </button>
               ) : (
                 <button
@@ -701,12 +703,12 @@ export default function PdfSplitter() {
                   {progress.status === 'processing' ? (
                     <>
                       <Loader2 className="h-5 w-5 animate-spin" />
-                      拆分中...
+                      {t('ui.common.processing')}
                     </>
                   ) : (
                     <>
                       <Download className="h-5 w-5" />
-                      开始拆分 ({previewInfo.filesCount} 个文件)
+                      Start Split ({previewInfo.filesCount} files)
                     </>
                   )}
                 </button>
@@ -717,7 +719,7 @@ export default function PdfSplitter() {
           {/* 页面预览网格 */}
           {pages.length > 0 && (
             <div className="space-y-4">
-              <h3 className="text-lg font-bold">页面预览</h3>
+              <h3 className="text-lg font-bold">Page Preview</h3>
               <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
                 {pages.slice(0, 20).map((page) => (
                   <div
@@ -736,14 +738,14 @@ export default function PdfSplitter() {
                       </div>
                     )}
                     <div className="text-xs text-center py-1 bg-gray-50 border-t border-gray-200">
-                      第 {page.pageNumber} 页
+                      {t('ui.common.page')} {page.pageNumber}
                     </div>
                   </div>
                 ))}
               </div>
               {pages.length > 20 && (
                 <p className="text-sm text-gray-500 text-center">
-                  仅显示前 20 页缩略图，共 {pages.length} 页
+                  Showing first 20 page thumbnails, total {pages.length} {t('ui.common.pages')}
                 </p>
               )}
             </div>

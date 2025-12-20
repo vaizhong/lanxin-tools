@@ -4,6 +4,7 @@ import * as pdfjsLib from 'pdfjs-dist'
 import JSZip from 'jszip'
 import type { ImageFormat, ImageQuality, DPI, PdfPageInfo, ConversionProgress, ConversionResultData } from './types'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 // 配置 PDF.js worker
 pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs'
@@ -27,6 +28,7 @@ export default function PdfToImage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   // 质量映射
   const getQualityValue = (q: ImageQuality): number => {
@@ -45,7 +47,7 @@ export default function PdfToImage() {
       const canvas = document.createElement('canvas')
       const context = canvas.getContext('2d')
       
-      if (!context) throw new Error('无法创建Canvas上下文')
+      if (!context) throw new Error('Failed to create canvas context')
       
       canvas.height = viewport.height
       canvas.width = viewport.width
@@ -58,7 +60,7 @@ export default function PdfToImage() {
       
       return canvas.toDataURL('image/png')
     } catch (err) {
-      console.error('生成缩略图失败:', err)
+      console.error('Failed to generate thumbnail:', err)
       return ''
     }
   }
@@ -70,12 +72,12 @@ export default function PdfToImage() {
     if (!selectedFile) return
 
     if (selectedFile.type !== 'application/pdf') {
-      showError('文件类型错误', '只能上传PDF文件')
+      showError(t('ui.common.fileTypeError'), 'Only PDF files are allowed')
       return
     }
 
     if (selectedFile.size > 100 * 1024 * 1024) {
-      showError('文件过大', '文件大小不能超过100MB')
+      showError(t('ui.common.fileTooLarge'), 'File size cannot exceed 100MB')
       return
     }
 
@@ -113,13 +115,13 @@ export default function PdfToImage() {
         ))
       }
 
-      success('PDF加载成功', [
-        { label: '总页数', value: totalPages },
-        { label: '文件名', value: selectedFile.name }
+      success('PDF loaded successfully', [
+        { label: t('ui.common.totalPages'), value: totalPages },
+        { label: 'File Name', value: selectedFile.name }
       ])
     } catch (err) {
       console.error('加载PDF失败:', err)
-      showError('加载失败', (err as Error).message || '无法加载PDF文件')
+      showError('Load failed', (err as Error).message || 'Failed to load PDF file')
     } finally {
       setLoading(false)
     }
@@ -167,7 +169,7 @@ export default function PdfToImage() {
     const selectedPages = includeAllPages ? pages : pages.filter(p => p.selected)
     
     if (selectedPages.length === 0) {
-      showError('未选择页面', '请至少选择一个页面进行转换')
+      showError('No pages selected', 'Please select at least one page to convert')
       return
     }
 
@@ -203,7 +205,7 @@ export default function PdfToImage() {
         const canvas = document.createElement('canvas')
         const context = canvas.getContext('2d')
         
-        if (!context) throw new Error('无法创建Canvas上下文')
+        if (!context) throw new Error('Failed to create canvas context')
         
         canvas.height = viewport.height
         canvas.width = viewport.width
@@ -302,10 +304,10 @@ export default function PdfToImage() {
           <label htmlFor="pdf-upload" className="cursor-pointer">
             <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
             <p className="text-lg font-medium text-gray-900 mb-2">
-              点击上传PDF文件
+              {t('ui.common.clickToUpload')} PDF file
             </p>
             <p className="text-sm text-gray-500">
-              支持单个PDF文件，不超过100MB
+              Support single PDF file, max 100MB
             </p>
           </label>
         </div>
@@ -532,7 +534,7 @@ export default function PdfToImage() {
                       {page.thumbnail && (
                         <img 
                           src={page.thumbnail} 
-                          alt={`页面 ${page.pageNumber}`}
+                          alt={t('ui.common.pageWithNumber').replace('{page}', String(page.pageNumber))}
                           className="absolute inset-0 w-full h-full object-contain"
                         />
                       )}
@@ -602,7 +604,7 @@ export default function PdfToImage() {
                   className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
                 >
                   <Download className="h-5 w-5" />
-                  下载图片文件 (ZIP)
+                  {t('ui.common.download')} Images (ZIP)
                 </button>
               ) : (
                 <button
@@ -616,12 +618,12 @@ export default function PdfToImage() {
                   {progress.status === 'processing' ? (
                     <>
                       <Loader2 className="h-5 w-5 animate-spin" />
-                      转换中...
+                      {t('ui.common.processing')}
                     </>
                   ) : (
                     <>
                       <ImageIcon className="h-5 w-5" />
-                      开始转换 ({includeAllPages ? pages.length : selectedCount} 页)
+                      Start Convert ({includeAllPages ? pages.length : selectedCount} {t('ui.common.pages')})
                     </>
                   )}
                 </button>
@@ -634,13 +636,13 @@ export default function PdfToImage() {
       {/* 使用提示 */}
       {!file && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="font-medium text-blue-900 mb-2">使用说明</h3>
+          <h3 className="font-medium text-blue-900 mb-2">{t('ui.common.instructionsTitle')}</h3>
           <ul className="space-y-1 text-sm text-blue-800">
-            <li>• 支持PNG、JPEG、WebP三种格式</li>
-            <li>• 可选择DPI（72/150/300）控制图片分辨率</li>
-            <li>• 转换后的图片会打包成ZIP文件下载</li>
-            <li>• JPEG格式不支持透明，可设置背景颜色</li>
-            <li>• 所有处理均在浏览器本地完成，不会上传到服务器</li>
+            <li>• Support PNG, JPEG, WebP formats</li>
+            <li>• Select DPI (72/150/300) to control image resolution</li>
+            <li>• Converted images will be packaged as ZIP file for download</li>
+            <li>• JPEG format does not support transparency, background color can be set</li>
+            <li>• {t('ui.common.allProcessingDoneLocally')}</li>
           </ul>
         </div>
       )}

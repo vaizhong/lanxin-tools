@@ -16,6 +16,7 @@ import type {
 } from './types'
 import { PRESET_SIZES } from './types'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 export default function ImageResizer() {
   const [images, setImages] = useState<ImageFile[]>([])
@@ -29,6 +30,7 @@ export default function ImageResizer() {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   const generateId = () => `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
 
@@ -47,7 +49,7 @@ export default function ImageResizer() {
 
     const validFiles = files.filter(file => {
       const isImage = file.type.startsWith('image/')
-      if (!isImage) showError('文件类型错误', `"${file.name}" 不是图片文件`)
+      if (!isImage) showError(t('ui.common.fileTypeError'), `"${file.name}" is not an image file`)
       return isImage
     })
 
@@ -67,7 +69,7 @@ export default function ImageResizer() {
     }
 
     setImages([...images, ...newImages])
-    success('图片已添加', [{ label: '数量', value: validFiles.length }])
+    success('Images added', [{ label: 'Count', value: validFiles.length }])
     if (fileInputRef.current) fileInputRef.current.value = ''
   }, [images, showError, success])
 
@@ -136,7 +138,7 @@ export default function ImageResizer() {
           canvas.toBlob(
             (blob) => {
               if (!blob) {
-                reject(new Error('调整失败'))
+                reject(new Error('Resize failed'))
                 return
               }
               const preview = canvas.toDataURL('image/png', settings.quality)
@@ -149,7 +151,7 @@ export default function ImageResizer() {
           reject(error)
         }
       }
-      img.onerror = () => reject(new Error('图片加载失败'))
+      img.onerror = () => reject(new Error('Image loading failed'))
       img.src = imageFile.preview
     })
   }
@@ -187,7 +189,7 @@ export default function ImageResizer() {
 
     setIsProcessing(false)
     const successCount = updatedImages.filter(img => img.status === 'completed').length
-    success('调整完成', [{ label: '成功', value: successCount }])
+    success('Resize complete', [{ label: t('ui.common.success'), value: successCount }])
   }
 
   const downloadSingle = (img: ImageFile) => {
@@ -253,26 +255,26 @@ export default function ImageResizer() {
         />
         <label htmlFor="image-upload" className="cursor-pointer">
           <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-          <p className="text-lg font-medium text-gray-900 mb-2">点击或拖拽上传图片</p>
-          <p className="text-sm text-gray-500">支持批量上传和调整</p>
+          <p className="text-lg font-medium text-gray-900 mb-2">{t('ui.common.clickToUpload')}</p>
+          <p className="text-sm text-gray-500">Support batch upload and resize</p>
         </label>
       </div>
 
       <div className="bg-white border border-gray-200 rounded-lg p-6">
         <div className="flex items-center gap-2 mb-4">
           <Settings className="h-5 w-5 text-gray-700" />
-          <h3 className="font-medium text-gray-900">调整设置</h3>
+          <h3 className="font-medium text-gray-900">Resize Settings</h3>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">调整模式</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Resize Mode</label>
             <div className="grid grid-cols-4 gap-2">
               {[
-                { value: 'percentage' as ResizeMode, label: '百分比' },
-                { value: 'fixed' as ResizeMode, label: '固定尺寸' },
-                { value: 'maxSize' as ResizeMode, label: '最大尺寸' },
-                { value: 'preset' as ResizeMode, label: '预设' }
+                { value: 'percentage' as ResizeMode, label: 'Percentage' },
+                { value: 'fixed' as ResizeMode, label: 'Fixed Size' },
+                { value: 'maxSize' as ResizeMode, label: 'Max Size' },
+                { value: 'preset' as ResizeMode, label: 'Preset' }
               ].map(({ value, label }) => (
                 <button
                   key={value}
@@ -291,7 +293,7 @@ export default function ImageResizer() {
           {settings.mode === 'percentage' && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                缩放比例 ({settings.percentage}%)
+                Scale ({settings.percentage}%)
               </label>
               <input
                 type="range"
@@ -308,22 +310,22 @@ export default function ImageResizer() {
           {settings.mode === 'fixed' && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">宽度（像素）</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Width (pixels)</label>
                 <input
                   type="number"
                   value={settings.width || ''}
                   onChange={(e) => setSettings({ ...settings, width: parseInt(e.target.value) || undefined })}
-                  placeholder="宽度"
+                  placeholder="Width"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">高度（像素）</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Height (pixels)</label>
                 <input
                   type="number"
                   value={settings.height || ''}
                   onChange={(e) => setSettings({ ...settings, height: parseInt(e.target.value) || undefined })}
-                  placeholder="高度"
+                  placeholder="Height"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                 />
               </div>
@@ -333,22 +335,22 @@ export default function ImageResizer() {
           {settings.mode === 'maxSize' && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">最大宽度</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Max Width</label>
                 <input
                   type="number"
                   value={settings.maxWidth || ''}
                   onChange={(e) => setSettings({ ...settings, maxWidth: parseInt(e.target.value) || undefined })}
-                  placeholder="最大宽度"
+                  placeholder="Max Width"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">最大高度</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Max Height</label>
                 <input
                   type="number"
                   value={settings.maxHeight || ''}
                   onChange={(e) => setSettings({ ...settings, maxHeight: parseInt(e.target.value) || undefined })}
-                  placeholder="最大高度"
+                  placeholder="Max Height"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                 />
               </div>
@@ -360,7 +362,7 @@ export default function ImageResizer() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 <div className="flex items-center gap-2">
                   <Maximize2 size={16} />
-                  <span>常用尺寸</span>
+                  <span>Common Sizes</span>
                 </div>
               </label>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -386,7 +388,7 @@ export default function ImageResizer() {
                 onChange={(e) => setSettings({ ...settings, maintainAspectRatio: e.target.checked })}
                 className="rounded"
               />
-              保持宽高比
+              Maintain Aspect Ratio
             </label>
           )}
         </div>
@@ -394,7 +396,7 @@ export default function ImageResizer() {
 
       {images.length > 0 && (
         <div className="bg-white border border-gray-200 rounded-lg p-4">
-          <h3 className="font-medium mb-3">图片列表 ({images.length} 张)</h3>
+          <h3 className="font-medium mb-3">Image List ({images.length})</h3>
           <div className="space-y-2">
             {images.map(img => (
               <div key={img.id} className="flex items-center gap-3 p-2 bg-gray-50 rounded">
@@ -439,12 +441,12 @@ export default function ImageResizer() {
           {isProcessing ? (
             <>
               <Loader2 className="h-5 w-5 animate-spin" />
-              调整中...
+              {t('ui.common.processing')}
             </>
           ) : (
             <>
               <Maximize2 className="h-5 w-5" />
-              开始调整
+              {t('ui.common.startResize')}
             </>
           )}
         </button>
@@ -456,20 +458,20 @@ export default function ImageResizer() {
             className="flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300 transition-colors font-medium"
           >
             <Download className="h-5 w-5" />
-            下载全部
+            {t('ui.common.downloadAll')}
           </button>
         )}
       </div>
 
       {images.length === 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="font-medium text-blue-900 mb-2">使用说明</h3>
+          <h3 className="font-medium text-blue-900 mb-2">{t('ui.common.instructionsTitle')}</h3>
           <ul className="space-y-1 text-sm text-blue-800">
-            <li>• 支持批量调整多张图片尺寸</li>
-            <li>• 4种调整模式：百分比、固定尺寸、最大尺寸、预设</li>
-            <li>• 可选择保持或不保持宽高比</li>
-            <li>• 6种常用尺寸预设（1080P、2K、4K等）</li>
-            <li>• 所有处理均在浏览器本地完成</li>
+            <li>• Support batch resize of multiple images</li>
+            <li>• 4 resize modes: percentage, fixed size, max size, preset</li>
+            <li>• Choose to maintain or not maintain aspect ratio</li>
+            <li>• 6 common size presets (1080P, 2K, 4K, etc.)</li>
+            <li>• {t('ui.common.allProcessingDoneLocallyBrowser')}</li>
           </ul>
         </div>
       )}

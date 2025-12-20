@@ -6,6 +6,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { Upload, Info, Trash2, Download, Edit2, Save, X } from 'lucide-react'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import type { ImageFile, ExifData, ExifEditData, ExifResult } from './types'
 
 // 简化的EXIF读取（使用FileReader和二进制解析）
@@ -13,6 +14,7 @@ import type { ImageFile, ExifData, ExifEditData, ExifResult } from './types'
 
 export default function ImageExif() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // 状态管理
@@ -270,12 +272,12 @@ export default function ImageExif() {
               className="text-red-600 hover:text-red-700 flex items-center gap-1 text-sm"
             >
               <Trash2 className="w-4 h-4" />
-              清空
+              {t('ui.common.clear')}
             </button>
           </div>
           <img
             src={imageFile.preview}
-            alt="预览"
+            alt={t('ui.common.imagePreview')}
             className="max-w-full h-auto rounded border border-gray-200"
             style={{ maxHeight: '400px' }}
           />
@@ -405,7 +407,7 @@ export default function ImageExif() {
             <div className="mt-4">
               <img
                 src={result.blobUrl}
-                alt="处理后"
+                alt={t('ui.common.processedImage')}
                 className="max-w-full h-auto rounded border border-gray-200"
                 style={{ maxHeight: '200px' }}
               />

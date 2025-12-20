@@ -431,7 +431,7 @@ export default function ImageFilter() {
     link.download = `filtered_images_${Date.now()}.zip`
     link.click()
 
-    success('下载成功', [{ label: '文件数', value: `${results.length} 张` }])
+    success(t('ui.common.downloadSuccess'), [{ label: t('ui.common.fileCount'), value: `${results.length} ${t('ui.common.sheets')}` }])
   }
 
   // 清空文件

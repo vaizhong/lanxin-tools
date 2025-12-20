@@ -3,38 +3,40 @@ import * as XLSX from 'xlsx'
 import { Upload, Plus, Play, Trash2, Calculator as CalcIcon, Download } from 'lucide-react'
 import { useNotification } from '../../components/common/Notification'
 import type { CalculationConfig, FormulaType, CalculationResult } from './types'
+import { useTranslation } from '../../i18n'
 
-// 预设公式模板
+// Preset formula templates
 const FORMULA_TEMPLATES: Record<FormulaType, { label: string; example: string; description: string }> = {
   arithmetic: {
-    label: '四则运算',
+    label: 'Arithmetic',
     example: '{A} + {B}',
-    description: '基础算术运算：加减乘除'
+    description: 'Basic arithmetic operations: add, subtract, multiply, divide'
   },
   percentage: {
-    label: '百分比',
+    label: 'Percentage',
     example: '{A} / {B} * 100',
-    description: '计算百分比'
+    description: 'Calculate percentage'
   },
   growth: {
-    label: '增长率',
-    example: '({新值} - {旧值}) / {旧值} * 100',
-    description: '计算增长率（%）'
+    label: 'Growth Rate',
+    example: '({New} - {Old}) / {Old} * 100',
+    description: 'Calculate growth rate (%)'
   },
   ratio: {
-    label: '占比',
-    example: '{部分} / {总计} * 100',
-    description: '计算占比（%）'
+    label: 'Ratio',
+    example: '{Part} / {Total} * 100',
+    description: 'Calculate ratio (%)'
   },
   custom: {
-    label: '自定义',
+    label: 'Custom',
     example: '{A} * 2 + {B} / 3',
-    description: '自定义公式'
+    description: 'Custom formula'
   }
 }
 
 export default function ExcelCalculator() {
   const { success, error } = useNotification()
+  const { t } = useTranslation()
   const [file, setFile] = useState<File | null>(null)
   const [headers, setHeaders] = useState<string[]>([])
   const [data, setData] = useState<any[][]>([])
@@ -48,7 +50,7 @@ export default function ExcelCalculator() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   /**
-   * 处理文件上传
+   * Handle file upload
    */
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const uploadedFile = e.target.files?.[0]
@@ -62,7 +64,7 @@ export default function ExcelCalculator() {
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
 
       if (jsonData.length === 0) {
-        error('文件错误', '文件为空')
+        error('File error', 'File is empty')
         return
       }
 
@@ -74,58 +76,58 @@ export default function ExcelCalculator() {
       setData(fileData)
       setResult(null)
     } catch (err) {
-      error('文件读取失败', String(err))
+      error(t('ui.common.fileReadFailed'), String(err))
     }
   }
 
   /**
-   * 添加计算
+   * Add calculation
    */
   const addCalculation = (type: FormulaType) => {
     const template = FORMULA_TEMPLATES[type]
     const newCalc: CalculationConfig = {
       id: Date.now().toString(),
-      name: `计算${calculations.length + 1}`,
+      name: `Calculation ${calculations.length + 1}`,
       type,
       formula: template.example,
-      outputColumn: '计算结果',
+      outputColumn: 'Calculation Result',
       outputMode: 'new'
     }
     setCalculations([...calculations, newCalc])
     setShowAddCalc(false)
-    // 配置变化，清空旧结果
+    // Configuration changed, clear old results
     setResult(null)
     setCalculatedData(null)
   }
 
   /**
-   * 删除计算
+   * Delete calculation
    */
   const deleteCalculation = (id: string) => {
     setCalculations(calculations.filter(c => c.id !== id))
-    // 配置变化，清空旧结果
+    // Configuration changed, clear old results
     setResult(null)
     setCalculatedData(null)
   }
 
   /**
-   * 更新计算
+   * Update calculation
    */
   const updateCalculation = (updated: CalculationConfig) => {
     setCalculations(calculations.map(c => c.id === updated.id ? updated : c))
     setEditingCalc(null)
-    // 配置变化，清空旧结果
+    // Configuration changed, clear old results
     setResult(null)
     setCalculatedData(null)
   }
 
   /**
-   * 解析公式
+   * Parse formula
    */
   const parseFormula = (formula: string, row: any[], headers: string[]): number => {
     let expression = formula
 
-    // 替换列引用 {列名} 为实际值
+    // Replace column references {columnName} with actual values
     const regex = /\{([^}]+)\}/g
     const matches = formula.match(regex)
 
@@ -137,32 +139,32 @@ export default function ExcelCalculator() {
           const value = Number(row[colIndex]) || 0
           expression = expression.replace(match, String(value))
         } else {
-          throw new Error(`列 "${columnName}" 不存在`)
+          throw new Error(`Column "${columnName}" does not exist`)
         }
       })
     }
 
-    // 计算表达式
+    // Calculate expression
     try {
-      // 使用Function构造函数安全地计算表达式
+      // Use Function constructor to safely evaluate expression
       const result = new Function(`return ${expression}`)()
       return Number(result)
     } catch (error) {
-      throw new Error(`公式计算错误: ${error}`)
+      throw new Error(`Formula calculation error: ${error}`)
     }
   }
 
   /**
-   * 执行计算
+   * Execute calculations
    */
   const handleCalculate = () => {
     if (!file || headers.length === 0 || data.length === 0) {
-      error('操作错误', '请先上传文件')
+      error('Operation error', 'Please upload file first')
       return
     }
 
     if (calculations.length === 0) {
-      error('配置错误', '请至少添加一个计算')
+      error('Configuration error', 'Please add at least one calculation')
       return
     }
 
@@ -176,7 +178,7 @@ export default function ExcelCalculator() {
 
       calculations.forEach((calc) => {
         if (calc.outputMode === 'new') {
-          // 新增列
+          // Add new column
           newHeaders.push(calc.outputColumn)
           newData = newData.map((row, rowIndex) => {
             try {
@@ -193,7 +195,7 @@ export default function ExcelCalculator() {
             }
           })
         } else if (calc.outputMode === 'replace' && calc.replaceColumn) {
-          // 替换列
+          // Replace column
           const replaceIndex = newHeaders.indexOf(calc.replaceColumn)
           if (replaceIndex !== -1) {
             newData = newData.map((row, rowIndex) => {
@@ -229,31 +231,31 @@ export default function ExcelCalculator() {
 
       setResult(calcResult)
 
-      // 准备Excel数据
+      // Prepare Excel data
       const workbook = XLSX.utils.book_new()
       const worksheet = XLSX.utils.aoa_to_sheet([newHeaders, ...newData])
       XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1')
 
       const fileName = `${file.name.replace(/\.\w+$/, '')}_calculated.xlsx`
 
-      // 保存数据供下载
+      // Save data for download
       setCalculatedData({ workbook, fileName })
 
-      success('计算完成', [
-        { label: '总行数', value: calcResult.totalRows },
-        { label: '成功', value: calcResult.successRows, important: true },
-        { label: '错误', value: calcResult.errorRows },
-        { label: '耗时', value: `${calcResult.timeElapsed}ms` }
+      success('Calculation completed', [
+        { label: 'Total Rows', value: calcResult.totalRows },
+        { label: t('ui.common.success'), value: calcResult.successRows, important: true },
+        { label: t('ui.common.error'), value: calcResult.errorRows },
+        { label: 'Time', value: `${calcResult.timeElapsed}ms` }
       ])
     } catch (err) {
-      error('计算失败', String(err))
+      error('Calculation failed', String(err))
     } finally {
       setProcessing(false)
     }
   }
 
   /**
-   * 下载计算结果
+   * Download calculation results
    */
   const handleDownload = () => {
     if (!calculatedData) return
@@ -270,7 +272,7 @@ export default function ExcelCalculator() {
 
   return (
     <div className="space-y-6">
-      {/* 文件上传 */}
+      {/* File upload */}
       {!file && (
         <div className="border-2 border-dashed border-gray-200 rounded p-12 hover:border-blue-500 transition-colors">
           <input
@@ -286,24 +288,24 @@ export default function ExcelCalculator() {
           >
             <Upload className="w-16 h-16 text-gray-400" />
             <div className="text-center">
-              <p className="text-lg font-medium text-gray-900">上传Excel文件</p>
-              <p className="text-sm text-gray-500 mt-2">支持 .xlsx 和 .xls 格式</p>
+              <p className="text-lg font-medium text-gray-900">Upload Excel File</p>
+              <p className="text-sm text-gray-500 mt-2">Support .xlsx and .xls formats</p>
             </div>
           </button>
         </div>
       )}
 
-      {/* 文件信息 */}
+      {/* File info */}
       {file && (
         <div className="border border-gray-200 rounded p-4 bg-gray-50">
           <div className="flex items-center justify-between">
             <div>
               <p className="font-medium text-gray-900">{file.name}</p>
               <p className="text-sm text-gray-500 mt-1">
-                {data.length} 行 × {headers.length} 列
+                {data.length} rows × {headers.length} columns
               </p>
               <p className="text-xs text-gray-400 mt-1">
-                列: {headers.join(', ')}
+                Columns: {headers.join(', ')}
               </p>
             </div>
             <button
@@ -316,29 +318,29 @@ export default function ExcelCalculator() {
               }}
               className="text-sm text-red-600 hover:text-red-700"
             >
-              重新上传
+              {t('ui.common.reset')}
             </button>
           </div>
         </div>
       )}
 
-      {/* 计算列表 */}
+      {/* Calculation list */}
       {file && (
         <div className="border border-gray-200 rounded">
           <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
-            <h3 className="font-medium text-gray-900">计算列表</h3>
+            <h3 className="font-medium text-gray-900">Calculation List</h3>
             <button
               onClick={() => setShowAddCalc(true)}
               className="flex items-center space-x-1 text-sm text-blue-600 hover:text-blue-700"
             >
               <Plus className="w-4 h-4" />
-              <span>添加计算</span>
+              <span>Add Calculation</span>
             </button>
           </div>
 
           {calculations.length === 0 ? (
             <div className="p-8 text-center text-gray-500">
-              暂无计算，点击"添加计算"开始
+              No calculations yet, click "Add Calculation" to start
             </div>
           ) : (
             <div className="divide-y divide-gray-200">
@@ -357,7 +359,7 @@ export default function ExcelCalculator() {
                         {calc.formula}
                       </p>
                       <p className="text-xs text-gray-500 mt-1">
-                        输出: {calc.outputMode === 'new' ? `新列 "${calc.outputColumn}"` : `替换列 "${calc.replaceColumn}"`}
+                        Output: {calc.outputMode === 'new' ? `New Column "${calc.outputColumn}"` : `Replace Column "${calc.replaceColumn}"`}
                       </p>
                     </div>
                     <div className="flex items-center space-x-2">
@@ -365,7 +367,7 @@ export default function ExcelCalculator() {
                         onClick={() => setEditingCalc(calc)}
                         className="p-2 hover:bg-gray-100 rounded text-sm text-gray-600"
                       >
-                        编辑
+                        Edit
                       </button>
                       <button
                         onClick={() => deleteCalculation(calc.id)}
@@ -382,7 +384,7 @@ export default function ExcelCalculator() {
         </div>
       )}
 
-      {/* 开始计算 */}
+      {/* Start calculation */}
       {file && calculations.length > 0 && !result && (
         <button
           onClick={handleCalculate}
@@ -390,15 +392,15 @@ export default function ExcelCalculator() {
           className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded font-medium transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
         >
           <Play className="w-5 h-5" />
-          <span>{processing ? '计算中...' : '开始计算'}</span>
+          <span>{processing ? t('ui.common.processing') : 'Start Calculation'}</span>
         </button>
       )}
 
-      {/* 计算结果 */}
+      {/* Calculation results */}
       {result && (
         <div className="border border-gray-200 rounded">
           <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
-            <h3 className="font-medium text-gray-900">计算结果</h3>
+            <h3 className="font-medium text-gray-900">Calculation Results</h3>
             <button
               onClick={() => {
                 setResult(null)
@@ -406,40 +408,40 @@ export default function ExcelCalculator() {
               }}
               className="text-sm text-gray-500 hover:text-gray-700"
             >
-              重新计算
+              Recalculate
             </button>
           </div>
           <div className="p-6">
             <div className="grid grid-cols-4 gap-4 mb-6">
               <div className="text-center">
                 <p className="text-2xl font-light text-gray-900">{result.totalRows}</p>
-                <p className="text-sm text-gray-500 mt-1">总行数</p>
+                <p className="text-sm text-gray-500 mt-1">Total Rows</p>
               </div>
               <div className="text-center">
                 <p className="text-2xl font-light text-green-600">{result.successRows}</p>
-                <p className="text-sm text-gray-500 mt-1">成功</p>
+                <p className="text-sm text-gray-500 mt-1">{t('ui.common.success')}</p>
               </div>
               <div className="text-center">
                 <p className="text-2xl font-light text-red-600">{result.errorRows}</p>
-                <p className="text-sm text-gray-500 mt-1">错误</p>
+                <p className="text-sm text-gray-500 mt-1">{t('ui.common.error')}</p>
               </div>
               <div className="text-center">
                 <p className="text-2xl font-light text-blue-600">{result.timeElapsed}ms</p>
-                <p className="text-sm text-gray-500 mt-1">耗时</p>
+                <p className="text-sm text-gray-500 mt-1">Time</p>
               </div>
             </div>
 
             {result.errors.length > 0 && (
               <div className="mb-6 p-4 bg-red-50 rounded">
-                <p className="text-sm font-medium text-red-900 mb-2">错误详情：</p>
+                <p className="text-sm font-medium text-red-900 mb-2">Error Details:</p>
                 <div className="space-y-1 max-h-40 overflow-y-auto">
                   {result.errors.slice(0, 10).map((err, idx) => (
                     <p key={idx} className="text-xs text-red-700">
-                      行 {err.row}: {err.error}
+                      Row {err.row}: {err.error}
                     </p>
                   ))}
                   {result.errors.length > 10 && (
-                    <p className="text-xs text-red-600">还有 {result.errors.length - 10} 个错误...</p>
+                    <p className="text-xs text-red-600">And {result.errors.length - 10} more errors...</p>
                   )}
                 </div>
               </div>
@@ -450,17 +452,17 @@ export default function ExcelCalculator() {
               className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded font-medium transition-colors flex items-center justify-center space-x-2"
             >
               <Download className="w-5 h-5" />
-              <span>下载计算结果</span>
+              <span>{t('ui.common.download')} Calculation Results</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* 添加计算对话框 */}
+      {/* Add calculation dialog */}
       {showAddCalc && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-[500px]">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">选择计算类型</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Select Calculation Type</h3>
             <div className="space-y-3">
               {Object.entries(FORMULA_TEMPLATES).map(([type, template]) => (
                 <button
@@ -484,22 +486,22 @@ export default function ExcelCalculator() {
                 onClick={() => setShowAddCalc(false)}
                 className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50"
               >
-                关闭
+                {t('ui.common.cancel')}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* 编辑计算对话框 */}
+      {/* Edit calculation dialog */}
       {editingCalc && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-[500px]">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">编辑计算</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Edit Calculation</h3>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">名称</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
                 <input
                   type="text"
                   value={editingCalc.name}
@@ -510,19 +512,19 @@ export default function ExcelCalculator() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  公式（使用 {'{列名}'} 引用列）
+                  Formula (use {'{Column Name}'} to reference columns)
                 </label>
                 <textarea
                   value={editingCalc.formula}
                   onChange={(e) => setEditingCalc({ ...editingCalc, formula: e.target.value })}
                   rows={3}
-                  placeholder="例如: {销售额} * {数量}"
+                  placeholder={t('ui.common.formulaExample')}
                   className="w-full px-3 py-2 border border-gray-300 rounded font-mono text-sm focus:outline-none focus:border-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">输出方式</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.outputMode')}</label>
                 <div className="space-y-2">
                   <label className="flex items-center space-x-2 cursor-pointer">
                     <input
@@ -531,14 +533,14 @@ export default function ExcelCalculator() {
                       onChange={() => setEditingCalc({ ...editingCalc, outputMode: 'new' })}
                       className="w-4 h-4"
                     />
-                    <span className="text-gray-700">新增列</span>
+                    <span className="text-gray-700">{t('ui.common.newColumn')}</span>
                   </label>
                   {editingCalc.outputMode === 'new' && (
                     <input
                       type="text"
                       value={editingCalc.outputColumn}
                       onChange={(e) => setEditingCalc({ ...editingCalc, outputColumn: e.target.value })}
-                      placeholder="新列名"
+                      placeholder={t('ui.common.newColumnName')}
                       className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
                     />
                   )}
@@ -550,7 +552,7 @@ export default function ExcelCalculator() {
                       onChange={() => setEditingCalc({ ...editingCalc, outputMode: 'replace' })}
                       className="w-4 h-4"
                     />
-                    <span className="text-gray-700">替换现有列</span>
+                    <span className="text-gray-700">{t('ui.common.replaceColumn')}</span>
                   </label>
                   {editingCalc.outputMode === 'replace' && (
                     <select
@@ -558,7 +560,7 @@ export default function ExcelCalculator() {
                       onChange={(e) => setEditingCalc({ ...editingCalc, replaceColumn: e.target.value })}
                       className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
                     >
-                      <option value="">选择要替换的列</option>
+                      <option value="">{t('ui.common.selectColumnToReplace')}</option>
                       {headers.map((header, idx) => (
                         <option key={idx} value={header}>{header}</option>
                       ))}
@@ -573,13 +575,13 @@ export default function ExcelCalculator() {
                 onClick={() => setEditingCalc(null)}
                 className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50"
               >
-                取消
+                {t('ui.common.cancel')}
               </button>
               <button
                 onClick={() => updateCalculation(editingCalc)}
                 className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
               >
-                保存
+                {t('ui.common.save')}
               </button>
             </div>
           </div>

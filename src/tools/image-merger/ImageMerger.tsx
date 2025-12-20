@@ -20,6 +20,7 @@ import type {
   AlignMode
 } from './types'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 export default function ImageMerger() {
   const [images, setImages] = useState<ImageFile[]>([])
@@ -36,6 +37,7 @@ export default function ImageMerger() {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   const generateId = () => `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
 
@@ -55,7 +57,7 @@ export default function ImageMerger() {
 
     const validFiles = files.filter(file => {
       const isImage = file.type.startsWith('image/')
-      if (!isImage) showError('文件类型错误', `"${file.name}" 不是图片文件`)
+      if (!isImage) showError(t('ui.common.fileTypeError'), `"${file.name}" is not an image file`)
       return isImage
     })
 
@@ -74,7 +76,7 @@ export default function ImageMerger() {
     }
 
     setImages([...images, ...newImages])
-    success('图片已添加', [{ label: '数量', value: validFiles.length }])
+    success('Images added', [{ label: 'Count', value: validFiles.length }])
 
     if (fileInputRef.current) fileInputRef.current.value = ''
   }, [images, showError, success])
@@ -124,7 +126,7 @@ export default function ImageMerger() {
         canvas.toBlob(
           (blob) => {
             if (!blob) {
-              reject(new Error('拼接失败'))
+              reject(new Error('Merge failed'))
               return
             }
 
@@ -266,7 +268,7 @@ export default function ImageMerger() {
 
   const handleMerge = async () => {
     if (images.length < 2) {
-      showError('图片不足', '至少需要2张图片才能拼接')
+      showError('Insufficient images', 'At least 2 images are required for merging')
       return
     }
 
@@ -275,9 +277,9 @@ export default function ImageMerger() {
     try {
       const mergeResult = await mergeImages()
       setResult(mergeResult)
-      success('拼接完成', [
-        { label: '尺寸', value: `${mergeResult.width} × ${mergeResult.height}` },
-        { label: '文件大小', value: formatFileSize(mergeResult.fileSize) }
+      success('Merge complete', [
+        { label: 'Size', value: `${mergeResult.width} × ${mergeResult.height}` },
+        { label: t('ui.common.fileSize'), value: formatFileSize(mergeResult.fileSize) }
       ])
     } catch (error) {
       showError('拼接失败', (error as Error).message)
@@ -328,10 +330,10 @@ export default function ImageMerger() {
         <label htmlFor="image-upload" className="cursor-pointer">
           <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
           <p className="text-lg font-medium text-gray-900 mb-2">
-            点击或拖拽上传图片
+            {t('ui.common.clickToUpload')}
           </p>
           <p className="text-sm text-gray-500">
-            支持批量上传，至少需要2张图片
+            Support batch upload, at least 2 images required
           </p>
         </label>
       </div>
@@ -339,19 +341,19 @@ export default function ImageMerger() {
       <div className="bg-white border border-gray-200 rounded-lg p-6">
         <div className="flex items-center gap-2 mb-4">
           <Settings className="h-5 w-5 text-gray-700" />
-          <h3 className="font-medium text-gray-900">拼接设置</h3>
+          <h3 className="font-medium text-gray-900">Merge Settings</h3>
         </div>
 
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              拼接方向
+              Merge Direction
             </label>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { value: 'horizontal' as MergeDirection, label: '横向', icon: ArrowRight },
-                { value: 'vertical' as MergeDirection, label: '纵向', icon: ArrowDown },
-                { value: 'grid' as MergeDirection, label: '网格', icon: Grid3x3 }
+                { value: 'horizontal' as MergeDirection, label: 'Horizontal', icon: ArrowRight },
+                { value: 'vertical' as MergeDirection, label: 'Vertical', icon: ArrowDown },
+                { value: 'grid' as MergeDirection, label: 'Grid', icon: Grid3x3 }
               ].map(({ value, label, icon: Icon }) => (
                 <button
                   key={value}
@@ -374,7 +376,7 @@ export default function ImageMerger() {
           {settings.direction === 'grid' && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                网格列数
+                Grid Columns
               </label>
               <input
                 type="number"
@@ -390,14 +392,14 @@ export default function ImageMerger() {
           {settings.direction !== 'grid' && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                对齐方式
+                Alignment
               </label>
               <div className="grid grid-cols-4 gap-2">
                 {[
-                  { value: 'start' as AlignMode, label: '起始' },
-                  { value: 'center' as AlignMode, label: '居中' },
-                  { value: 'end' as AlignMode, label: '末尾' },
-                  { value: 'stretch' as AlignMode, label: '拉伸' }
+                  { value: 'start' as AlignMode, label: 'Start' },
+                  { value: 'center' as AlignMode, label: 'Center' },
+                  { value: 'end' as AlignMode, label: 'End' },
+                  { value: 'stretch' as AlignMode, label: 'Stretch' }
                 ].map(({ value, label }) => (
                   <button
                     key={value}
@@ -419,7 +421,7 @@ export default function ImageMerger() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              间距（像素）
+              Spacing (pixels)
             </label>
             <input
               type="number"
@@ -435,7 +437,7 @@ export default function ImageMerger() {
             <label className="block text-sm font-medium text-gray-700 mb-2">
               <div className="flex items-center gap-2">
                 <Palette size={16} />
-                <span>背景颜色</span>
+                <span>Background Color</span>
               </div>
             </label>
             <div className="flex items-center gap-3">
@@ -462,7 +464,7 @@ export default function ImageMerger() {
                 onChange={(e) => setSettings({ ...settings, uniformSize: e.target.checked })}
                 className="rounded"
               />
-              统一尺寸（拉伸到相同大小）
+              Uniform Size (stretch to same size)
             </label>
           </div>
         </div>
@@ -470,7 +472,7 @@ export default function ImageMerger() {
 
       {images.length > 0 && (
         <div className="bg-white border border-gray-200 rounded-lg p-4">
-          <h3 className="font-medium mb-3">图片列表 ({images.length} 张)</h3>
+          <h3 className="font-medium mb-3">Image List ({images.length})</h3>
           <div className="space-y-2">
             {images.map((img, index) => (
               <div key={img.id} className="flex items-center gap-3 p-2 bg-gray-50 rounded">
@@ -517,26 +519,26 @@ export default function ImageMerger() {
         <div className="bg-green-50 border border-green-200 rounded-lg p-4">
           <div className="flex items-center gap-2 text-green-800 font-medium mb-3">
             <CheckCircle className="h-5 w-5" />
-            <span>拼接完成！</span>
+            <span>Merge Complete!</span>
           </div>
           <div className="mb-3">
             <img
               src={result.preview}
-              alt="拼接结果"
+              alt="Merge Result"
               className="max-w-full h-auto border border-gray-200 rounded"
               style={{ maxHeight: '400px' }}
             />
           </div>
           <ul className="text-sm text-green-700 space-y-1 mb-3">
-            <li>尺寸: {result.width} × {result.height}</li>
-            <li>文件大小: {formatFileSize(result.fileSize)}</li>
+            <li>Size: {result.width} × {result.height}</li>
+            <li>{t('ui.common.fileSize')}: {formatFileSize(result.fileSize)}</li>
           </ul>
           <button
             onClick={handleDownload}
             className="w-full flex items-center justify-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
           >
             <Download className="h-5 w-5" />
-            下载拼接图片
+            {t('ui.common.download')} Merged Image
           </button>
         </div>
       )}
@@ -549,26 +551,26 @@ export default function ImageMerger() {
         {isProcessing ? (
           <>
             <Loader2 className="h-5 w-5 animate-spin" />
-            拼接中...
+            {t('ui.common.processing')}
           </>
         ) : (
           <>
             <Grid3x3 className="h-5 w-5" />
-            开始拼接
+            Start Merge
           </>
         )}
       </button>
 
       {images.length === 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="font-medium text-blue-900 mb-2">使用说明</h3>
+          <h3 className="font-medium text-blue-900 mb-2">{t('ui.common.instructionsTitle')}</h3>
           <ul className="space-y-1 text-sm text-blue-800">
-            <li>• 支持横向、纵向、网格三种拼接方式</li>
-            <li>• 可自定义图片间距和背景颜色</li>
-            <li>• 支持多种对齐方式（起始、居中、末尾、拉伸）</li>
-            <li>• 可选择统一尺寸或保持原比例</li>
-            <li>• 支持拖动调整图片顺序</li>
-            <li>• 所有处理均在浏览器本地完成</li>
+            <li>• Support horizontal, vertical, and grid merge modes</li>
+            <li>• Customize image spacing and background color</li>
+            <li>• Support multiple alignment modes (start, center, end, stretch)</li>
+            <li>• Choose uniform size or maintain original proportions</li>
+            <li>• Drag to adjust image order</li>
+            <li>• {t('ui.common.allProcessingDoneLocallyBrowser')}</li>
           </ul>
         </div>
       )}

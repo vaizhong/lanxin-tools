@@ -638,7 +638,7 @@ export default function Home() {
                       : 'text-gray-600 hover:bg-gray-100'
                   }`}
                 >
-                  中文
+                  {t('ui.common.language')}
                 </button>
                 <button
                   onClick={() => setLang('en')}
@@ -648,7 +648,7 @@ export default function Home() {
                       : 'text-gray-600 hover:bg-gray-100'
                   }`}
                 >
-                  English
+                  {t('ui.common.english')}
                 </button>
               </div>
             </nav>

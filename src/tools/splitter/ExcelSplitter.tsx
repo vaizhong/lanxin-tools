@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import * as XLSX from 'xlsx'
 import JSZip from 'jszip'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 interface SplitConfig {
   rowsPerFile: number
@@ -13,6 +14,7 @@ interface SplitConfig {
 
 const ExcelSplitter = () => {
   const { success, error, warning } = useNotification()
+  const { t } = useTranslation()
   const [file, setFile] = useState<File | null>(null)
   const [config, setConfig] = useState<SplitConfig>({
     rowsPerFile: 100,
@@ -72,7 +74,7 @@ const ExcelSplitter = () => {
       
       if (!validTypes.includes(selectedFile.type) && 
           !selectedFile.name.match(/\.(xlsx|xls|csv)$/i)) {
-        error('文件类型错误', '请选择有效的Excel文件（.xlsx, .xls 或 .csv）')
+        error(t('ui.common.fileTypeError'), 'Please select a valid Excel file (.xlsx, .xls or .csv)')
         return
       }
       
@@ -86,7 +88,7 @@ const ExcelSplitter = () => {
         // 大文件警告
         if (fileSizeMB > 50) {
           const confirm = window.confirm(
-            `文件大小为 ${fileSizeMB.toFixed(2)} MB，处理可能需要较长时间。\n\n是否继续？`
+            t('ui.common.fileSizeWarning').replace('{size}', fileSizeMB.toFixed(2))
           )
           if (!confirm) {
             setFile(null)
@@ -111,7 +113,7 @@ const ExcelSplitter = () => {
         setFileInfo({ totalRows, fileSizeMB, sheetNames })
       } catch (err) {
         console.error('读取文件信息失败:', err)
-        error('文件读取失败', '请确保文件格式正确且未损坏')
+        error(t('ui.common.fileReadFailed'), 'Please ensure the file format is correct and not corrupted')
         setFile(null)
         setFileInfo(null)
       }
@@ -156,7 +158,7 @@ const ExcelSplitter = () => {
         setFileInfo({ totalRows, fileSizeMB, sheetNames })
       } catch (err) {
         console.error('读取文件信息失败:', err)
-        error('文件读取失败', '请确保文件格式正确且未损坏')
+        error(t('ui.common.fileReadFailed'), 'Please ensure the file format is correct and not corrupted')
         setFile(null)
         setFileInfo(null)
       }
@@ -187,12 +189,12 @@ const ExcelSplitter = () => {
       
       // 检测可疑的科学计数法
       if (cellStr.includes('E+') || cellStr.includes('e+')) {
-        warnings.push(`行${rowIndex + 1}列${colIndex + 1}: 检测到科学计数法 "${cellStr}"`)
+        warnings.push(`Row ${rowIndex + 1} Column ${colIndex + 1}: Scientific notation detected "${cellStr}"`)
       }
       
       // 检测超长数字（可能是手机号但未处理）
       if (/^\d{11,}$/.test(cellStr) && !cellStr.startsWith("'")) {
-        warnings.push(`行${rowIndex + 1}列${colIndex + 1}: 检测到长数字 "${cellStr}"，可能需要文本格式`)
+        warnings.push(`Row ${rowIndex + 1} Column ${colIndex + 1}: Long number detected "${cellStr}", may need text format`)
       }
     })
     
@@ -207,12 +209,12 @@ const ExcelSplitter = () => {
 
   const splitExcel = async () => {
     if (!file) {
-      error('操作错误', '请先选择Excel文件')
+      error(t('ui.common.operationError'), t('ui.common.pleaseSelectFile'))
       return
     }
 
     if (config.rowsPerFile <= 0) {
-      error('配置错误', '每个文件的行数必须大于0')
+      error(t('ui.common.configError'), 'Rows per file must be greater than 0')
       return
     }
 
@@ -221,7 +223,7 @@ const ExcelSplitter = () => {
     setIsCancelling(false)
     setResult(null)
     setSplitLog([])
-    setProgress({ current: 0, total: 100, message: '正在读取文件...' })
+    setProgress({ current: 0, total: 100, message: t('ui.common.readingFile') })
     
     const logMessages: string[] = []
     const addLog = (msg: string) => {
@@ -229,12 +231,12 @@ const ExcelSplitter = () => {
       setSplitLog([...logMessages])
     }
     
-    addLog('开始处理文件...')
+    addLog(t('ui.common.processing'))
 
     try {
       // 读取文件（保留更多原始信息）
       const arrayBuffer = await file.arrayBuffer()
-      setProgress({ current: 10, total: 100, message: '正在解析Excel文件...' })
+      setProgress({ current: 10, total: 100, message: t('ui.common.parsingExcel') })
       const workbook = XLSX.read(arrayBuffer, { 
         type: 'array',
         cellStyles: true,    // 尝试读取样式信息
@@ -251,10 +253,10 @@ const ExcelSplitter = () => {
       const worksheet = workbook.Sheets[sheetName]
       
       if (!worksheet) {
-        throw new Error(`工作表 "${sheetName}" 不存在`)
+        throw new Error(`Worksheet "${sheetName}" does not exist`)
       }
       
-      setProgress({ current: 20, total: 100, message: '正在提取数据...' })
+      setProgress({ current: 20, total: 100, message: t('ui.common.extractingData') })
       
       // 保存原始工作表的属性
       const originalColWidths = worksheet['!cols'] || []
@@ -341,12 +343,12 @@ const ExcelSplitter = () => {
       }
 
       if (data.length === 0) {
-        error('文件错误', 'Excel文件中没有数据')
+        error(t('ui.common.error'), 'Excel file contains no data')
         setProcessing(false)
         return
       }
       
-      addLog(`原始数据: ${data.length} 行`)
+      addLog(t('ui.common.originalData').replace('{rows}', String(data.length)))
 
       // 提取标题行（如果需要）
       let headerRow: unknown[] = []
@@ -355,7 +357,7 @@ const ExcelSplitter = () => {
       if (config.keepHeader && data.length > 0) {
         headerRow = data[0]
         dataRows = data.slice(1)
-        addLog(`标题行已提取: ${headerRow.length} 列`)
+        addLog(t('ui.common.headerRowExtracted').replace('{cols}', String(headerRow.length)))
       } else {
         dataRows = data
       }
@@ -366,16 +368,19 @@ const ExcelSplitter = () => {
         dataRows = dataRows.filter((row, index) => {
           const isEmpty = isEmptyRow(row)
           if (isEmpty) {
-            addLog(`跳过空行: 第 ${index + (config.keepHeader ? 2 : 1)} 行`)
+            addLog(t('ui.common.skipEmptyRow').replace('{row}', String(index + (config.keepHeader ? 2 : 1))))
           }
           return !isEmpty
         })
-        addLog(`空行过滤: ${originalDataRowsCount} → ${dataRows.length} 行 (移除 ${originalDataRowsCount - dataRows.length} 行)`)
+        addLog(t('ui.common.emptyRowFiltered')
+          .replace('{original}', String(originalDataRowsCount))
+          .replace('{filtered}', String(dataRows.length))
+          .replace('{removed}', String(originalDataRowsCount - dataRows.length)))
       }
       
       // 数据验证
       if (config.validateData && dataRows.length > 0) {
-        addLog('开始数据验证...')
+        addLog(t('ui.common.startDataValidation'))
         const allWarnings: string[] = []
         const sampleSize = Math.min(100, dataRows.length) // 只验证前100行避免太慢
         
@@ -387,25 +392,26 @@ const ExcelSplitter = () => {
         }
         
         if (allWarnings.length > 0) {
-          addLog(`⚠️ 发现 ${allWarnings.length} 个数据警告`)
+          addLog(t('ui.common.dataValidationWarnings').replace('{count}', String(allWarnings.length)))
           allWarnings.slice(0, 5).forEach(w => addLog(`  - ${w}`))
           
+          const issuesText = allWarnings.slice(0, 3).join('\n') +
+            (allWarnings.length > 3 ? '\n' + t('ui.common.andMore').replace('{count}', String(allWarnings.length - 3)) : '')
           const confirmContinue = window.confirm(
-            `数据验证发现 ${allWarnings.length} 个潜在问题:\n\n` +
-            allWarnings.slice(0, 3).join('\n') +
-            (allWarnings.length > 3 ? `\n...(还有${allWarnings.length - 3}个)` : '') +
-            '\n\n这些问题可能导致数据显示异常。\n是否继续拆分？'
+            t('ui.common.dataValidationIssues')
+              .replace('{count}', String(allWarnings.length))
+              .replace('{issues}', issuesText)
           )
           
           if (!confirmContinue) {
             setProcessing(false)
             setProgress(null)
-            addLog('用户取消操作')
+            addLog(t('ui.common.userCancelled'))
             return
           }
-          addLog('用户选择继续处理')
+          addLog(t('ui.common.userContinued'))
         } else {
-          addLog('✓ 数据验证通过')
+          addLog(t('ui.common.dataValidationPassed'))
         }
       }
 
@@ -415,7 +421,7 @@ const ExcelSplitter = () => {
       // 警告：拆分文件过多
       if (filesCount > 100) {
         const confirm = window.confirm(
-          `预计生成 ${filesCount} 个文件，数量较多可能影响性能。\n\n建议增加每个文件的行数。是否继续？`
+          t('ui.common.tooManyFilesWarning').replace('{count}', String(filesCount))
         )
         if (!confirm) {
           setProcessing(false)
@@ -432,7 +438,7 @@ const ExcelSplitter = () => {
       
       setProgress({ current: 30, total: 100, message: `正在拆分数据... (0/${filesCount})` })
 
-      addLog(`准备生成 ${filesCount} 个文件`)
+      addLog(t('ui.common.preparingToGenerate').replace('{count}', String(filesCount)))
 
       // 分割并生成多个文件
       for (let i = 0; i < filesCount; i++) {
@@ -451,7 +457,9 @@ const ExcelSplitter = () => {
           message: `正在处理第 ${i + 1}/${filesCount} 个文件...` 
         })
         
-        addLog(`处理第 ${i + 1}/${filesCount} 个文件...`)
+        addLog(t('ui.common.processingFile')
+          .replace('{current}', String(i + 1))
+          .replace('{total}', String(filesCount)))
         const startIdx = i * config.rowsPerFile
         const endIdx = Math.min((i + 1) * config.rowsPerFile, totalDataRows)
         const chunkData = dataRows.slice(startIdx, endIdx)
@@ -564,7 +572,7 @@ const ExcelSplitter = () => {
       // 如果是打包模式，生成并下载ZIP文件
       if (config.downloadAsZip && zip) {
         console.log('开始生成ZIP文件...')
-        setProgress({ current: 90, total: 100, message: '正在生成ZIP压缩包...' })
+        setProgress({ current: 90, total: 100, message: t('ui.common.generatingZip') })
         
         const zipBlob = await zip.generateAsync({ 
           type: 'blob',
@@ -647,7 +655,7 @@ const ExcelSplitter = () => {
         {/* 文件上传区域 */}
         <div className="mb-8">
           <label className="block text-lg font-semibold text-gray-700 dark:text-gray-200 mb-4">
-            📁 选择Excel文件
+            📁 {t('ui.common.selectFile')}
           </label>
           
           <div
@@ -672,12 +680,12 @@ const ExcelSplitter = () => {
                 </p>
                 <div className="text-sm space-y-1">
                   <p className="text-gray-600 dark:text-gray-400">
-                    文件大小: <span className="font-medium">{(file.size / 1024).toFixed(2)} KB</span>
+                    {t('ui.common.fileSize')}: <span className="font-medium">{(file.size / 1024).toFixed(2)} KB</span>
                   </p>
                   {fileInfo && (
                     <>
                       <p className="text-gray-600 dark:text-gray-400">
-                        总行数: <span className="font-medium text-primary-600 dark:text-primary-400">{fileInfo.totalRows}</span> 行
+                        {t('ui.common.totalRows')}: <span className="font-medium text-primary-600 dark:text-primary-400">{fileInfo.totalRows}</span> {t('ui.common.lines')}
                       </p>
                       {fileInfo.sheetNames.length > 1 && (
                         <p className="text-amber-600 dark:text-amber-400">
@@ -694,14 +702,14 @@ const ExcelSplitter = () => {
                   }}
                   className="mt-2 text-sm text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
                 >
-                  重新选择
+                  {t('ui.common.reset')}
                 </button>
               </div>
             ) : (
               <div className="space-y-2">
                 <div className="text-5xl">📤</div>
                 <p className="text-lg font-medium text-gray-700 dark:text-gray-200">
-                  点击或拖拽文件到此处
+                  {t('ui.common.clickToUpload')}
                 </p>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   支持 .xlsx, .xls, .csv 格式
@@ -715,7 +723,7 @@ const ExcelSplitter = () => {
         {fileInfo && fileInfo.sheetNames.length > 1 && (
           <div className="mb-6">
             <label className="block text-lg font-semibold text-gray-700 dark:text-gray-200 mb-3">
-              📑 选择要拆分的工作表
+              📑 Select Worksheet to Split
             </label>
             <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
               <select
@@ -740,14 +748,14 @@ const ExcelSplitter = () => {
         <div className="mb-8 space-y-6">
           <div>
             <label className="block text-lg font-semibold text-gray-700 dark:text-gray-200 mb-3">
-              ⚙️ 拆分配置
+              ⚙️ Split Configuration
             </label>
             
             <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-6 space-y-4">
               {/* 每个文件的行数 */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  每个文件包含的行数
+                  {t('ui.common.rowsPerFile')}
                 </label>
                 <input
                   type="number"
@@ -757,7 +765,7 @@ const ExcelSplitter = () => {
                     setConfig({ ...config, rowsPerFile: parseInt(e.target.value) || 1 })
                   }
                   className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-800 dark:text-white transition-all"
-                  placeholder="例如: 100"
+                  placeholder={t('ui.common.exampleRows')}
                 />
                 <div className="mt-2 flex items-start justify-between text-xs">
                   <p className="text-gray-500 dark:text-gray-400">
@@ -794,7 +802,7 @@ const ExcelSplitter = () => {
                     htmlFor="keepHeader"
                     className="text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer"
                   >
-                    保留标题行
+                    {t('ui.common.keepHeader')}
                   </label>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                     如果Excel表中的数据第一行为标题，勾选此选项，工具将会自动给每一个新Excel文件带上标题行
@@ -818,7 +826,7 @@ const ExcelSplitter = () => {
                     htmlFor="skipEmptyRows"
                     className="text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer"
                   >
-                    跳过空行
+                    {t('ui.common.skipEmptyRows')}
                   </label>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                     自动过滤掉完全为空的数据行（推荐开启）
@@ -842,7 +850,7 @@ const ExcelSplitter = () => {
                     htmlFor="validateData"
                     className="text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer"
                   >
-                    数据验证
+                    {t('ui.common.validateData')}
                   </label>
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                     检测手机号、长数字等可能的格式问题（推荐开启）
@@ -867,7 +875,7 @@ const ExcelSplitter = () => {
                     className="text-sm font-semibold text-green-800 dark:text-green-300 cursor-pointer flex items-center"
                   >
                     <span className="text-lg mr-2">📦</span>
-                    打包下载（推荐）
+                    {t('ui.common.downloadAsZip')} (Recommended)
                   </label>
                   <p className="text-xs text-green-700 dark:text-green-400 mt-1">
                     ✅ 将所有拆分后的文件打包成一个ZIP文件下载，避免浏览器多次下载提示
@@ -929,10 +937,10 @@ const ExcelSplitter = () => {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  处理中...
+                  {t('ui.common.processing')}
                 </span>
               ) : (
-                '🚀 开始拆分'
+                `🚀 ${t('ui.common.start')}`
               )}
             </button>
             
@@ -942,7 +950,7 @@ const ExcelSplitter = () => {
                 disabled={isCancelling}
                 className="px-6 py-4 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg"
               >
-                {isCancelling ? '取消中...' : '⏹ 取消'}
+                {isCancelling ? t('ui.common.processing') : `⏹ ${t('ui.common.cancel')}`}
               </button>
             )}
           </div>
@@ -1019,11 +1027,11 @@ const ExcelSplitter = () => {
               </div>
               <div className="flex-1">
                 <h3 className="text-lg font-semibold text-green-800 dark:text-green-300 mb-2">
-                  拆分完成！
+                  {t('ui.common.processingComplete')}!
                 </h3>
                 <div className="space-y-1 text-sm text-green-700 dark:text-green-400">
-                  <p>• 总数据行数: <span className="font-semibold">{result.totalRows}</span> 行</p>
-                  <p>• 生成文件数: <span className="font-semibold">{result.filesGenerated}</span> 个</p>
+                  <p>• {t('ui.common.totalRows')}: <span className="font-semibold">{result.totalRows}</span> {t('ui.common.lines')}</p>
+                  <p>• {t('ui.common.filesGenerated')}: <span className="font-semibold">{result.filesGenerated}</span></p>
                   <p className="mt-3 text-green-600 dark:text-green-500">
                     {config.downloadAsZip ? (
                       <>✓ ZIP压缩包已下载到浏览器下载目录，解压后即可使用</>
@@ -1041,7 +1049,7 @@ const ExcelSplitter = () => {
         <div className="mt-8 border-t border-gray-200 dark:border-gray-700 pt-6">
           <details className="group">
             <summary className="flex items-center justify-between cursor-pointer list-none text-gray-700 dark:text-gray-300 font-medium hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-              <span>💡 使用说明</span>
+              <span>💡 {t('ui.common.instructionsTitle')}</span>
               <span className="transition group-open:rotate-180">
                 <svg fill="none" height="24" shapeRendering="geometricPrecision" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" viewBox="0 0 24 24" width="24">
                   <path d="M6 9l6 6 6-6"></path>

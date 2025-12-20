@@ -2,8 +2,10 @@ import { useState, useRef } from 'react'
 import * as XLSX from 'xlsx'
 import { Upload, Sparkles, CheckCircle } from 'lucide-react'
 import type { CleanOperation, CaseConvert, DateFormat, PhoneFormat, CleanConfig, CleanResult } from './types'
+import { useTranslation } from '../../i18n'
 
 export default function ExcelCleaner() {
+  const { t } = useTranslation()
   // 状态管理
   const [file, setFile] = useState<File | null>(null)
   const [fileData, setFileData] = useState<any[][] | null>(null)
@@ -42,7 +44,7 @@ export default function ExcelCleaner() {
     setFile(uploadedFile)
     setLogMessages([])
     setResult(null)
-    addLog(`开始读取文件: ${uploadedFile.name}`, 'info')
+    addLog(`Reading file: ${uploadedFile.name}`, 'info')
 
     try {
       const data = await uploadedFile.arrayBuffer()
@@ -59,19 +61,19 @@ export default function ExcelCleaner() {
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
       
       if (jsonData.length === 0) {
-        throw new Error('文件为空')
+        throw new Error('File is empty')
       }
 
       setFileData(jsonData)
-      setHeaders(jsonData[0].map((h, i) => String(h || `列${i + 1}`)))
+      setHeaders(jsonData[0].map((h, i) => String(h || `Column ${i + 1}`)))
 
-      addLog(`✓ 成功读取文件，${jsonData.length} 行 × ${jsonData[0].length} 列`, 'success')
+      addLog(`✓ File read successfully, ${jsonData.length} rows × ${jsonData[0].length} columns`, 'success')
 
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
     } catch (error) {
-      addLog(`✗ 读取文件失败: ${error}`, 'error')
+      addLog(`✗ File read failed: ${error}`, 'error')
     }
   }
 
@@ -89,11 +91,11 @@ export default function ExcelCleaner() {
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
 
       setFileData(jsonData)
-      setHeaders(jsonData[0].map((h, i) => String(h || `列${i + 1}`)))
+      setHeaders(jsonData[0].map((h, i) => String(h || `Column ${i + 1}`)))
 
-      addLog(`切换到工作表: ${sheetName}，${jsonData.length} 行数据`, 'info')
+      addLog(`Switched to sheet: ${sheetName}, ${jsonData.length} rows of data`, 'info')
     } catch (error) {
-      addLog(`切换工作表失败: ${error}`, 'error')
+      addLog(`Sheet switch failed: ${error}`, 'error')
     }
   }
 
@@ -209,19 +211,19 @@ export default function ExcelCleaner() {
   // 开始清洗
   const handleClean = async () => {
     if (!fileData || !file) {
-      addLog('请先上传文件', 'warning')
+      addLog(t('ui.common.pleaseUploadFile'), 'warning')
       return
     }
 
     if (config.operations.size === 0) {
-      addLog('请至少选择一项清洗操作', 'warning')
+      addLog('Please select at least one cleaning operation', 'warning')
       return
     }
 
     setIsProcessing(true)
     setResult(null)
     setLogMessages([])
-    addLog(`开始清洗，已选 ${config.operations.size} 项操作`, 'info')
+    addLog(`Starting cleaning, ${config.operations.size} operations selected`, 'info')
 
     const startTime = performance.now()
 
@@ -242,8 +244,8 @@ export default function ExcelCleaner() {
         const before = cleanedData.length
         cleanedData = cleanedData.filter(row => !isEmptyRow(row))
         const removed = before - cleanedData.length
-        addLog(`✓ 删除空行: ${removed} 行`, 'success')
-        operations.push(`删除空行 ${removed}行`)
+        addLog(`✓ Removed empty rows: ${removed} rows`, 'success')
+        operations.push(`Removed empty rows: ${removed}`)
       }
 
       // 2. 删除空列
@@ -259,8 +261,8 @@ export default function ExcelCleaner() {
           cleanedData = cleanedData.map(row => 
             row.filter((_, index) => !emptyColIndices.includes(index))
           )
-          addLog(`✓ 删除空列: ${emptyColIndices.length} 列`, 'success')
-          operations.push(`删除空列 ${emptyColIndices.length}列`)
+          addLog(`✓ Removed empty columns: ${emptyColIndices.length} columns`, 'success')
+          operations.push(`Removed empty columns: ${emptyColIndices.length}`)
         }
       }
 
@@ -279,8 +281,8 @@ export default function ExcelCleaner() {
             return trimmedValue
           })
         )
-        addLog(`✓ 去除空格: ${trimmed} 个单元格`, 'success')
-        operations.push(`去除空格 ${trimmed}处`)
+        addLog(`✓ Trimmed spaces: ${trimmed} cells`, 'success')
+        operations.push(`Trimmed spaces: ${trimmed}`)
       }
 
       // 4. 删除重复空格
@@ -298,8 +300,8 @@ export default function ExcelCleaner() {
             return cleanedValue
           })
         )
-        addLog(`✓ 删除重复空格: ${cleaned} 个单元格`, 'success')
-        operations.push(`删除重复空格 ${cleaned}处`)
+        addLog(`✓ Removed duplicate spaces: ${cleaned} cells`, 'success')
+        operations.push(`Removed duplicate spaces: ${cleaned}`)
       }
 
       // 5. 去除特殊字符
@@ -317,8 +319,8 @@ export default function ExcelCleaner() {
             return cleanedValue
           })
         )
-        addLog(`✓ 去除特殊字符: ${removed} 个单元格`, 'success')
-        operations.push(`去除特殊字符 ${removed}处`)
+        addLog(`✓ Removed special characters: ${removed} cells`, 'success')
+        operations.push(`Removed special characters: ${removed}`)
       }
 
       // 6. 大小写转换
@@ -337,8 +339,8 @@ export default function ExcelCleaner() {
             return convertedValue
           })
         )
-        addLog(`✓ 大小写转换: ${converted} 个单元格`, 'success')
-        operations.push(`大小写转换 ${converted}处`)
+        addLog(`✓ Case conversion: ${converted} cells`, 'success')
+        operations.push(`Case conversion: ${converted}`)
       }
 
       // 7. 统一日期格式
@@ -359,8 +361,8 @@ export default function ExcelCleaner() {
             return cell
           })
         )
-        addLog(`✓ 统一日期格式: ${normalized} 个单元格`, 'success')
-        operations.push(`统一日期 ${normalized}处`)
+        addLog(`✓ Normalized date format: ${normalized} cells`, 'success')
+        operations.push(`Normalized dates: ${normalized}`)
       }
 
       // 8. 统一手机号格式
@@ -380,8 +382,8 @@ export default function ExcelCleaner() {
             return cell
           })
         )
-        addLog(`✓ 统一手机号格式: ${normalized} 个单元格`, 'success')
-        operations.push(`统一手机号 ${normalized}处`)
+        addLog(`✓ ${t('ui.common.normalizePhoneFormat').replace('{count}', String(normalized))}`, 'success')
+        operations.push(t('ui.common.normalizePhoneFormat').replace('{count}', String(normalized)))
       }
 
       // 9. 替换内容
@@ -400,8 +402,8 @@ export default function ExcelCleaner() {
             return replacedValue
           })
         )
-        addLog(`✓ 替换内容: ${replaced} 个单元格`, 'success')
-        operations.push(`替换内容 ${replaced}处`)
+        addLog(`✓ Replaced content: ${replaced} cells`, 'success')
+        operations.push(`Replaced content: ${replaced}`)
       }
 
       // 10. 数字格式规范
@@ -421,8 +423,8 @@ export default function ExcelCleaner() {
             return cell
           })
         )
-        addLog(`✓ 数字格式规范: ${normalized} 个单元格`, 'success')
-        operations.push(`数字规范 ${normalized}处`)
+        addLog(`✓ Normalized number format: ${normalized} cells`, 'success')
+        operations.push(`Normalized numbers: ${normalized}`)
       }
 
       const cleanedRows = cleanedData.length
@@ -443,16 +445,16 @@ export default function ExcelCleaner() {
 
       setResult(cleanResult)
 
-      addLog(`✓ 清洗完成！共修改 ${cellsModified} 个单元格`, 'success')
-      addLog(`  - 原始: ${originalRows} 行 × ${originalCols} 列`, 'info')
-      addLog(`  - 清洗后: ${cleanedRows} 行 × ${cleanedCols} 列`, 'info')
-      addLog(`  - 耗时: ${timeElapsed.toFixed(0)}ms`, 'info')
+      addLog(`✓ Cleaning completed! Modified ${cellsModified} cells`, 'success')
+      addLog(`  - Original: ${originalRows} rows × ${originalCols} columns`, 'info')
+      addLog(`  - After cleaning: ${cleanedRows} rows × ${cleanedCols} columns`, 'info')
+      addLog(`  - Time elapsed: ${timeElapsed.toFixed(0)}ms`, 'info')
 
       // 生成文件
       await generateFile(cleanedData)
 
     } catch (error) {
-      addLog(`✗ 清洗失败: ${error}`, 'error')
+      addLog(`✗ Cleaning failed: ${error}`, 'error')
     } finally {
       setIsProcessing(false)
     }
@@ -465,7 +467,7 @@ export default function ExcelCleaner() {
     addLog('正在生成Excel文件...', 'info')
     const workbook = XLSX.utils.book_new()
     const worksheet = XLSX.utils.aoa_to_sheet(cleanedData)
-    XLSX.utils.book_append_sheet(workbook, worksheet, '清洗后数据')
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Cleaned Data')
 
     const wbout = XLSX.write(workbook, {
       bookType: 'xlsx',
@@ -481,24 +483,24 @@ export default function ExcelCleaner() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `${baseName}_已清洗.xlsx`
+    a.download = `${baseName}_cleaned.xlsx`
     a.click()
     URL.revokeObjectURL(url)
 
-    addLog(`✓ 文件已下载: ${baseName}_已清洗.xlsx`, 'success')
+    addLog(`✓ File downloaded: ${baseName}_cleaned.xlsx`, 'success')
   }
 
   const operations = [
-    { id: 'remove_empty_rows', label: '删除空行', desc: '删除所有列都为空的行' },
-    { id: 'remove_empty_cols', label: '删除空列', desc: '删除所有行都为空的列' },
-    { id: 'trim_spaces', label: '去除前后空格', desc: '删除单元格前后的空格' },
-    { id: 'remove_duplicates', label: '删除重复空格', desc: '将多个连续空格替换为一个' },
-    { id: 'remove_special_chars', label: '去除特殊字符', desc: '只保留字母、数字、中文和空格' },
-    { id: 'case_convert', label: '大小写转换', desc: '统一转换为大写、小写或首字母大写' },
-    { id: 'normalize_dates', label: '统一日期格式', desc: '将日期统一为指定格式' },
-    { id: 'normalize_phones', label: '统一手机号格式', desc: '将手机号统一为指定格式' },
-    { id: 'normalize_numbers', label: '数字格式规范', desc: '去除数字中的逗号等符号' },
-    { id: 'replace_content', label: '替换内容', desc: '批量替换指定内容' },
+    { id: 'remove_empty_rows', label: 'Remove Empty Rows', desc: 'Delete rows where all columns are empty' },
+    { id: 'remove_empty_cols', label: 'Remove Empty Columns', desc: 'Delete columns where all rows are empty' },
+    { id: 'trim_spaces', label: 'Trim Spaces', desc: 'Remove leading and trailing spaces from cells' },
+    { id: 'remove_duplicates', label: 'Remove Duplicate Spaces', desc: 'Replace multiple consecutive spaces with one' },
+    { id: 'remove_special_chars', label: 'Remove Special Characters', desc: 'Keep only letters, numbers, Chinese characters and spaces' },
+    { id: 'case_convert', label: 'Case Conversion', desc: 'Convert to uppercase, lowercase or title case' },
+    { id: 'normalize_dates', label: 'Normalize Date Format', desc: 'Unify dates to specified format' },
+    { id: 'normalize_phones', label: 'Normalize Phone Format', desc: 'Unify phone numbers to specified format' },
+    { id: 'normalize_numbers', label: 'Normalize Number Format', desc: 'Remove commas and other symbols from numbers' },
+    { id: 'replace_content', label: 'Replace Content', desc: 'Batch replace specified content' },
   ] as const
 
   return (
@@ -515,8 +517,8 @@ export default function ExcelCleaner() {
         />
         <label htmlFor="file-upload" className="cursor-pointer">
           <Upload className="mx-auto mb-4 text-gray-400" size={48} strokeWidth={1.5} />
-          <p className="text-lg font-medium mb-2">点击上传Excel文件</p>
-          <p className="text-sm text-gray-500">支持 .xlsx 和 .xls 格式</p>
+          <p className="text-lg font-medium mb-2">{t('ui.common.clickToUploadExcel')}</p>
+          <p className="text-sm text-gray-500">{t('ui.common.supportExcelFormats')}</p>
         </label>
       </div>
 
@@ -533,7 +535,7 @@ export default function ExcelCleaner() {
           {/* Sheet选择 */}
           {sheetNames.length > 1 && (
             <div>
-              <label className="block text-sm font-medium mb-2">选择工作表</label>
+              <label className="block text-sm font-medium mb-2">{t('ui.common.selectWorksheet')}</label>
               <select
                 value={selectedSheet}
                 onChange={(e) => handleSheetChange(e.target.value)}
@@ -551,7 +553,7 @@ export default function ExcelCleaner() {
       {/* 清洗配置 */}
       {fileData && (
         <div className="border border-gray-200 rounded-lg p-6 space-y-6">
-          <h3 className="text-lg font-bold">清洗选项 ({config.operations.size} 项已选)</h3>
+          <h3 className="text-lg font-bold">{t('ui.common.cleaningOptions')} ({t('ui.common.itemsSelected').replace('{count}', String(config.operations.size))})</h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {operations.map(op => (
@@ -580,7 +582,7 @@ export default function ExcelCleaner() {
           {/* 大小写转换选项 */}
           {config.operations.has('case_convert') && (
             <div className="border-t border-gray-200 pt-6">
-              <label className="block text-sm font-medium mb-3">大小写转换类型</label>
+              <label className="block text-sm font-medium mb-3">{t('ui.common.caseConvertType')}</label>
               <div className="flex space-x-3">
                 {(['upper', 'lower', 'title'] as CaseConvert[]).map(type => (
                   <label
@@ -600,7 +602,7 @@ export default function ExcelCleaner() {
                       className="hidden"
                     />
                     <span className="text-sm font-medium">
-                      {{ upper: '全大写', lower: '全小写', title: '首字母大写' }[type]}
+                      {{ upper: t('ui.common.allUppercase'), lower: t('ui.common.allLowercase'), title: t('ui.common.titleCase') }[type]}
                     </span>
                   </label>
                 ))}
@@ -611,7 +613,7 @@ export default function ExcelCleaner() {
           {/* 日期格式选项 */}
           {config.operations.has('normalize_dates') && (
             <div className="border-t border-gray-200 pt-6">
-              <label className="block text-sm font-medium mb-3">日期格式</label>
+              <label className="block text-sm font-medium mb-3">{t('ui.common.dateFormat')}</label>
               <select
                 value={config.dateFormat}
                 onChange={(e) => setConfig(prev => ({ ...prev, dateFormat: e.target.value as DateFormat }))}
@@ -629,15 +631,15 @@ export default function ExcelCleaner() {
           {/* 手机号格式选项 */}
           {config.operations.has('normalize_phones') && (
             <div className="border-t border-gray-200 pt-6">
-              <label className="block text-sm font-medium mb-3">手机号格式</label>
+              <label className="block text-sm font-medium mb-3">{t('ui.common.phoneFormat')}</label>
               <select
                 value={config.phoneFormat}
                 onChange={(e) => setConfig(prev => ({ ...prev, phoneFormat: e.target.value as PhoneFormat }))}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg"
               >
-                <option value="13812345678">11位数字 (13812345678)</option>
-                <option value="138-1234-5678">带横杠 (138-1234-5678)</option>
-                <option value="138****8888">中间隐藏 (138****8888)</option>
+                <option value="13812345678">{t('ui.common.elevenDigits')} (13812345678)</option>
+                <option value="138-1234-5678">{t('ui.common.withDash')} (138-1234-5678)</option>
+                <option value="138****8888">{t('ui.common.middleHidden')} (138****8888)</option>
               </select>
             </div>
           )}
@@ -645,18 +647,18 @@ export default function ExcelCleaner() {
           {/* 替换内容选项 */}
           {config.operations.has('replace_content') && (
             <div className="border-t border-gray-200 pt-6 space-y-3">
-              <label className="block text-sm font-medium">替换内容</label>
+              <label className="block text-sm font-medium">{t('ui.common.replaceContent')}</label>
               <div className="grid grid-cols-2 gap-3">
                 <input
                   type="text"
-                  placeholder="查找内容"
+                  placeholder={t('ui.common.findContent')}
                   value={config.replaceFrom}
                   onChange={(e) => setConfig(prev => ({ ...prev, replaceFrom: e.target.value }))}
                   className="px-4 py-2 border border-gray-300 rounded-lg"
                 />
                 <input
                   type="text"
-                  placeholder="替换为"
+                  placeholder={t('ui.common.replaceWith')}
                   value={config.replaceTo}
                   onChange={(e) => setConfig(prev => ({ ...prev, replaceTo: e.target.value }))}
                   className="px-4 py-2 border border-gray-300 rounded-lg"
@@ -668,7 +670,7 @@ export default function ExcelCleaner() {
           {/* 列选择 */}
           <div className="border-t border-gray-200 pt-6">
             <label className="block text-sm font-medium mb-3">
-              处理指定列（不选则处理所有列）
+              {t('ui.common.processSpecifiedColumns')}
             </label>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-2 border border-gray-200 rounded-lg">
               {headers.map(header => (
@@ -700,7 +702,7 @@ export default function ExcelCleaner() {
               className="w-full flex items-center justify-center space-x-2 bg-black text-white px-6 py-3 rounded-lg hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <Sparkles size={20} strokeWidth={1.5} />
-              <span>{isProcessing ? '清洗中...' : '开始清洗'}</span>
+              <span>{isProcessing ? t('ui.common.cleaning') : t('ui.common.startCleaning')}</span>
             </button>
           </div>
         </div>
@@ -710,13 +712,13 @@ export default function ExcelCleaner() {
       {result && (
         <div className="border border-gray-200 rounded-lg p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold">清洗结果</h3>
+            <h3 className="text-lg font-bold">{t('ui.common.cleaningResult')}</h3>
             <CheckCircle size={20} className="text-green-600" />
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div className="border border-gray-200 rounded-lg p-4 text-center">
-              <div className="text-sm text-gray-600 mb-1">行数变化</div>
+              <div className="text-sm text-gray-600 mb-1">{t('ui.common.rowCountChange')}</div>
               <div className="text-lg font-bold">
                 {result.originalRows} → {result.cleanedRows}
               </div>
@@ -725,7 +727,7 @@ export default function ExcelCleaner() {
               )}
             </div>
             <div className="border border-gray-200 rounded-lg p-4 text-center">
-              <div className="text-sm text-gray-600 mb-1">列数变化</div>
+              <div className="text-sm text-gray-600 mb-1">{t('ui.common.colCountChange')}</div>
               <div className="text-lg font-bold">
                 {result.originalCols} → {result.cleanedCols}
               </div>
@@ -734,13 +736,13 @@ export default function ExcelCleaner() {
               )}
             </div>
             <div className="border border-gray-200 rounded-lg p-4 text-center">
-              <div className="text-sm text-gray-600 mb-1">修改单元格</div>
+              <div className="text-sm text-gray-600 mb-1">{t('ui.common.cellsModified')}</div>
               <div className="text-lg font-bold text-green-600">{result.cellsModified}</div>
             </div>
           </div>
 
           <div className="border-t border-gray-200 pt-4">
-            <div className="text-sm font-medium mb-2">执行的操作:</div>
+            <div className="text-sm font-medium mb-2">{t('ui.common.operationsExecuted')}:</div>
             <div className="flex flex-wrap gap-2">
               {result.operations.map((op, index) => (
                 <span key={index} className="px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">
@@ -759,7 +761,7 @@ export default function ExcelCleaner() {
       {/* 处理日志 */}
       {logMessages.length > 0 && (
         <div className="border border-gray-200 rounded-lg p-6 space-y-3">
-          <h3 className="text-lg font-bold">处理日志</h3>
+          <h3 className="text-lg font-bold">{t('ui.common.processingLogCleaner')}</h3>
           <div className="bg-gray-50 rounded-lg p-4 max-h-64 overflow-y-auto font-mono text-xs space-y-1">
             {logMessages.map((msg, index) => (
               <div key={index} className="text-gray-700">{msg}</div>
@@ -770,11 +772,11 @@ export default function ExcelCleaner() {
 
       {/* 使用说明 */}
       <div className="border border-gray-200 rounded-lg p-6 space-y-3">
-        <h3 className="text-lg font-bold">使用说明</h3>
+        <h3 className="text-lg font-bold">{t('ui.common.instructionsCleaner')}</h3>
         <div className="text-sm text-gray-700 space-y-2">
-          <p>选择需要的清洗操作，系统会自动处理数据</p>
-          <p>可以指定只处理某些列，其他列保持不变</p>
-          <p>清洗后的文件会自动下载，原文件不受影响</p>
+          <p>{t('ui.common.cleaningInstructions1')}</p>
+          <p>{t('ui.common.cleaningInstructions2')}</p>
+          <p>{t('ui.common.cleaningInstructions3')}</p>
           <p className="text-xs text-gray-500 mt-3">
             ⚠️ 数据仅在浏览器本地处理，不会上传至服务器
           </p>

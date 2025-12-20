@@ -8,8 +8,7 @@ import ImageExif from './ImageExif'
 export default function ImageExifPage() {
   return (
     <ToolLayout
-      title="图片EXIF信息"
-      description="查看、编辑、清除图片EXIF元数据，保护隐私信息"
+      toolId="image-exif"
     >
       <ImageExif />
     </ToolLayout>

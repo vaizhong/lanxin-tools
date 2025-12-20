@@ -2,8 +2,10 @@ import { useState, useRef } from 'react'
 import * as XLSX from 'xlsx'
 import { Upload, Download, FileSpreadsheet, FileText, Code, FileCode } from 'lucide-react'
 import type { FileFormat, CSVConfig, JSONConfig, HTMLConfig } from './types'
+import { useTranslation } from '../../i18n'
 
 export default function ExcelConverter() {
+  const { t } = useTranslation()
   // 状态管理
   const [file, setFile] = useState<File | null>(null)
   const [fileData, setFileData] = useState<any[][] | null>(null)
@@ -68,7 +70,7 @@ export default function ExcelConverter() {
     const detectedFormat = detectFileFormat(uploadedFile.name)
     setFromFormat(detectedFormat)
 
-    addLog(`开始读取文件: ${uploadedFile.name}`, 'info')
+    addLog(`Reading file: ${uploadedFile.name}`, 'info')
 
     try {
       const data = await uploadedFile.arrayBuffer()
@@ -88,8 +90,8 @@ export default function ExcelConverter() {
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
         setFileData(jsonData)
 
-        addLog(`✓ 成功读取 Excel 文件，包含 ${workbook.SheetNames.length} 个工作表`, 'success')
-        addLog(`✓ 当前工作表: ${workbook.SheetNames[0]}，${jsonData.length} 行数据`, 'success')
+        addLog(`✓ Excel file read successfully, ${workbook.SheetNames.length} sheets`, 'success')
+        addLog(`✓ Current sheet: ${workbook.SheetNames[0]}, ${jsonData.length} rows of data`, 'success')
       } else if (detectedFormat === 'csv') {
         // 读取CSV
         const text = new TextDecoder(csvConfig.encoding === 'GBK' ? 'gbk' : 'utf-8').decode(data)
@@ -107,16 +109,16 @@ export default function ExcelConverter() {
             const headers = Object.keys(jsonData[0])
             const rows = [headers, ...jsonData.map(obj => headers.map(key => obj[key]))]
             setFileData(rows)
-            addLog(`✓ 成功读取 JSON 文件，${jsonData.length} 条记录`, 'success')
+            addLog(`✓ JSON file read successfully, ${jsonData.length} records`, 'success')
           } else {
             setFileData([jsonData])
-            addLog(`✓ 成功读取 JSON 数组`, 'success')
+            addLog(`✓ JSON array read successfully`, 'success')
           }
         } else {
           const headers = Object.keys(jsonData)
           const values = Object.values(jsonData)
           setFileData([headers, values])
-          addLog(`✓ 成功读取 JSON 对象`, 'success')
+          addLog(`✓ JSON object read successfully`, 'success')
         }
       } else if (detectedFormat === 'html') {
         // 读取HTML表格
@@ -135,9 +137,9 @@ export default function ExcelConverter() {
             rows.push(row)
           })
           setFileData(rows)
-          addLog(`✓ 成功读取 HTML 表格，${rows.length} 行数据`, 'success')
+          addLog(`✓ HTML table read successfully, ${rows.length} rows of data`, 'success')
         } else {
-          throw new Error('HTML文件中未找到表格')
+          throw new Error('No table found in HTML file')
         }
       }
 
@@ -145,7 +147,7 @@ export default function ExcelConverter() {
         fileInputRef.current.value = ''
       }
     } catch (error) {
-      addLog(`✗ 读取文件失败: ${error}`, 'error')
+      addLog(`✗ File read failed: ${error}`, 'error')
     }
   }
 
@@ -162,21 +164,21 @@ export default function ExcelConverter() {
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
       setFileData(jsonData)
 
-      addLog(`切换到工作表: ${sheetName}，${jsonData.length} 行数据`, 'info')
+      addLog(`Switched to sheet: ${sheetName}, ${jsonData.length} rows of data`, 'info')
     } catch (error) {
-      addLog(`切换工作表失败: ${error}`, 'error')
+      addLog(`Sheet switch failed: ${error}`, 'error')
     }
   }
 
   // 开始转换
   const handleConvert = async () => {
     if (!fileData || !file) {
-      addLog('请先上传文件', 'warning')
+      addLog('Please upload file first', 'warning')
       return
     }
 
     setIsProcessing(true)
-    addLog(`开始转换: ${fromFormat.toUpperCase()} → ${toFormat.toUpperCase()}`, 'info')
+    addLog(`Starting conversion: ${fromFormat.toUpperCase()} → ${toFormat.toUpperCase()}`, 'info')
 
     try {
       let blob: Blob
@@ -204,7 +206,7 @@ export default function ExcelConverter() {
           fileName = `${file.name.split('.')[0]}.txt`
           break
         default:
-          throw new Error('不支持的目标格式')
+          throw new Error('Unsupported target format')
       }
 
       // 下载文件
@@ -215,9 +217,9 @@ export default function ExcelConverter() {
       a.click()
       URL.revokeObjectURL(url)
 
-      addLog(`✓ 转换完成！文件已下载: ${fileName}`, 'success')
+      addLog(`✓ Conversion completed! File downloaded: ${fileName}`, 'success')
     } catch (error) {
-      addLog(`✗ 转换失败: ${error}`, 'error')
+      addLog(`✗ Conversion failed: ${error}`, 'error')
     } finally {
       setIsProcessing(false)
     }
@@ -257,9 +259,9 @@ export default function ExcelConverter() {
 
     // 处理编码
     if (csvConfig.encoding === 'GBK') {
-      // 注意：浏览器原生不支持GBK编码，这里使用UTF-8作为替代
-      // 如需真正的GBK编码，需要引入额外的库
-      addLog('⚠️ 浏览器不原生支持GBK编码，使用UTF-8替代', 'warning')
+      // Note: Browser doesn't natively support GBK encoding, using UTF-8 as alternative
+      // For true GBK encoding, additional library is needed
+      addLog('⚠️ Browser doesn't natively support GBK encoding, using UTF-8 as alternative', 'warning')
     }
     
     const encoder = new TextEncoder()
@@ -362,7 +364,7 @@ export default function ExcelConverter() {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>转换的表格</title>${styles}
+  <title>Converted Table</title>${styles}
 </head>
 <body>
   <table class="${htmlConfig.tableClass}">
@@ -411,9 +413,9 @@ ${tableRows}
         />
         <label htmlFor="file-upload" className="cursor-pointer">
           <Upload className="mx-auto mb-4 text-gray-400" size={48} strokeWidth={1.5} />
-          <p className="text-lg font-medium mb-2">点击上传文件</p>
+          <p className="text-lg font-medium mb-2">{t('ui.common.clickToUpload')}</p>
           <p className="text-sm text-gray-500">
-            支持 Excel (.xlsx, .xls), CSV, JSON, HTML, TXT 格式
+            Support Excel (.xlsx, .xls), CSV, JSON, HTML, TXT formats
           </p>
         </label>
       </div>
@@ -425,7 +427,7 @@ ${tableRows}
             <div>
               <h3 className="text-lg font-bold">{file.name}</h3>
               <p className="text-sm text-gray-600 mt-1">
-                {fileData.length} 行 × {fileData[0]?.length || 0} 列
+                {fileData.length} rows × {fileData[0]?.length || 0} columns
               </p>
             </div>
             <div className="flex items-center space-x-2 px-3 py-1 bg-gray-100 rounded">
@@ -437,7 +439,7 @@ ${tableRows}
           {/* Sheet选择 */}
           {sheetNames.length > 1 && (
             <div>
-              <label className="block text-sm font-medium mb-2">选择工作表</label>
+              <label className="block text-sm font-medium mb-2">Select Sheet</label>
               <select
                 value={selectedSheet}
                 onChange={(e) => handleSheetChange(e.target.value)}
@@ -455,11 +457,11 @@ ${tableRows}
       {/* 转换配置 */}
       {fileData && (
         <div className="border border-gray-200 rounded-lg p-6 space-y-6">
-          <h3 className="text-lg font-bold">转换设置</h3>
+          <h3 className="text-lg font-bold">Conversion Settings</h3>
 
           {/* 目标格式 */}
           <div>
-            <label className="block text-sm font-medium mb-3">目标格式</label>
+            <label className="block text-sm font-medium mb-3">Target Format</label>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
               {(['xlsx', 'csv', 'json', 'html', 'txt'] as FileFormat[]).map(format => (
                 <button
@@ -484,32 +486,32 @@ ${tableRows}
           {/* CSV选项 */}
           {toFormat === 'csv' && (
             <div className="border-t border-gray-200 pt-6 space-y-4">
-              <h4 className="font-medium">CSV 选项</h4>
+              <h4 className="font-medium">CSV Options</h4>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2">分隔符</label>
+                  <label className="block text-sm font-medium mb-2">Delimiter</label>
                   <select
                     value={csvConfig.delimiter}
                     onChange={(e) => setCsvConfig(prev => ({ ...prev, delimiter: e.target.value as any }))}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg"
                   >
-                    <option value=",">逗号 (,)</option>
-                    <option value=";">分号 (;)</option>
-                    <option value="\t">制表符 (Tab)</option>
-                    <option value="|">竖线 (|)</option>
+                    <option value=",">Comma (,)</option>
+                    <option value=";">Semicolon (;)</option>
+                    <option value="\t">Tab</option>
+                    <option value="|">Pipe (|)</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">编码</label>
+                  <label className="block text-sm font-medium mb-2">Encoding</label>
                   <select
                     value={csvConfig.encoding}
                     onChange={(e) => setCsvConfig(prev => ({ ...prev, encoding: e.target.value as any }))}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg"
                   >
                     <option value="UTF-8">UTF-8</option>
-                    <option value="GBK">GBK（不完全支持）</option>
+                    <option value="GBK">GBK (not fully supported)</option>
                   </select>
                 </div>
               </div>
@@ -521,7 +523,7 @@ ${tableRows}
                   checked={csvConfig.includeHeader}
                   onChange={(e) => setCsvConfig(prev => ({ ...prev, includeHeader: e.target.checked }))}
                 />
-                <label htmlFor="csvHeader" className="text-sm">包含标题行</label>
+                <label htmlFor="csvHeader" className="text-sm">Include Header Row</label>
               </div>
             </div>
           )}
@@ -529,17 +531,17 @@ ${tableRows}
           {/* JSON选项 */}
           {toFormat === 'json' && (
             <div className="border-t border-gray-200 pt-6 space-y-4">
-              <h4 className="font-medium">JSON 选项</h4>
+              <h4 className="font-medium">JSON Options</h4>
               
               <div>
-                <label className="block text-sm font-medium mb-2">格式</label>
+                <label className="block text-sm font-medium mb-2">Format</label>
                 <select
                   value={jsonConfig.format}
                   onChange={(e) => setJsonConfig(prev => ({ ...prev, format: e.target.value as any }))}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg"
                 >
-                  <option value="records">对象数组（推荐）</option>
-                  <option value="array">二维数组</option>
+                  <option value="records">Array of Objects (Recommended)</option>
+                  <option value="array">2D Array</option>
                   <option value="object">键值对象</option>
                 </select>
               </div>

@@ -7,6 +7,7 @@ import { useState, useCallback, useRef, useEffect } from 'react'
 import { Upload, Shield, Trash2, Download, MousePointer2 } from 'lucide-react'
 import JSZip from 'jszip'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import type {
   ImageFile,
   MosaicSettings,
@@ -18,6 +19,7 @@ import { MOSAIC_TYPES, OUTPUT_FORMATS } from './types'
 
 export default function ImageMosaic() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
@@ -571,13 +573,13 @@ export default function ImageMosaic() {
       {files.length > 0 && (
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-medium">已上传图片 ({files.length})</h3>
+            <h3 className="font-medium">{t('ui.common.uploadedImages')} ({files.length})</h3>
             <button
               onClick={handleClear}
               className="text-sm text-red-600 hover:text-red-700 flex items-center gap-1"
             >
               <Trash2 className="w-4 h-4" />
-              清空
+              {t('ui.common.clearImages')}
             </button>
           </div>
           <div className="grid grid-cols-6 gap-2">
@@ -608,14 +610,14 @@ export default function ImageMosaic() {
         <div className="bg-white border border-gray-200 rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-medium">
-              图片预览 ({currentImageIndex + 1} / {files.length})
+              {t('ui.common.imagePreviewMosaic')} ({currentImageIndex + 1} / {files.length})
             </h3>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleClearAreas}
                 className="text-sm text-gray-600 hover:text-gray-700"
               >
-                清空选择区域
+                {t('ui.common.clearSelectedAreas')}
               </button>
             </div>
           </div>
@@ -624,7 +626,7 @@ export default function ImageMosaic() {
             <img
               ref={imageRef}
               src={files[currentImageIndex].preview}
-              alt="预览"
+              alt={t('ui.common.imagePreviewMosaic')}
               onLoad={handleImageLoad}
               className="hidden"
             />
@@ -638,14 +640,14 @@ export default function ImageMosaic() {
             />
             <div className="absolute top-2 left-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded text-xs flex items-center gap-1">
               <MousePointer2 className="w-3 h-3" />
-              拖拽选择区域
+              {t('ui.common.dragToSelect')}
             </div>
           </div>
 
           {/* 选择区域列表 */}
           {mosaicAreas.length > 0 && (
             <div className="mt-4 space-y-2">
-              <p className="text-sm font-medium">已选择区域 ({mosaicAreas.length})</p>
+              <p className="text-sm font-medium">{t('ui.common.selectedAreas')} ({mosaicAreas.length})</p>
               <div className="flex flex-wrap gap-2">
                 {mosaicAreas.map((area, index) => (
                   <div
@@ -672,12 +674,12 @@ export default function ImageMosaic() {
       {/* 设置区域 */}
       {files.length > 0 && (
         <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h3 className="font-medium mb-4">效果设置</h3>
+          <h3 className="font-medium mb-4">{t('ui.common.effectSettings')}</h3>
 
           <div className="space-y-6">
             {/* 效果类型 */}
             <div>
-              <label className="block text-sm font-medium mb-2">效果类型</label>
+              <label className="block text-sm font-medium mb-2">{t('ui.common.effectType')}</label>
               <div className="grid grid-cols-4 gap-2">
                 {MOSAIC_TYPES.map((type) => (
                   <button
@@ -759,7 +761,7 @@ export default function ImageMosaic() {
 
             {/* 输出格式 */}
             <div>
-              <label className="block text-sm font-medium mb-2">输出格式</label>
+              <label className="block text-sm font-medium mb-2">{t('ui.common.outputFormat')}</label>
               <div className="grid grid-cols-3 gap-2">
                 {OUTPUT_FORMATS.map((format) => (
                   <button
@@ -785,11 +787,11 @@ export default function ImageMosaic() {
             className="mt-6 w-full bg-blue-500 text-white px-6 py-3 rounded hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2 font-medium"
           >
             {processing ? (
-              <>处理中...</>
+              <>{t('ui.common.processing')}</>
             ) : (
               <>
                 <Shield className="w-5 h-5" />
-                开始处理
+                {t('ui.common.startProcessing')}
               </>
             )}
           </button>
@@ -800,7 +802,7 @@ export default function ImageMosaic() {
       {progress && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-sm font-medium">正在处理: {progress.fileName}</span>
+            <span className="text-sm font-medium">{t('ui.common.processingFileMosaic')}: {progress.fileName}</span>
             <span className="text-sm text-gray-600">
               {progress.current} / {progress.total}
             </span>
@@ -818,13 +820,13 @@ export default function ImageMosaic() {
       {results.length > 0 && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-medium text-green-900">处理完成</h3>
+            <h3 className="font-medium text-green-900">{t('ui.common.processCompleteMosaic')}</h3>
             <button
               onClick={handleDownloadAll}
               className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 flex items-center gap-2"
             >
               <Download className="w-4 h-4" />
-              下载全部（ZIP）
+              {t('ui.common.downloadAllZip')}
             </button>
           </div>
 

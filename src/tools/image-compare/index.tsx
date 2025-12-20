@@ -8,8 +8,7 @@ import ImageCompare from './ImageCompare'
 export default function ImageComparePage() {
   return (
     <ToolLayout
-      title="图片对比"
-      description="并排对比、滑动对比、叠加对比、差异高亮，支持同步缩放和滚动"
+      toolId="image-compare"
     >
       <ImageCompare />
     </ToolLayout>

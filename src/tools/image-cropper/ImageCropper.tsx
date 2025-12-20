@@ -19,6 +19,7 @@ import type {
 } from './types'
 import { PRESET_SIZES, ASPECT_RATIOS } from './types'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 export default function ImageCropper() {
   const [images, setImages] = useState<ImageFile[]>([])
@@ -32,6 +33,7 @@ export default function ImageCropper() {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   // 生成唯一ID
   const generateId = () => `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
@@ -65,7 +67,7 @@ export default function ImageCropper() {
     const validFiles = files.filter(file => {
       const isImage = file.type.startsWith('image/')
       if (!isImage) {
-        showError('文件类型错误', `"${file.name}" 不是图片文件`)
+        showError(t('ui.common.fileTypeError'), `"${file.name}" is not an image file`)
       }
       return isImage
     })
@@ -95,7 +97,7 @@ export default function ImageCropper() {
     setImages([...images, ...newImages])
 
     if (validFiles.length > 0) {
-      success('图片已添加', [{ label: '数量', value: validFiles.length }])
+      success('Images added', [{ label: 'Count', value: validFiles.length }])
     }
 
     if (fileInputRef.current) fileInputRef.current.value = ''
@@ -168,7 +170,7 @@ export default function ImageCropper() {
   const cropImage = async (imageFile: ImageFile): Promise<{ blob: Blob; preview: string }> => {
     return new Promise((resolve, reject) => {
       if (!imageFile.cropArea) {
-        reject(new Error('未设置裁剪区域'))
+        reject(new Error('Crop area not set'))
         return
       }
 
@@ -203,7 +205,7 @@ export default function ImageCropper() {
           
           const ctx = canvas.getContext('2d')
           if (!ctx) {
-            reject(new Error('无法创建Canvas上下文'))
+            reject(new Error('Failed to create canvas context'))
             return
           }
 
@@ -218,7 +220,7 @@ export default function ImageCropper() {
           canvas.toBlob(
             (blob) => {
               if (!blob) {
-                reject(new Error('图片裁剪失败'))
+                reject(new Error('Image cropping failed'))
                 return
               }
 
@@ -233,7 +235,7 @@ export default function ImageCropper() {
         }
       }
 
-      img.onerror = () => reject(new Error('图片加载失败'))
+      img.onerror = () => reject(new Error('Image loading failed'))
       img.src = imageFile.preview
     })
   }
@@ -274,7 +276,7 @@ export default function ImageCropper() {
     setIsProcessing(false)
 
     const successCount = updatedImages.filter(img => img.status === 'completed').length
-    success('裁剪完成', [{ label: '成功', value: successCount }])
+    success('Cropping complete', [{ label: t('ui.common.success'), value: successCount }])
   }
 
   // 应用预设尺寸
@@ -340,7 +342,7 @@ export default function ImageCropper() {
     const completedImages = images.filter(img => img.status === 'completed' && img.croppedBlob)
     
     if (completedImages.length === 0) {
-      showError('没有可下载的图片', '请先裁剪图片')
+      showError(t('ui.common.noImagesToDownload'), t('ui.common.pleaseCropFirst'))
       return
     }
 
@@ -396,10 +398,10 @@ export default function ImageCropper() {
         <label htmlFor="image-upload" className="cursor-pointer">
           <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
           <p className="text-lg font-medium text-gray-900 mb-2">
-            点击或拖拽上传图片
+            {t('ui.common.clickToUpload')} or drag images
           </p>
           <p className="text-sm text-gray-500">
-            支持 JPG、PNG、WebP 等格式，可批量上传
+            Support JPG, PNG, WebP formats, batch upload supported
           </p>
         </label>
       </div>
@@ -408,14 +410,14 @@ export default function ImageCropper() {
       <div className="bg-white border border-gray-200 rounded-lg p-6">
         <div className="flex items-center gap-2 mb-4">
           <Settings className="h-5 w-5 text-gray-700" />
-          <h3 className="font-medium text-gray-900">裁剪设置</h3>
+          <h3 className="font-medium text-gray-900">Crop Settings</h3>
         </div>
 
         <div className="space-y-4">
           {/* 宽高比 */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              裁剪比例
+              Crop Ratio
             </label>
             <div className="grid grid-cols-4 md:grid-cols-7 gap-2">
               {(Object.keys(ASPECT_RATIOS) as AspectRatio[]).map(ratio => (
@@ -441,7 +443,7 @@ export default function ImageCropper() {
             <label className="block text-sm font-medium text-gray-700 mb-2">
               <div className="flex items-center gap-2">
                 <Maximize2 size={16} />
-                <span>常用尺寸预设</span>
+                <span>Common Size Presets</span>
               </div>
             </label>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -467,7 +469,7 @@ export default function ImageCropper() {
           {/* 输出尺寸 */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              输出尺寸（留空保持裁剪尺寸）
+              Output Size (leave empty to keep crop size)
             </label>
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -481,7 +483,7 @@ export default function ImageCropper() {
                     })
                     setSelectedPreset('')
                   }}
-                  placeholder="宽度（像素）"
+                  placeholder="Width (px)"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
@@ -496,7 +498,7 @@ export default function ImageCropper() {
                     })
                     setSelectedPreset('')
                   }}
-                  placeholder="高度（像素）"
+                  placeholder="Height (px)"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
@@ -512,7 +514,7 @@ export default function ImageCropper() {
                 onChange={(e) => setSettings({ ...settings, maintainQuality: e.target.checked })}
                 className="rounded"
               />
-              保持高质量（文件较大）
+              Maintain High Quality (larger file)
             </label>
           </div>
         </div>
@@ -525,15 +527,15 @@ export default function ImageCropper() {
             <div className="flex items-center justify-between p-4 border-b border-gray-200">
               <div className="flex items-center gap-2">
                 <FileImage className="h-5 w-5 text-gray-700" />
-                <h3 className="font-medium text-gray-900">图片列表</h3>
-                <span className="text-xs text-gray-500">({images.length} 张)</span>
+                <h3 className="font-medium text-gray-900">Image List</h3>
+                <span className="text-xs text-gray-500">({images.length} images)</span>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={clearAll}
                   className="text-sm text-red-600 hover:text-red-700"
                 >
-                  清空全部
+                  Clear All
                 </button>
               </div>
             </div>
@@ -566,7 +568,7 @@ export default function ImageCropper() {
                       {img.cropArea && (
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="text-xs text-gray-600">X坐标</label>
+                            <label className="text-xs text-gray-600">X Coordinate</label>
                             <input
                               type="number"
                               value={Math.round(img.cropArea.x)}
@@ -575,7 +577,7 @@ export default function ImageCropper() {
                             />
                           </div>
                           <div>
-                            <label className="text-xs text-gray-600">Y坐标</label>
+                            <label className="text-xs text-gray-600">Y Coordinate</label>
                             <input
                               type="number"
                               value={Math.round(img.cropArea.y)}
@@ -584,7 +586,7 @@ export default function ImageCropper() {
                             />
                           </div>
                           <div>
-                            <label className="text-xs text-gray-600">宽度</label>
+                            <label className="text-xs text-gray-600">Width</label>
                             <input
                               type="number"
                               value={Math.round(img.cropArea.width)}
@@ -593,7 +595,7 @@ export default function ImageCropper() {
                             />
                           </div>
                           <div>
-                            <label className="text-xs text-gray-600">高度</label>
+                            <label className="text-xs text-gray-600">{t('ui.common.height')}</label>
                             <input
                               type="number"
                               value={Math.round(img.cropArea.height)}
@@ -626,7 +628,7 @@ export default function ImageCropper() {
                         <button
                           onClick={() => downloadSingle(img)}
                           className="p-2 text-green-600 hover:bg-green-50 rounded"
-                          title="下载"
+                          title={t('ui.common.download')}
                         >
                           <Download size={16} />
                         </button>
@@ -634,7 +636,7 @@ export default function ImageCropper() {
                       <button
                         onClick={() => removeImage(img.id)}
                         className="p-2 text-red-600 hover:bg-red-50 rounded"
-                        title="删除"
+                        title={t('ui.common.delete')}
                       >
                         <Trash2 size={16} />
                       </button>
@@ -690,12 +692,12 @@ export default function ImageCropper() {
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
           <h3 className="font-medium text-blue-900 mb-2">使用说明</h3>
           <ul className="space-y-1 text-sm text-blue-800">
-            <li>• 支持批量裁剪多张图片</li>
-            <li>• 7种裁剪比例：自由、1:1、4:3、16:9、9:16、3:4、自定义</li>
-            <li>• 6种常用尺寸预设（微信头像、公众号封面、Instagram等）</li>
-            <li>• 可精确设置裁剪区域的坐标和尺寸</li>
-            <li>• 可自定义输出尺寸，自动缩放</li>
-            <li>• 所有处理均在浏览器本地完成，不会上传到服务器</li>
+            <li>• Support batch cropping of multiple images</li>
+            <li>• 7 crop ratios: free, 1:1, 4:3, 16:9, 9:16, 3:4, custom</li>
+            <li>• 6 common size presets (WeChat avatar, WeChat official account cover, Instagram, etc.)</li>
+            <li>• Precisely set crop area coordinates and size</li>
+            <li>• Custom output size with automatic scaling</li>
+            <li>• {t('ui.common.allProcessingDoneLocallyBrowser')}</li>
           </ul>
         </div>
       )}

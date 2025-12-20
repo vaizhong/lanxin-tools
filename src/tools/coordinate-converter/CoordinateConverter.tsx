@@ -1,6 +1,6 @@
 /**
- * 坐标转换工具
- * 功能：WGS84、GCJ02、BD09坐标互转，支持度分秒格式
+ * Coordinate Converter Tool
+ * Features: Convert between WGS84, GCJ02, BD09 coordinate systems, supports DMS format
  */
 
 import { useState, useCallback, useRef } from 'react'
@@ -8,6 +8,7 @@ import { Copy, Download, Trash2, Upload, FileText } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import { useNotification } from '../../components/common/Notification'
 import type { CoordinateSystem, CoordinateFormat } from './types'
+import { useTranslation } from '../../i18n'
 import {
   convertCoordinate,
   decimalToDMS,
@@ -18,8 +19,9 @@ import {
 
 export default function CoordinateConverter() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
-  // 单坐标转换
+  // Single coordinate conversion
   const [inputSystem, setInputSystem] = useState<CoordinateSystem>('wgs84')
   const [inputFormat, setInputFormat] = useState<CoordinateFormat>('decimal')
   const [inputLat, setInputLat] = useState<string>('')
@@ -35,7 +37,7 @@ export default function CoordinateConverter() {
     lngDirection: 'E' as 'E' | 'W',
   })
 
-  // 批量转换
+  // Batch conversion
   const [batchMode, setBatchMode] = useState(false)
   const [batchInput, setBatchInput] = useState<string>('')
   const [batchResults, setBatchResults] = useState<Array<{
@@ -46,7 +48,7 @@ export default function CoordinateConverter() {
     bd09?: string
   }>>([])
 
-  // 文件上传
+  // File upload
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [uploadedFile, setUploadedFile] = useState<File | null>(null)
   const [fileData, setFileData] = useState<{
@@ -58,10 +60,10 @@ export default function CoordinateConverter() {
   } | null>(null)
   const [processing, setProcessing] = useState(false)
   
-  // 输出坐标系选择（多选）
+  // Output coordinate system selection (multiple)
   const [outputSystems, setOutputSystems] = useState<CoordinateSystem[]>(['wgs84', 'gcj02', 'bd09'])
 
-  // 转换结果
+  // Conversion result
   const [result, setResult] = useState<{
     wgs84: { lat: number; lng: number }
     gcj02: { lat: number; lng: number }
@@ -69,12 +71,12 @@ export default function CoordinateConverter() {
     dms: ReturnType<typeof decimalToDMS>
   } | null>(null)
 
-  // 清除结果
+  // Clear result
   const clearResult = useCallback(() => {
     setResult(null)
   }, [])
 
-  // 单坐标转换
+  // Single coordinate conversion
   const handleConvert = useCallback(() => {
     try {
       let lat: number
@@ -85,11 +87,11 @@ export default function CoordinateConverter() {
         lng = parseFloat(inputLng)
 
         if (isNaN(lat) || isNaN(lng)) {
-          showError('请输入有效的坐标值')
+          showError('Please enter valid coordinate values')
           return
         }
       } else {
-        // 度分秒格式
+        // DMS format
         const latDeg = parseFloat(dmsInput.latDegrees) || 0
         const latMin = parseFloat(dmsInput.latMinutes) || 0
         const latSec = parseFloat(dmsInput.latSeconds) || 0
@@ -98,7 +100,7 @@ export default function CoordinateConverter() {
         const lngSec = parseFloat(dmsInput.lngSeconds) || 0
 
         if (isNaN(latDeg) || isNaN(lngDeg)) {
-          showError('请输入有效的度分秒值')
+          showError('Please enter valid DMS values')
           return
         }
 
@@ -115,7 +117,7 @@ export default function CoordinateConverter() {
       }
 
       if (!validateCoordinate(lat, lng)) {
-        showError('坐标超出有效范围（纬度：-90~90，经度：-180~180）')
+        showError('Coordinates out of valid range (Latitude: -90~90, Longitude: -180~180)')
         return
       }
 
@@ -129,16 +131,16 @@ export default function CoordinateConverter() {
         dms,
       })
 
-      success('转换成功')
+      success('Conversion successful')
     } catch (err) {
-      showError(`转换失败: ${err instanceof Error ? err.message : String(err)}`)
+      showError(`Conversion failed: ${err instanceof Error ? err.message : String(err)}`)
     }
   }, [inputSystem, inputFormat, inputLat, inputLng, dmsInput, success, showError])
 
-  // 批量转换
+  // Batch conversion
   const handleBatchConvert = useCallback(() => {
     if (outputSystems.length === 0) {
-      showError('请至少选择一个输出坐标系')
+      showError('Please select at least one output coordinate system')
       return
     }
 
@@ -149,7 +151,7 @@ export default function CoordinateConverter() {
         .filter((line) => line.length > 0)
 
       if (lines.length === 0) {
-        showError('请输入坐标数据')
+        showError('Please enter coordinate data')
         return
       }
 
@@ -201,29 +203,29 @@ export default function CoordinateConverter() {
       })
 
       if (results.length === 0) {
-        showError('没有有效的坐标数据')
+        showError('No valid coordinate data')
         return
       }
 
       setBatchResults(results)
-      success(`成功转换 ${results.length} 个坐标`)
+      success(`Successfully converted ${results.length} coordinates`)
     } catch (err) {
-      showError(`批量转换失败: ${err instanceof Error ? err.message : String(err)}`)
+      showError(`Batch conversion failed: ${err instanceof Error ? err.message : String(err)}`)
     }
   }, [batchInput, inputSystem, outputSystems, success, showError])
 
-  // 复制到剪贴板
+  // Copy to clipboard
   const handleCopy = useCallback((text: string) => {
     navigator.clipboard.writeText(text).then(() => {
-      success('已复制到剪贴板')
+      success(t('ui.common.copiedToClipboard'))
     })
   }, [success])
 
-  // 导出批量结果
+  // Export batch results
   const handleExportBatch = useCallback(() => {
     if (batchResults.length === 0) return
 
-    const headers = ['输入坐标']
+    const headers = ['Input Coordinates']
     if (outputSystems.includes('wgs84')) headers.push('WGS84')
     if (outputSystems.includes('gcj02')) headers.push('GCJ02')
     if (outputSystems.includes('bd09')) headers.push('BD09')
@@ -247,22 +249,22 @@ export default function CoordinateConverter() {
     link.click()
     URL.revokeObjectURL(url)
 
-    success('导出成功')
+    success('Export successful')
   }, [batchResults, outputSystems, success])
 
-  // 清除批量结果
+  // Clear batch results
   const handleClearBatch = useCallback(() => {
     setBatchInput('')
     setBatchResults([])
   }, [])
 
-  // 自动识别坐标列
+  // Auto-detect coordinate columns
   const detectCoordinateColumns = useCallback((headers: string[]): {
     latIndex: number | null
     lngIndex: number | null
   } => {
-    const latKeywords = ['纬度', 'lat', 'latitude', 'y', '北纬', 'n']
-    const lngKeywords = ['经度', 'lng', 'lng', 'longitude', 'x', '东经', 'e']
+    const latKeywords = ['latitude', 'lat', 'y', 'n']
+    const lngKeywords = ['longitude', 'lng', 'x', 'e']
 
     let latIndex: number | null = null
     let lngIndex: number | null = null
@@ -280,7 +282,7 @@ export default function CoordinateConverter() {
     return { latIndex, lngIndex }
   }, [])
 
-  // 处理文件上传
+  // Handle file upload
   const handleFileUpload = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0]
@@ -296,7 +298,7 @@ export default function CoordinateConverter() {
         let headers: string[] = []
 
         if (ext === 'xlsx' || ext === 'xls') {
-          // Excel文件
+          // Excel file
           const data = await file.arrayBuffer()
           const workbook = XLSX.read(data, { type: 'array' })
           const firstSheet = workbook.Sheets[workbook.SheetNames[0]]
@@ -306,21 +308,21 @@ export default function CoordinateConverter() {
           }) as any[][]
 
           if (jsonData.length === 0) {
-            throw new Error('文件为空')
+            throw new Error('File is empty')
           }
 
-          headers = (jsonData[0] || []).map((h, i) => String(h || `列${i + 1}`))
+          headers = (jsonData[0] || []).map((h, i) => String(h || `Column ${i + 1}`))
           rows = jsonData.slice(1)
         } else if (ext === 'csv' || ext === 'txt') {
-          // CSV/文本文件
+          // CSV/text file
           const text = await file.text()
           const lines = text.split('\n').filter((line) => line.trim().length > 0)
 
           if (lines.length === 0) {
-            throw new Error('文件为空')
+            throw new Error('File is empty')
           }
 
-          // 尝试解析CSV（支持逗号、制表符、空格分隔）
+          // Try to parse CSV (supports comma, tab, space delimiters)
           const isSpaceDelimited = !text.includes('\t') && !text.includes(',')
           const delimiter = text.includes('\t') ? '\t' : text.includes(',') ? ',' : ' '
           rows = lines.map((line) => {
@@ -330,16 +332,16 @@ export default function CoordinateConverter() {
             return line.split(delimiter).map((cell) => cell.trim())
           })
 
-          // 第一行作为表头
+          // First row as header
           if (rows.length > 0) {
-            headers = rows[0].map((h, i) => String(h || `列${i + 1}`))
+            headers = rows[0].map((h, i) => String(h || `Column ${i + 1}`))
             rows = rows.slice(1)
           }
         } else {
-          throw new Error('不支持的文件格式')
+          throw new Error('Unsupported file format')
         }
 
-        // 自动识别坐标列
+        // Auto-detect coordinate columns
         const { latIndex, lngIndex } = detectCoordinateColumns(headers)
 
         setFileData({
@@ -350,9 +352,9 @@ export default function CoordinateConverter() {
           fileType: ext === 'xlsx' || ext === 'xls' ? 'excel' : ext === 'csv' ? 'csv' : 'txt',
         })
 
-        success(`文件读取成功，共 ${rows.length} 行数据`)
+        success(`File read successfully, ${rows.length} rows of data`)
       } catch (err) {
-        showError(`文件读取失败: ${err instanceof Error ? err.message : String(err)}`)
+        showError(`File read failed: ${err instanceof Error ? err.message : String(err)}`)
         setUploadedFile(null)
       } finally {
         setProcessing(false)
@@ -361,15 +363,15 @@ export default function CoordinateConverter() {
     [detectCoordinateColumns, success, showError]
   )
 
-  // 处理文件转换
+  // Handle file conversion
   const handleFileConvert = useCallback(async () => {
     if (!fileData || fileData.latColumnIndex === null || fileData.lngColumnIndex === null) {
-      showError('请选择坐标列')
+      showError('Please select coordinate columns')
       return
     }
 
     if (outputSystems.length === 0) {
-      showError('请至少选择一个输出坐标系')
+      showError('Please select at least one output coordinate system')
       return
     }
 
@@ -380,7 +382,7 @@ export default function CoordinateConverter() {
       let successCount = 0
       let errorCount = 0
 
-      // 处理每一行
+      // Process each row
       fileData.rows.forEach((row) => {
         const latStr = String(row[fileData.latColumnIndex!] || '').trim()
         const lngStr = String(row[fileData.lngColumnIndex!] || '').trim()
@@ -398,24 +400,24 @@ export default function CoordinateConverter() {
           return
         }
 
-        // 转换坐标
+        // Convert coordinates
         const converted = convertCoordinate(lat, lng, inputSystem)
 
-        // 创建新行：保留原数据，只添加用户选择的输出坐标系
+        // Create new row: keep original data, only add user-selected output coordinate systems
         const newRow = [...row]
         const newHeaders: string[] = []
 
         if (outputSystems.includes('wgs84')) {
           newRow.push(formatCoordinate(converted.wgs84.lat, converted.wgs84.lng))
-          newHeaders.push('WGS84_纬度,经度')
+          newHeaders.push('WGS84_Latitude,Longitude')
         }
         if (outputSystems.includes('gcj02')) {
           newRow.push(formatCoordinate(converted.gcj02.lat, converted.gcj02.lng))
-          newHeaders.push('GCJ02_纬度,经度')
+          newHeaders.push('GCJ02_Latitude,Longitude')
         }
         if (outputSystems.includes('bd09')) {
           newRow.push(formatCoordinate(converted.bd09.lat, converted.bd09.lng))
-          newHeaders.push('BD09_纬度,经度')
+          newHeaders.push('BD09_Latitude,Longitude')
         }
 
         convertedRows.push(newRow)
@@ -423,27 +425,27 @@ export default function CoordinateConverter() {
       })
 
       if (convertedRows.length === 0) {
-        showError('没有有效的坐标数据')
+        showError('No valid coordinate data')
         return
       }
 
-      // 准备导出（使用第一次循环时生成的headers）
+      // Prepare export (use headers generated in first loop)
       const systemHeaders: string[] = []
-      if (outputSystems.includes('wgs84')) systemHeaders.push('WGS84_纬度,经度')
-      if (outputSystems.includes('gcj02')) systemHeaders.push('GCJ02_纬度,经度')
-      if (outputSystems.includes('bd09')) systemHeaders.push('BD09_纬度,经度')
+      if (outputSystems.includes('wgs84')) systemHeaders.push('WGS84_Latitude,Longitude')
+      if (outputSystems.includes('gcj02')) systemHeaders.push('GCJ02_Latitude,Longitude')
+      if (outputSystems.includes('bd09')) systemHeaders.push('BD09_Latitude,Longitude')
       
       const newHeaders = [...fileData.headers, ...systemHeaders]
 
-      // 导出文件
+      // Export file
       if (fileData.fileType === 'excel') {
-        // 导出Excel
+        // Export Excel
         const wb = XLSX.utils.book_new()
         const ws = XLSX.utils.aoa_to_sheet([newHeaders, ...convertedRows])
-        XLSX.utils.book_append_sheet(wb, ws, '转换结果')
+        XLSX.utils.book_append_sheet(wb, ws, 'Conversion Results')
         XLSX.writeFile(wb, `coordinate_conversion_${Date.now()}.xlsx`)
       } else {
-        // 导出CSV
+        // Export CSV
         const csv = [
           newHeaders.join(','),
           ...convertedRows.map((row) => row.map((cell) => `"${cell}"`).join(',')),
@@ -459,14 +461,14 @@ export default function CoordinateConverter() {
       }
 
       success(
-        `转换完成！成功: ${successCount} 条，失败: ${errorCount} 条`,
+        `Conversion completed! Success: ${successCount}, Failed: ${errorCount}`,
         [
-          { label: '成功', value: `${successCount} 条` },
-          { label: '失败', value: `${errorCount} 条` },
+          { label: 'Success', value: `${successCount}` },
+          { label: 'Failed', value: `${errorCount}` },
         ]
       )
     } catch (err) {
-      showError(`转换失败: ${err instanceof Error ? err.message : String(err)}`)
+      showError(`Conversion failed: ${err instanceof Error ? err.message : String(err)}`)
     } finally {
       setProcessing(false)
     }
@@ -474,7 +476,7 @@ export default function CoordinateConverter() {
 
   return (
     <div className="space-y-6">
-      {/* 模式切换 */}
+      {/* Mode switch */}
       <div className="bg-white border border-gray-200 rounded-lg p-6">
         <div className="flex gap-3">
           <button
@@ -485,7 +487,7 @@ export default function CoordinateConverter() {
                 : 'bg-white border-gray-300 hover:border-blue-500'
             }`}
           >
-            单坐标转换
+            Single Coordinate
           </button>
           <button
             onClick={() => setBatchMode(true)}
@@ -495,21 +497,21 @@ export default function CoordinateConverter() {
                 : 'bg-white border-gray-300 hover:border-blue-500'
             }`}
           >
-            批量转换
+            Batch Conversion
           </button>
         </div>
       </div>
 
       {!batchMode ? (
         <>
-          {/* 输入设置 */}
+          {/* Input settings */}
           <div className="bg-white border border-gray-200 rounded-lg p-6">
-            <h3 className="font-medium mb-4">输入设置</h3>
+            <h3 className="font-medium mb-4">Input Settings</h3>
 
             <div className="space-y-4">
-              {/* 坐标系选择 */}
+              {/* Coordinate system selection */}
               <div>
-                <label className="block text-sm font-medium mb-2">输入坐标系</label>
+                <label className="block text-sm font-medium mb-2">Input Coordinate System</label>
                 <div className="grid grid-cols-3 gap-2">
                   {(['wgs84', 'gcj02', 'bd09'] as CoordinateSystem[]).map((system) => (
                     <button
@@ -529,15 +531,15 @@ export default function CoordinateConverter() {
                   ))}
                 </div>
                 <p className="text-xs text-gray-500 mt-2">
-                  {inputSystem === 'wgs84' && 'GPS原始坐标（国际标准）'}
-                  {inputSystem === 'gcj02' && '火星坐标（高德、腾讯地图）'}
-                  {inputSystem === 'bd09' && '百度坐标（百度地图）'}
+                  {inputSystem === 'wgs84' && 'GPS original coordinates (International standard)'}
+                  {inputSystem === 'gcj02' && 'Mars coordinates (Gaode, Tencent maps)'}
+                  {inputSystem === 'bd09' && 'Baidu coordinates (Baidu maps)'}
                 </p>
               </div>
 
-              {/* 格式选择 */}
+              {/* Format selection */}
               <div>
-                <label className="block text-sm font-medium mb-2">输入格式</label>
+                <label className="block text-sm font-medium mb-2">Input Format</label>
                 <div className="grid grid-cols-2 gap-2">
                   {(['decimal', 'dms'] as CoordinateFormat[]).map((format) => (
                     <button
@@ -552,17 +554,17 @@ export default function CoordinateConverter() {
                           : 'bg-white border-gray-300 hover:border-blue-500'
                       }`}
                     >
-                      {format === 'decimal' ? '十进制度数' : '度分秒'}
+                      {format === 'decimal' ? 'Decimal Degrees' : 'DMS'}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* 坐标输入 */}
+              {/* Coordinate input */}
               {inputFormat === 'decimal' ? (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium mb-2">纬度</label>
+                    <label className="block text-sm font-medium mb-2">Latitude</label>
                     <input
                       type="number"
                       step="any"
@@ -576,7 +578,7 @@ export default function CoordinateConverter() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">经度</label>
+                    <label className="block text-sm font-medium mb-2">Longitude</label>
                     <input
                       type="number"
                       step="any"
@@ -593,7 +595,7 @@ export default function CoordinateConverter() {
               ) : (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium mb-2">纬度（度分秒）</label>
+                    <label className="block text-sm font-medium mb-2">Latitude (DMS)</label>
                     <div className="grid grid-cols-4 gap-2">
                       <input
                         type="number"
@@ -603,7 +605,7 @@ export default function CoordinateConverter() {
                           clearResult()
                         }}
                         className="px-3 py-2 border border-gray-300 rounded"
-                        placeholder="度"
+                        placeholder="Degrees"
                       />
                       <input
                         type="number"
@@ -613,7 +615,7 @@ export default function CoordinateConverter() {
                           clearResult()
                         }}
                         className="px-3 py-2 border border-gray-300 rounded"
-                        placeholder="分"
+                        placeholder="Minutes"
                       />
                       <input
                         type="number"
@@ -624,7 +626,7 @@ export default function CoordinateConverter() {
                           clearResult()
                         }}
                         className="px-3 py-2 border border-gray-300 rounded"
-                        placeholder="秒"
+                        placeholder="Seconds"
                       />
                       <select
                         value={dmsInput.latDirection}
@@ -634,13 +636,13 @@ export default function CoordinateConverter() {
                         }}
                         className="px-3 py-2 border border-gray-300 rounded"
                       >
-                        <option value="N">北</option>
-                        <option value="S">南</option>
+                        <option value="N">N</option>
+                        <option value="S">S</option>
                       </select>
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">经度（度分秒）</label>
+                    <label className="block text-sm font-medium mb-2">Longitude (DMS)</label>
                     <div className="grid grid-cols-4 gap-2">
                       <input
                         type="number"
@@ -650,7 +652,7 @@ export default function CoordinateConverter() {
                           clearResult()
                         }}
                         className="px-3 py-2 border border-gray-300 rounded"
-                        placeholder="度"
+                        placeholder="Degrees"
                       />
                       <input
                         type="number"
@@ -660,7 +662,7 @@ export default function CoordinateConverter() {
                           clearResult()
                         }}
                         className="px-3 py-2 border border-gray-300 rounded"
-                        placeholder="分"
+                        placeholder="Minutes"
                       />
                       <input
                         type="number"
@@ -671,7 +673,7 @@ export default function CoordinateConverter() {
                           clearResult()
                         }}
                         className="px-3 py-2 border border-gray-300 rounded"
-                        placeholder="秒"
+                        placeholder="Seconds"
                       />
                       <select
                         value={dmsInput.lngDirection}
@@ -681,34 +683,34 @@ export default function CoordinateConverter() {
                         }}
                         className="px-3 py-2 border border-gray-300 rounded"
                       >
-                        <option value="E">东</option>
-                        <option value="W">西</option>
+                        <option value="E">E</option>
+                        <option value="W">W</option>
                       </select>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* 转换按钮 */}
+              {/* Convert button */}
               <button
                 onClick={handleConvert}
                 className="w-full bg-blue-500 text-white px-6 py-3 rounded hover:bg-blue-600 flex items-center justify-center gap-2 font-medium"
               >
-                转换坐标
+                Convert Coordinates
               </button>
             </div>
           </div>
 
-          {/* 转换结果 */}
+          {/* Conversion result */}
           {result && (
             <div className="bg-green-50 border border-green-200 rounded-lg p-6">
-              <h3 className="font-medium text-green-900 mb-4">转换结果</h3>
+              <h3 className="font-medium text-green-900 mb-4">Conversion Result</h3>
 
               <div className="space-y-4">
                 {/* WGS84 */}
                 <div className="bg-white border border-gray-200 rounded p-4">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-medium">WGS84 (GPS坐标)</span>
+                    <span className="font-medium">WGS84 (GPS Coordinates)</span>
                     <button
                       onClick={() => handleCopy(formatCoordinate(result.wgs84.lat, result.wgs84.lng))}
                       className="text-blue-600 hover:text-blue-700"
@@ -724,7 +726,7 @@ export default function CoordinateConverter() {
                 {/* GCJ02 */}
                 <div className="bg-white border border-gray-200 rounded p-4">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-medium">GCJ02 (火星坐标)</span>
+                    <span className="font-medium">GCJ02 (Mars Coordinates)</span>
                     <button
                       onClick={() => handleCopy(formatCoordinate(result.gcj02.lat, result.gcj02.lng))}
                       className="text-blue-600 hover:text-blue-700"
@@ -740,7 +742,7 @@ export default function CoordinateConverter() {
                 {/* BD09 */}
                 <div className="bg-white border border-gray-200 rounded p-4">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-medium">BD09 (百度坐标)</span>
+                    <span className="font-medium">BD09 (Baidu Coordinates)</span>
                     <button
                       onClick={() => handleCopy(formatCoordinate(result.bd09.lat, result.bd09.lng))}
                       className="text-blue-600 hover:text-blue-700"
@@ -753,10 +755,10 @@ export default function CoordinateConverter() {
                   </div>
                 </div>
 
-                {/* 度分秒格式 */}
+                {/* DMS format */}
                 <div className="bg-white border border-gray-200 rounded p-4">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-medium">度分秒格式</span>
+                    <span className="font-medium">DMS Format</span>
                     <button
                       onClick={() =>
                         handleCopy(
@@ -781,14 +783,14 @@ export default function CoordinateConverter() {
         </>
       ) : (
         <>
-          {/* 批量转换 */}
+          {/* Batch conversion */}
           <div className="bg-white border border-gray-200 rounded-lg p-6">
-            <h3 className="font-medium mb-4">批量转换</h3>
+            <h3 className="font-medium mb-4">Batch Conversion</h3>
 
             <div className="space-y-6">
-              {/* 输入坐标系 */}
+              {/* Input coordinate system */}
               <div>
-                <label className="block text-sm font-medium mb-2">输入坐标系（原坐标）</label>
+                <label className="block text-sm font-medium mb-2">Input Coordinate System (Original)</label>
                 <div className="grid grid-cols-3 gap-2">
                   {(['wgs84', 'gcj02', 'bd09'] as CoordinateSystem[]).map((system) => (
                     <button
@@ -805,15 +807,15 @@ export default function CoordinateConverter() {
                   ))}
                 </div>
                 <p className="text-xs text-gray-500 mt-2">
-                  {inputSystem === 'wgs84' && 'GPS原始坐标（国际标准）'}
-                  {inputSystem === 'gcj02' && '火星坐标（高德、腾讯地图）'}
-                  {inputSystem === 'bd09' && '百度坐标（百度地图）'}
+                  {inputSystem === 'wgs84' && 'GPS original coordinates (International standard)'}
+                  {inputSystem === 'gcj02' && 'Mars coordinates (Gaode, Tencent maps)'}
+                  {inputSystem === 'bd09' && 'Baidu coordinates (Baidu maps)'}
                 </p>
               </div>
 
-              {/* 输出坐标系选择 */}
+              {/* Output coordinate system selection */}
               <div>
-                <label className="block text-sm font-medium mb-2">输出坐标系（需要转换的坐标）</label>
+                <label className="block text-sm font-medium mb-2">Output Coordinate System (Target)</label>
                 <div className="space-y-2">
                   {(['wgs84', 'gcj02', 'bd09'] as CoordinateSystem[]).map((system) => (
                     <label
@@ -834,21 +836,21 @@ export default function CoordinateConverter() {
                       />
                       <span className="text-sm">
                         {system.toUpperCase()}
-                        {system === 'wgs84' && ' (GPS坐标)'}
-                        {system === 'gcj02' && ' (火星坐标)'}
-                        {system === 'bd09' && ' (百度坐标)'}
+                        {system === 'wgs84' && ' (GPS Coordinates)'}
+                        {system === 'gcj02' && ' (Mars Coordinates)'}
+                        {system === 'bd09' && ' (Baidu Coordinates)'}
                       </span>
                     </label>
                   ))}
                 </div>
                 {outputSystems.length === 0 && (
-                  <p className="text-xs text-red-500 mt-2">请至少选择一个输出坐标系</p>
+                  <p className="text-xs text-red-500 mt-2">Please select at least one output coordinate system</p>
                 )}
               </div>
 
-              {/* 文件上传 */}
+              {/* File upload */}
               <div>
-                <label className="block text-sm font-medium mb-2">上传文件（Excel/CSV/文本）</label>
+                <label className="block text-sm font-medium mb-2">Upload File (Excel/CSV/Text)</label>
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-colors">
                   <input
                     ref={fileInputRef}
@@ -862,8 +864,8 @@ export default function CoordinateConverter() {
                     className="w-full flex flex-col items-center gap-2 text-gray-600 hover:text-blue-600"
                   >
                     <Upload className="w-8 h-8" />
-                    <span className="text-sm">点击上传或拖拽文件到此处</span>
-                    <span className="text-xs text-gray-400">支持 Excel (.xlsx, .xls)、CSV (.csv)、文本 (.txt)</span>
+                    <span className="text-sm">{t('ui.common.clickToUpload')} or drag file here</span>
+                    <span className="text-xs text-gray-400">Supports Excel (.xlsx, .xls), CSV (.csv), Text (.txt)</span>
                   </button>
                   {uploadedFile && (
                     <div className="mt-4 p-3 bg-gray-50 rounded flex items-center justify-between">
@@ -872,7 +874,7 @@ export default function CoordinateConverter() {
                         <span className="text-sm">{uploadedFile.name}</span>
                         {fileData && (
                           <span className="text-xs text-gray-500">
-                            ({fileData.rows.length} 行)
+                            ({fileData.rows.length} rows)
                           </span>
                         )}
                       </div>
@@ -891,13 +893,13 @@ export default function CoordinateConverter() {
                 </div>
               </div>
 
-              {/* 列选择（文件上传后显示） */}
+              {/* Column selection (shown after file upload) */}
               {fileData && (
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <div className="text-sm font-medium mb-3">选择坐标列</div>
+                  <div className="text-sm font-medium mb-3">Select Coordinate Columns</div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs mb-1">纬度列</label>
+                      <label className="block text-xs mb-1">Latitude Column</label>
                       <select
                         value={fileData.latColumnIndex ?? ''}
                         onChange={(e) => {
@@ -906,16 +908,16 @@ export default function CoordinateConverter() {
                         }}
                         className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
                       >
-                        <option value="">请选择</option>
+                        <option value="">Please Select</option>
                         {fileData.headers.map((header, index) => (
                           <option key={index} value={index}>
-                            {header} (列{index + 1})
+                            {header} (Column {index + 1})
                           </option>
                         ))}
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs mb-1">经度列</label>
+                      <label className="block text-xs mb-1">Longitude Column</label>
                       <select
                         value={fileData.lngColumnIndex ?? ''}
                         onChange={(e) => {
@@ -924,10 +926,10 @@ export default function CoordinateConverter() {
                         }}
                         className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
                       >
-                        <option value="">请选择</option>
+                        <option value="">Please Select</option>
                         {fileData.headers.map((header, index) => (
                           <option key={index} value={index}>
-                            {header} (列{index + 1})
+                            {header} (Column {index + 1})
                           </option>
                         ))}
                       </select>
@@ -936,10 +938,10 @@ export default function CoordinateConverter() {
                   {fileData.latColumnIndex !== null && fileData.lngColumnIndex !== null && (
                     <>
                       <div className="mt-4 p-3 bg-white rounded border border-gray-200">
-                        <div className="text-xs text-gray-600 mb-2">转换配置：</div>
+                        <div className="text-xs text-gray-600 mb-2">Conversion Config:</div>
                         <div className="text-xs space-y-1">
-                          <div>输入坐标系：<span className="font-medium">{inputSystem.toUpperCase()}</span></div>
-                          <div>输出坐标系：<span className="font-medium">{outputSystems.map(s => s.toUpperCase()).join(', ')}</span></div>
+                          <div>Input System: <span className="font-medium">{inputSystem.toUpperCase()}</span></div>
+                          <div>Output Systems: <span className="font-medium">{outputSystems.map(s => s.toUpperCase()).join(', ')}</span></div>
                         </div>
                       </div>
                       <button
@@ -947,7 +949,7 @@ export default function CoordinateConverter() {
                         disabled={processing || outputSystems.length === 0}
                         className="mt-4 w-full bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                       >
-                        {processing ? '转换中...' : '开始转换'}
+                        {processing ? 'Converting...' : 'Start Conversion'}
                       </button>
                     </>
                   )}
@@ -959,13 +961,13 @@ export default function CoordinateConverter() {
                   <div className="w-full border-t border-gray-300"></div>
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-white px-2 text-gray-500">或</span>
+                  <span className="bg-white px-2 text-gray-500">OR</span>
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  手动输入坐标数据（每行一个，格式：纬度,经度 或 纬度 经度）
+                  Manual Input (one per line, format: latitude,longitude or latitude longitude)
                 </label>
                 <textarea
                   value={batchInput}
@@ -981,7 +983,7 @@ export default function CoordinateConverter() {
                   disabled={outputSystems.length === 0}
                   className="flex-1 bg-blue-500 text-white px-6 py-3 rounded hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2 font-medium"
                 >
-                  批量转换
+                  Batch Convert
                 </button>
                 {batchResults.length > 0 && (
                   <>
@@ -990,14 +992,14 @@ export default function CoordinateConverter() {
                       className="px-4 py-3 border border-gray-300 rounded hover:bg-gray-50 flex items-center gap-2"
                     >
                       <Download className="w-4 h-4" />
-                      导出CSV
+                      Export CSV
                     </button>
                     <button
                       onClick={handleClearBatch}
                       className="px-4 py-3 border border-gray-300 rounded hover:bg-gray-50 flex items-center gap-2"
                     >
                       <Trash2 className="w-4 h-4" />
-                      清除
+                      Clear
                     </button>
                   </>
                 )}
@@ -1005,16 +1007,16 @@ export default function CoordinateConverter() {
             </div>
           </div>
 
-          {/* 批量结果 */}
+          {/* Batch results */}
           {batchResults.length > 0 && (
             <div className="bg-white border border-gray-200 rounded-lg p-6">
-              <h3 className="font-medium mb-4">转换结果 ({batchResults.length} 个)</h3>
+              <h3 className="font-medium mb-4">Conversion Results ({batchResults.length} items)</h3>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-gray-200">
-                      <th className="text-left py-2 px-3">输入坐标</th>
+                      <th className="text-left py-2 px-3">Input Coordinates</th>
                       {outputSystems.includes('wgs84') && (
                         <th className="text-left py-2 px-3">WGS84</th>
                       )}
@@ -1024,7 +1026,7 @@ export default function CoordinateConverter() {
                       {outputSystems.includes('bd09') && (
                         <th className="text-left py-2 px-3">BD09</th>
                       )}
-                      <th className="text-left py-2 px-3">操作</th>
+                        <th className="text-left py-2 px-3">Actions</th>
                     </tr>
                   </thead>
                   <tbody>

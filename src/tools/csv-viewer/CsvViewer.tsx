@@ -1,19 +1,21 @@
 import { useState, useRef, useMemo } from 'react'
 import { Upload, FileSpreadsheet, FileText, Code, ArrowUpDown, Filter, Eye, EyeOff, Save, X } from 'lucide-react'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import { parseCSV, exportToCSV, exportToExcel, exportToJSON, downloadFile } from './utils'
 import type { CSVParseConfig, CSVData, SortConfig, FilterConfig, ColumnConfig, ExportFormat, ExportConfig } from './types'
 
 export default function CsvViewer() {
   const { success, error } = useNotification()
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   
-  // 文件状态
+  // File status
   const [file, setFile] = useState<File | null>(null)
   const [csvData, setCsvData] = useState<CSVData | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   
-  // 解析配置
+  // Parse configuration
   const [parseConfig, setParseConfig] = useState<CSVParseConfig>({
     delimiter: 'auto',
     encoding: 'auto',
@@ -21,24 +23,24 @@ export default function CsvViewer() {
     skipEmptyLines: true,
   })
   
-  // 列配置
+  // Column configuration
   const [columns, setColumns] = useState<ColumnConfig[]>([])
   
-  // 排序配置
+  // Sort configuration
   const [sortConfig, setSortConfig] = useState<SortConfig | null>(null)
   
-  // 筛选配置
+  // Filter configuration
   const [filters, setFilters] = useState<FilterConfig[]>([])
   
-  // 编辑状态
+  // Edit state
   const [editingCell, setEditingCell] = useState<{ row: number; col: number } | null>(null)
   const [editValue, setEditValue] = useState('')
   
-  // 显示配置
+  // Display configuration
   const [pageSize, setPageSize] = useState(100)
   const [currentPage, setCurrentPage] = useState(0)
   
-  // 处理文件上传
+  // Handle file upload
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const uploadedFile = e.target.files?.[0]
     if (!uploadedFile) return
@@ -56,7 +58,7 @@ export default function CsvViewer() {
       const data = await parseCSV(uploadedFile, parseConfig)
       setCsvData(data)
       
-      // 初始化列配置
+      // Initialize column configuration
       const cols: ColumnConfig[] = data.headers.map((header, index) => ({
         index,
         name: header,
@@ -67,13 +69,13 @@ export default function CsvViewer() {
       }))
       setColumns(cols)
       
-      success('CSV文件加载成功', [
-        { label: '文件名', value: uploadedFile.name },
-        { label: '总行数', value: data.totalRows.toLocaleString() },
-        { label: '总列数', value: data.totalColumns.toString() },
+      success('CSV file loaded successfully', [
+        { label: 'File Name', value: uploadedFile.name },
+        { label: t('ui.common.totalRows'), value: data.totalRows.toLocaleString() },
+        { label: 'Total Columns', value: data.totalColumns.toString() },
       ])
     } catch (err) {
-      error('CSV文件解析失败', err instanceof Error ? err.message : '未知错误')
+      error('CSV parsing failed', err instanceof Error ? err.message : t('ui.common.unknownError'))
     } finally {
       setIsLoading(false)
       if (fileInputRef.current) {
@@ -82,13 +84,13 @@ export default function CsvViewer() {
     }
   }
   
-  // 应用排序和筛选后的数据
+  // Apply sorting and filtering to data
   const processedData = useMemo(() => {
     if (!csvData) return null
     
     let rows = [...csvData.rows]
     
-    // 应用筛选
+    // Apply filters
     if (filters.length > 0) {
       rows = rows.filter(row => {
         return filters.every(filter => {
@@ -122,7 +124,7 @@ export default function CsvViewer() {
       })
     }
     
-    // 应用排序
+    // Apply sorting
     if (sortConfig) {
       const column = columns.find(c => c.index === sortConfig.columnIndex)
       if (column && column.sortable) {
@@ -130,14 +132,14 @@ export default function CsvViewer() {
           const aVal = String(a[sortConfig.columnIndex] || '')
           const bVal = String(b[sortConfig.columnIndex] || '')
           
-          // 尝试数字比较
+          // Try numeric comparison
           const aNum = Number(aVal)
           const bNum = Number(bVal)
           if (!isNaN(aNum) && !isNaN(bNum)) {
             return sortConfig.direction === 'asc' ? aNum - bNum : bNum - aNum
           }
           
-          // 字符串比较
+          // String comparison
           return sortConfig.direction === 'asc'
             ? aVal.localeCompare(bVal)
             : bVal.localeCompare(aVal)
@@ -152,7 +154,7 @@ export default function CsvViewer() {
     }
   }, [csvData, filters, sortConfig, columns])
   
-  // 分页数据
+  // Paginated data
   const paginatedData = useMemo(() => {
     if (!processedData) return null
     
@@ -166,19 +168,19 @@ export default function CsvViewer() {
     }
   }, [processedData, currentPage, pageSize])
   
-  // 可见列
+  // Visible columns
   const visibleColumns = useMemo(() => {
     return columns.filter(col => col.visible)
   }, [columns])
   
-  // 切换列可见性
+  // Toggle column visibility
   const toggleColumnVisibility = (columnIndex: number) => {
     setColumns(prev => prev.map(col => 
       col.index === columnIndex ? { ...col, visible: !col.visible } : col
     ))
   }
   
-  // 切换排序
+  // Toggle sort
   const handleSort = (columnIndex: number) => {
     if (sortConfig?.columnIndex === columnIndex) {
       if (sortConfig.direction === 'asc') {
@@ -191,7 +193,7 @@ export default function CsvViewer() {
     }
   }
   
-  // 添加筛选
+  // Add filter
   const addFilter = (columnIndex: number) => {
     const newFilter: FilterConfig = {
       columnIndex,
@@ -202,24 +204,24 @@ export default function CsvViewer() {
     setFilters(prev => [...prev, newFilter])
   }
   
-  // 更新筛选
+  // Update filter
   const updateFilter = (index: number, updates: Partial<FilterConfig>) => {
     setFilters(prev => prev.map((f, i) => i === index ? { ...f, ...updates } : f))
   }
   
-  // 删除筛选
+  // Remove filter
   const removeFilter = (index: number) => {
     setFilters(prev => prev.filter((_, i) => i !== index))
   }
   
-  // 开始编辑单元格
+  // Start editing cell
   const startEdit = (row: number, col: number) => {
     if (!processedData) return
     setEditingCell({ row, col })
     setEditValue(String(processedData.rows[row][col] || ''))
   }
   
-  // 保存编辑
+  // Save edit
   const saveEdit = () => {
     if (!editingCell || !csvData) return
     
@@ -233,16 +235,16 @@ export default function CsvViewer() {
     
     setEditingCell(null)
     setEditValue('')
-    success('单元格已更新')
+    success('Cell updated')
   }
   
-  // 取消编辑
+  // Cancel edit
   const cancelEdit = () => {
     setEditingCell(null)
     setEditValue('')
   }
   
-  // 导出文件
+  // Export file
   const handleExport = (format: ExportFormat) => {
     if (!processedData) return
     
@@ -276,21 +278,21 @@ export default function CsvViewer() {
       }
       
       downloadFile(blob, fileName)
-      success('文件导出成功', [
-        { label: '格式', value: format.toUpperCase() },
-        { label: '文件名', value: fileName },
+      success('File exported successfully', [
+        { label: 'Format', value: format.toUpperCase() },
+        { label: 'File Name', value: fileName },
       ])
     } catch (err) {
-      error('文件导出失败', err instanceof Error ? err.message : '未知错误')
+      error('File export failed', err instanceof Error ? err.message : t('ui.common.unknownError'))
     }
   }
   
   return (
     <div className="space-y-6">
-      {/* 文件上传区域 */}
+      {/* File upload area */}
       <div className="border border-gray-200 p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-bold">上传CSV文件</h3>
+          <h3 className="text-sm font-bold">Upload CSV File</h3>
           {file && (
             <button
               onClick={() => {
@@ -302,7 +304,7 @@ export default function CsvViewer() {
               }}
               className="text-xs text-gray-500 hover:text-black"
             >
-              清除
+              Clear
             </button>
           )}
         </div>
@@ -310,7 +312,7 @@ export default function CsvViewer() {
         <div className="flex items-center gap-4">
           <label className="flex items-center gap-2 px-4 py-2 border border-gray-300 hover:border-black transition-colors cursor-pointer">
             <Upload size={16} />
-            <span className="text-sm">选择文件</span>
+            <span className="text-sm">Select File</span>
             <input
               ref={fileInputRef}
               type="file"
@@ -328,31 +330,31 @@ export default function CsvViewer() {
           )}
         </div>
         
-        {/* 解析配置 */}
+        {/* Parse configuration */}
         {!csvData && (
           <div className="mt-4 grid grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block mb-1 text-gray-600">分隔符</label>
+              <label className="block mb-1 text-gray-600">Delimiter</label>
               <select
                 value={parseConfig.delimiter}
                 onChange={(e) => setParseConfig(prev => ({ ...prev, delimiter: e.target.value as any }))}
                 className="w-full px-2 py-1 border border-gray-300"
               >
-                <option value="auto">自动检测</option>
-                <option value=",">逗号 (,)</option>
-                <option value=";">分号 (;)</option>
-                <option value="\t">制表符</option>
-                <option value="|">竖线 (|)</option>
+                <option value="auto">Auto Detect</option>
+                <option value=",">Comma (,)</option>
+                <option value=";">Semicolon (;)</option>
+                <option value="\t">Tab</option>
+                <option value="|">Pipe (|)</option>
               </select>
             </div>
             <div>
-              <label className="block mb-1 text-gray-600">编码</label>
+              <label className="block mb-1 text-gray-600">Encoding</label>
               <select
                 value={parseConfig.encoding}
                 onChange={(e) => setParseConfig(prev => ({ ...prev, encoding: e.target.value as any }))}
                 className="w-full px-2 py-1 border border-gray-300"
               >
-                <option value="auto">自动检测</option>
+                <option value="auto">Auto Detect</option>
                 <option value="UTF-8">UTF-8</option>
                 <option value="GBK">GBK</option>
               </select>
@@ -365,7 +367,7 @@ export default function CsvViewer() {
                 onChange={(e) => setParseConfig(prev => ({ ...prev, hasHeader: e.target.checked }))}
                 className="w-4 h-4"
               />
-              <label htmlFor="hasHeader" className="text-gray-600">第一行为表头</label>
+              <label htmlFor="hasHeader" className="text-gray-600">First Row as Header</label>
             </div>
             <div className="flex items-center gap-2">
               <input
@@ -375,66 +377,66 @@ export default function CsvViewer() {
                 onChange={(e) => setParseConfig(prev => ({ ...prev, skipEmptyLines: e.target.checked }))}
                 className="w-4 h-4"
               />
-              <label htmlFor="skipEmptyLines" className="text-gray-600">跳过空行</label>
+              <label htmlFor="skipEmptyLines" className="text-gray-600">Skip Empty Lines</label>
             </div>
           </div>
         )}
       </div>
       
-      {/* 加载状态 */}
+      {/* Loading state */}
       {isLoading && (
         <div className="text-center py-12 text-gray-500">
-          <div className="text-sm">正在解析CSV文件...</div>
+          <div className="text-sm">Parsing CSV file...</div>
         </div>
       )}
       
-      {/* 数据表格 */}
+      {/* Data table */}
       {csvData && processedData && paginatedData && (
         <div className="space-y-4">
-          {/* 工具栏 */}
+          {/* Toolbar */}
           <div className="flex items-center justify-between border-b border-gray-200 pb-4">
             <div className="flex items-center gap-4 text-xs">
               <span className="text-gray-600">
-                总行数: <span className="font-medium text-black">{processedData.totalRows.toLocaleString()}</span>
+                Total Rows: <span className="font-medium text-black">{processedData.totalRows.toLocaleString()}</span>
               </span>
               <span className="text-gray-600">
-                显示: <span className="font-medium text-black">{paginatedData.startIndex + 1}-{paginatedData.endIndex}</span>
+                Display: <span className="font-medium text-black">{paginatedData.startIndex + 1}-{paginatedData.endIndex}</span>
               </span>
               <span className="text-gray-600">
-                列数: <span className="font-medium text-black">{visibleColumns.length}</span>
+                Columns: <span className="font-medium text-black">{visibleColumns.length}</span>
               </span>
             </div>
             
             <div className="flex items-center gap-2">
-              {/* 导出按钮 */}
+              {/* Export buttons */}
               <button
                 onClick={() => handleExport('csv')}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-gray-300 hover:border-black transition-colors"
               >
                 <FileText size={14} />
-                <span>导出CSV</span>
+                <span>Export CSV</span>
               </button>
               <button
                 onClick={() => handleExport('excel')}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-gray-300 hover:border-black transition-colors"
               >
                 <FileSpreadsheet size={14} />
-                <span>导出Excel</span>
+                <span>Export Excel</span>
               </button>
               <button
                 onClick={() => handleExport('json')}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-gray-300 hover:border-black transition-colors"
               >
                 <Code size={14} />
-                <span>导出JSON</span>
+                <span>Export JSON</span>
               </button>
             </div>
           </div>
           
-          {/* 筛选区域 */}
+          {/* Filter area */}
           {filters.length > 0 && (
             <div className="border border-gray-200 p-4 space-y-2">
-              <div className="text-xs font-medium mb-2">筛选条件</div>
+              <div className="text-xs font-medium mb-2">Filter Conditions</div>
               {filters.map((filter, index) => {
                 const column = columns.find(c => c.index === filter.columnIndex)
                 return (
@@ -445,18 +447,18 @@ export default function CsvViewer() {
                       onChange={(e) => updateFilter(index, { operator: e.target.value as any })}
                       className="px-2 py-1 border border-gray-300"
                     >
-                      <option value="equals">等于</option>
-                      <option value="contains">包含</option>
-                      <option value="startsWith">开头是</option>
-                      <option value="endsWith">结尾是</option>
-                      <option value="greaterThan">大于</option>
-                      <option value="lessThan">小于</option>
+                      <option value="equals">Equals</option>
+                      <option value="contains">Contains</option>
+                      <option value="startsWith">Starts With</option>
+                      <option value="endsWith">Ends With</option>
+                      <option value="greaterThan">Greater Than</option>
+                      <option value="lessThan">Less Than</option>
                     </select>
                     <input
                       type="text"
                       value={String(filter.value || '')}
                       onChange={(e) => updateFilter(index, { value: e.target.value })}
-                      placeholder="筛选值"
+                      placeholder="Filter Value"
                       className="flex-1 px-2 py-1 border border-gray-300"
                     />
                     <button
@@ -471,7 +473,7 @@ export default function CsvViewer() {
             </div>
           )}
           
-          {/* 表格 */}
+          {/* Table */}
           <div className="border border-gray-200 overflow-x-auto">
             <table className="w-full text-xs">
               <thead className="bg-gray-50 border-b border-gray-200">
@@ -490,7 +492,7 @@ export default function CsvViewer() {
                               className={`p-0.5 hover:bg-gray-200 ${
                                 sortConfig?.columnIndex === col.index ? 'text-black' : 'text-gray-400'
                               }`}
-                              title="排序"
+                              title="Sort"
                             >
                               <ArrowUpDown size={12} />
                             </button>
@@ -498,14 +500,14 @@ export default function CsvViewer() {
                           <button
                             onClick={() => addFilter(col.index)}
                             className="p-0.5 text-gray-400 hover:text-black"
-                            title="筛选"
+                            title="Filter"
                           >
                             <Filter size={12} />
                           </button>
                           <button
                             onClick={() => toggleColumnVisibility(col.index)}
                             className="p-0.5 text-gray-400 hover:text-black"
-                            title={col.visible ? '隐藏列' : '显示列'}
+                            title={col.visible ? 'Hide Column' : 'Show Column'}
                           >
                             {col.visible ? <Eye size={12} /> : <EyeOff size={12} />}
                           </button>
@@ -576,11 +578,11 @@ export default function CsvViewer() {
             </table>
           </div>
           
-          {/* 分页 */}
+          {/* Pagination */}
           {processedData.totalRows > pageSize && (
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
-                <span>每页显示:</span>
+                <span>Per Page:</span>
                 <select
                   value={pageSize}
                   onChange={(e) => {
@@ -594,7 +596,7 @@ export default function CsvViewer() {
                   <option value="200">200</option>
                   <option value="500">500</option>
                 </select>
-                <span>行</span>
+                <span>rows</span>
               </div>
               
               <div className="flex items-center gap-2">
@@ -603,31 +605,31 @@ export default function CsvViewer() {
                   disabled={currentPage === 0}
                   className="px-2 py-1 border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  首页
+                  First
                 </button>
                 <button
                   onClick={() => setCurrentPage(prev => Math.max(0, prev - 1))}
                   disabled={currentPage === 0}
                   className="px-2 py-1 border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  上一页
+                  Previous
                 </button>
                 <span>
-                  第 {currentPage + 1} / {Math.ceil(processedData.totalRows / pageSize)} 页
+                  Page {currentPage + 1} / {Math.ceil(processedData.totalRows / pageSize)}
                 </span>
                 <button
                   onClick={() => setCurrentPage(prev => Math.min(Math.ceil(processedData.totalRows / pageSize) - 1, prev + 1))}
                   disabled={currentPage >= Math.ceil(processedData.totalRows / pageSize) - 1}
                   className="px-2 py-1 border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  下一页
+                  Next
                 </button>
                 <button
                   onClick={() => setCurrentPage(Math.ceil(processedData.totalRows / pageSize) - 1)}
                   disabled={currentPage >= Math.ceil(processedData.totalRows / pageSize) - 1}
                   className="px-2 py-1 border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  末页
+                  Last
                 </button>
               </div>
             </div>

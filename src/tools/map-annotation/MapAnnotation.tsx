@@ -9,6 +9,7 @@ import { Plus, Edit2, Trash2, Download, Upload, Search, X, Save } from 'lucide-r
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import { AutoFallbackTileLayer } from '../../utils/mapTiles'
 import type { MapMarker, MarkerGroup } from './types'
 
@@ -50,10 +51,11 @@ function MapClickHandler({
 
 export default function MapAnnotation() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   const [markers, setMarkers] = useState<MapMarker[]>([])
   const [groups, setGroups] = useState<MarkerGroup[]>([
-    { id: 'default', name: '默认', color: '#3B82F6' },
+    { id: 'default', name: t('ui.common.default'), color: '#3B82F6' },
   ])
   const [selectedGroup, setSelectedGroup] = useState<string>('default')
   const [editingMarker, setEditingMarker] = useState<MapMarker | null>(null)
@@ -296,7 +298,7 @@ export default function MapAnnotation() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="搜索标记..."
+              placeholder={t('ui.common.searchMarker')}
               className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded"
             />
             {searchQuery && (

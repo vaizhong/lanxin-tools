@@ -18,9 +18,11 @@ import {
 } from 'lucide-react'
 import { useNotification } from '../../components/common/Notification'
 import type { ColumnConfig, SplitConfig, MergeConfig, OperationHistory } from './types'
+import { useTranslation } from '../../i18n'
 
 export default function ExcelColumns() {
   const { error } = useNotification()
+  const { t } = useTranslation()
   const [file, setFile] = useState<File | null>(null)
   const [originalHeaders, setOriginalHeaders] = useState<string[]>([])
   const [originalData, setOriginalData] = useState<any[][]>([])
@@ -74,7 +76,7 @@ export default function ExcelColumns() {
       setColumns(cols)
       updatePreview(dataRows, cols)
       
-      addHistory('upload', `上传文件: ${uploadedFile.name}`)
+      addHistory('upload', t('ui.common.uploadFileLog').replace('{name}', uploadedFile.name))
     } catch (err) {
       error('文件读取失败', String(err))
     }
@@ -111,7 +113,7 @@ export default function ExcelColumns() {
   const deleteSelectedColumns = () => {
     const selectedIndices = columns.filter(c => c.selected).map(c => c.index)
     if (selectedIndices.length === 0) {
-      error('操作错误', '请先选择要删除的列')
+      error('Operation error', 'Please select columns to delete first')
       return
     }
 
@@ -128,7 +130,7 @@ export default function ExcelColumns() {
     setCurrentData(newData)
     setColumns(newCols)
     updatePreview(newData, newCols)
-    addHistory('delete', `删除 ${selectedIndices.length} 列`)
+    addHistory('delete', `Deleted ${selectedIndices.length} columns`)
   }
 
   /**
@@ -136,7 +138,7 @@ export default function ExcelColumns() {
    */
   const renameColumn = (index: number, newName: string) => {
     if (!newName.trim()) {
-      error('输入错误', '列名不能为空')
+      error('Input error', 'Column name cannot be empty')
       return
     }
 
@@ -146,7 +148,7 @@ export default function ExcelColumns() {
     
     setColumns(newCols)
     setRenameDialog(null)
-    addHistory('rename', `重命名列: ${columns[index].name} → ${newName}`)
+    addHistory('rename', `Renamed column: ${columns[index].name} → ${newName}`)
   }
 
   /**
@@ -187,7 +189,7 @@ export default function ExcelColumns() {
     setColumns(newCols)
     setCurrentData(newData)
     updatePreview(newData, newCols)
-    addHistory('reorder', `移动列: ${col.name}`)
+    addHistory('reorder', `Moved column: ${col.name}`)
   }
 
   /**
@@ -195,7 +197,7 @@ export default function ExcelColumns() {
    */
   const copyColumn = (index: number) => {
     const sourceCol = columns[index]
-    const newName = `${sourceCol.name}_副本`
+    const newName = `${sourceCol.name}_copy`
     
     const newData = currentData.map(row => [...row, row[index]])
     const newCol: ColumnConfig = {
@@ -209,7 +211,7 @@ export default function ExcelColumns() {
     setCurrentData(newData)
     setColumns([...columns, newCol])
     updatePreview(newData, [...columns, newCol])
-    addHistory('copy', `复制列: ${sourceCol.name} → ${newName}`)
+    addHistory('copy', `Copied column: ${sourceCol.name} → ${newName}`)
   }
 
   /**
@@ -257,7 +259,7 @@ export default function ExcelColumns() {
     setColumns(newCols)
     updatePreview(newData, newCols)
     setSplitDialog(null)
-    addHistory('split', `拆分列: ${oldCol.name} → ${names.length} 列`)
+    addHistory('split', t('ui.common.splitColumnLog').replace('{name}', oldCol.name).replace('{count}', String(names.length)))
   }
 
   /**
@@ -359,8 +361,8 @@ export default function ExcelColumns() {
           >
             <Upload className="w-16 h-16 text-gray-400" />
             <div className="text-center">
-              <p className="text-lg font-medium text-gray-900">上传Excel文件</p>
-              <p className="text-sm text-gray-500 mt-2">支持 .xlsx 和 .xls 格式</p>
+              <p className="text-lg font-medium text-gray-900">Upload Excel File</p>
+              <p className="text-sm text-gray-500 mt-2">Support .xlsx and .xls formats</p>
             </div>
           </button>
         </div>
@@ -377,7 +379,7 @@ export default function ExcelColumns() {
                 className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50 transition-colors flex items-center space-x-2"
               >
                 <Trash2 className="w-4 h-4" />
-                <span>删除选中</span>
+                <span>Delete Selected</span>
               </button>
               <button
                 onClick={() => {
@@ -386,21 +388,21 @@ export default function ExcelColumns() {
                     setMergeDialog({
                       columnIndices: selectedIndices,
                       columnNames: columns.filter(c => c.selected).map(c => c.name),
-                      newName: '合并列',
+                      newName: 'Merged Column',
                       delimiter: ' '
                     })
                   } else {
-                    error('操作错误', '请选择至少2列进行合并')
+                    error('Operation error', 'Please select at least 2 columns to merge')
                   }
                 }}
                 className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50 transition-colors flex items-center space-x-2"
               >
                 <Merge className="w-4 h-4" />
-                <span>合并选中</span>
+                <span>Merge Selected</span>
               </button>
             </div>
             <div className="text-sm text-gray-500">
-              共 {columns.length} 列，已选择 {columns.filter(c => c.selected).length} 列
+              Total {columns.length} columns, {columns.filter(c => c.selected).length} selected
             </div>
           </div>
 
@@ -432,14 +434,14 @@ export default function ExcelColumns() {
                     <button
                       onClick={() => toggleColumnVisibility(col.index)}
                       className="p-2 hover:bg-gray-100 rounded transition-colors"
-                      title={col.visible ? '隐藏' : '显示'}
+                      title={col.visible ? t('ui.common.hide') : t('ui.common.show')}
                     >
                       {col.visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4 text-gray-400" />}
                     </button>
                     <button
                       onClick={() => setRenameDialog({ index: col.index, name: col.name })}
                       className="p-2 hover:bg-gray-100 rounded transition-colors"
-                      title="重命名"
+                      title="Rename"
                     >
                       <Edit2 className="w-4 h-4" />
                     </button>
@@ -451,14 +453,14 @@ export default function ExcelColumns() {
                         newNames: []
                       })}
                       className="p-2 hover:bg-gray-100 rounded transition-colors"
-                      title="拆分"
+                      title="Split"
                     >
                       <SplitIcon className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => copyColumn(col.index)}
                       className="p-2 hover:bg-gray-100 rounded transition-colors"
-                      title="复制"
+                      title="Copy"
                     >
                       <Copy className="w-4 h-4" />
                     </button>
@@ -467,7 +469,7 @@ export default function ExcelColumns() {
                       onClick={() => moveColumn(col.index, 'first')}
                       disabled={idx === 0}
                       className="p-2 hover:bg-gray-100 rounded transition-colors disabled:opacity-30"
-                      title="移到最前"
+                      title="Move to First"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -475,7 +477,7 @@ export default function ExcelColumns() {
                       onClick={() => moveColumn(col.index, 'left')}
                       disabled={idx === 0}
                       className="p-2 hover:bg-gray-100 rounded transition-colors disabled:opacity-30"
-                      title="左移"
+                      title={t('ui.common.moveLeft')}
                     >
                       <MoveLeft className="w-4 h-4" />
                     </button>
@@ -483,7 +485,7 @@ export default function ExcelColumns() {
                       onClick={() => moveColumn(col.index, 'right')}
                       disabled={idx === columns.length - 1}
                       className="p-2 hover:bg-gray-100 rounded transition-colors disabled:opacity-30"
-                      title="右移"
+                      title="Move Right"
                     >
                       <MoveRight className="w-4 h-4" />
                     </button>
@@ -491,14 +493,14 @@ export default function ExcelColumns() {
                       onClick={() => moveColumn(col.index, 'last')}
                       disabled={idx === columns.length - 1}
                       className="p-2 hover:bg-gray-100 rounded transition-colors disabled:opacity-30"
-                      title="移到最后"
+                      title="Move to Last"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
                     <div className="border-l border-gray-200 h-6 mx-2"></div>
                     <button
                       onClick={() => {
-                        if (confirm(`确定要删除列"${col.name}"吗？`)) {
+                        if (confirm(t('ui.common.confirmDeleteColumn').replace('{name}', col.name))) {
                           const newCols = [...columns]
                           newCols[idx].selected = true
                           setColumns(newCols)
@@ -506,7 +508,7 @@ export default function ExcelColumns() {
                         }
                       }}
                       className="p-2 hover:bg-red-50 text-red-600 rounded transition-colors"
-                      title="删除"
+                      title="Delete"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -519,7 +521,7 @@ export default function ExcelColumns() {
           {/* 预览 */}
           <div className="border border-gray-200 rounded">
             <div className="p-4 border-b border-gray-200 bg-gray-50">
-              <h3 className="font-medium text-gray-900">数据预览（前10行）</h3>
+              <h3 className="font-medium text-gray-900">Data Preview (First 10 Rows)</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -551,10 +553,10 @@ export default function ExcelColumns() {
           {history.length > 0 && (
             <div className="border border-gray-200 rounded">
               <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
-                <h3 className="font-medium text-gray-900">操作历史</h3>
+                <h3 className="font-medium text-gray-900">Operation History</h3>
                 <button
                   onClick={() => {
-                    if (confirm('确定要重置所有操作吗？')) {
+                    if (confirm('Are you sure you want to reset all operations?')) {
                       setColumns(originalHeaders.map((name, index) => ({
                         name,
                         originalName: name,
@@ -570,7 +572,7 @@ export default function ExcelColumns() {
                   className="text-sm text-blue-600 hover:text-blue-700 flex items-center space-x-1"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  <span>重置</span>
+                  <span>Reset</span>
                 </button>
               </div>
               <div className="p-4 space-y-2 max-h-48 overflow-y-auto">
@@ -590,7 +592,7 @@ export default function ExcelColumns() {
             className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded font-medium transition-colors flex items-center justify-center space-x-2"
           >
             <Download className="w-5 h-5" />
-            <span>下载处理后的文件</span>
+            <span>{t('ui.common.download')} Processed File</span>
           </button>
         </>
       )}
@@ -599,7 +601,7 @@ export default function ExcelColumns() {
       {renameDialog && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">重命名列</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Rename Column</h3>
             <input
               type="text"
               value={renameDialog.name}
@@ -618,7 +620,7 @@ export default function ExcelColumns() {
                 onClick={() => renameColumn(renameDialog.index, renameDialog.name)}
                 className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
               >
-                确定
+                OK
               </button>
             </div>
           </div>
@@ -629,15 +631,15 @@ export default function ExcelColumns() {
       {splitDialog && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">拆分列: {splitDialog.columnName}</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Split Column: {splitDialog.columnName}</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">分隔符</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.delimiter')}</label>
                 <input
                   type="text"
                   value={splitDialog.delimiter}
                   onChange={(e) => setSplitDialog({ ...splitDialog, delimiter: e.target.value })}
-                  placeholder="例如: , 或 | 或空格"
+                  placeholder={t('ui.common.delimiterExample')}
                   className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
                 />
               </div>
@@ -647,13 +649,13 @@ export default function ExcelColumns() {
                 onClick={() => setSplitDialog(null)}
                 className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50"
               >
-                取消
+                {t('ui.common.cancel')}
               </button>
               <button
                 onClick={splitColumn}
                 className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
               >
-                拆分
+                {t('ui.common.split')}
               </button>
             </div>
           </div>
@@ -664,10 +666,10 @@ export default function ExcelColumns() {
       {mergeDialog && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">合并列</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-4">{t('ui.common.mergeColumns')}</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">新列名</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.newColumnName')}</label>
                 <input
                   type="text"
                   value={mergeDialog.newName}
@@ -676,17 +678,17 @@ export default function ExcelColumns() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">分隔符</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.delimiter')}</label>
                 <input
                   type="text"
                   value={mergeDialog.delimiter}
                   onChange={(e) => setMergeDialog({ ...mergeDialog, delimiter: e.target.value })}
-                  placeholder="例如: , 或 | 或空格"
+                  placeholder={t('ui.common.delimiterExample')}
                   className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
                 />
               </div>
               <div className="text-sm text-gray-500">
-                将合并: {mergeDialog.columnNames.join(', ')}
+                {t('ui.common.willMerge')}: {mergeDialog.columnNames.join(', ')}
               </div>
             </div>
             <div className="mt-6 flex justify-end space-x-3">

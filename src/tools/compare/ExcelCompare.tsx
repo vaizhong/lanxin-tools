@@ -3,8 +3,10 @@ import * as XLSX from 'xlsx'
 import JSZip from 'jszip'
 import { Upload, GitCompare, CheckCircle, Plus, Minus, Edit } from 'lucide-react'
 import type { FileRole, FileInfo, CompareMode, CompareConfig, RowDiff, CompareResult, CellDiff } from './types'
+import { useTranslation } from '../../i18n'
 
 export default function ExcelCompare() {
+  const { t } = useTranslation()
   // 状态管理
   const [files, setFiles] = useState<Record<FileRole, FileInfo | null>>({
     old: null,
@@ -39,7 +41,7 @@ export default function ExcelCompare() {
     const uploadedFile = e.target.files?.[0]
     if (!uploadedFile) return
 
-    addLog(`开始读取${role === 'old' ? '旧' : '新'}文件: ${uploadedFile.name}`, 'info')
+    addLog(`Reading ${role === 'old' ? 'old' : 'new'} file: ${uploadedFile.name}`, 'info')
 
     try {
       const data = await uploadedFile.arrayBuffer()
@@ -54,10 +56,10 @@ export default function ExcelCompare() {
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
 
       if (jsonData.length === 0) {
-        throw new Error('文件为空')
+        throw new Error('File is empty')
       }
 
-      const headers = jsonData[0].map((h, i) => String(h || `列${i + 1}`))
+      const headers = jsonData[0].map((h, i) => String(h || `Column ${i + 1}`))
       
       const fileInfo: FileInfo = {
         file: uploadedFile,
@@ -77,7 +79,9 @@ export default function ExcelCompare() {
         setConfig(prev => ({ ...prev, keyColumn: headers[0] }))
       }
 
-      addLog(`✓ 成功读取${role === 'old' ? '旧' : '新'}文件，${jsonData.length - 1} 行数据`, 'success')
+      addLog(t('ui.common.successReadFile')
+        .replace('{type}', role === 'old' ? t('ui.common.oldFile') : t('ui.common.newFile'))
+        .replace('{rows}', String(jsonData.length - 1)), 'success')
 
       // 清空input
       if (role === 'old' && oldFileInputRef.current) {
@@ -87,7 +91,7 @@ export default function ExcelCompare() {
         newFileInputRef.current.value = ''
       }
     } catch (error) {
-      addLog(`✗ 读取文件失败: ${error}`, 'error')
+      addLog(`✗ File read failed: ${error}`, 'error')
     }
   }
 
@@ -112,7 +116,7 @@ export default function ExcelCompare() {
   const compareByRow = (oldData: any[][], newData: any[][], headers: string[]): RowDiff[] => {
     const keyColumnIndex = headers.indexOf(config.keyColumn!)
     if (keyColumnIndex === -1) {
-      throw new Error('未找到主键列')
+      throw new Error(t('ui.common.keyColumnNotFound'))
     }
 
     const rowDiffs: RowDiff[] = []
@@ -272,19 +276,19 @@ export default function ExcelCompare() {
   // 开始对比
   const handleCompare = async () => {
     if (!files.old || !files.new) {
-      addLog('请上传两个文件', 'warning')
+      addLog('Please upload two files', 'warning')
       return
     }
 
     if (config.mode === 'row' && !config.keyColumn) {
-      addLog('请选择主键列', 'warning')
+      addLog('Please select key column', 'warning')
       return
     }
 
     setIsProcessing(true)
     setResult(null)
     setLogMessages([])
-    addLog(`开始对比，模式: ${config.mode === 'row' ? '按行对比' : '按位置对比'}`, 'info')
+    addLog(`Starting comparison, mode: ${config.mode === 'row' ? 'Row-based' : 'Position-based'}`, 'info')
 
     const startTime = performance.now()
 
@@ -326,19 +330,19 @@ export default function ExcelCompare() {
 
       setResult(compareResult)
 
-      addLog(`✓ 对比完成！`, 'success')
-      addLog(`  - 新增: ${addedRows} 行`, 'info')
-      addLog(`  - 删除: ${deletedRows} 行`, 'info')
-      addLog(`  - 修改: ${modifiedRows} 行`, 'info')
-      addLog(`  - 未变化: ${unchangedRows} 行`, 'info')
-      addLog(`  - 变化率: ${changeRate}%`, 'info')
-      addLog(`  - 耗时: ${compareResult.timeElapsed.toFixed(0)}ms`, 'info')
+      addLog(`✓ Comparison completed!`, 'success')
+      addLog(`  - Added: ${addedRows} rows`, 'info')
+      addLog(`  - Deleted: ${deletedRows} rows`, 'info')
+      addLog(`  - Modified: ${modifiedRows} rows`, 'info')
+      addLog(`  - Unchanged: ${unchangedRows} rows`, 'info')
+      addLog(`  - Change rate: ${changeRate}%`, 'info')
+      addLog(`  - Time elapsed: ${compareResult.timeElapsed.toFixed(0)}ms`, 'info')
 
       // 生成对比报告
       await generateReport(compareResult, oldHeaders)
 
     } catch (error) {
-      addLog(`✗ 对比失败: ${error}`, 'error')
+      addLog(`✗ Comparison failed: ${error}`, 'error')
     } finally {
       setIsProcessing(false)
     }
@@ -346,40 +350,40 @@ export default function ExcelCompare() {
 
   // 生成对比报告
   const generateReport = async (result: CompareResult, headers: string[]) => {
-    addLog('正在生成对比报告...', 'info')
+    addLog('Generating comparison report...', 'info')
 
     const zip = new JSZip()
 
     // 1. 汇总报告
     const summaryData = [
-      ['对比报告', ''],
-      ['旧文件', files.old!.name],
-      ['新文件', files.new!.name],
-      ['对比时间', new Date().toLocaleString()],
+      ['Comparison Report', ''],
+      ['Old File', files.old!.name],
+      ['New File', files.new!.name],
+      ['Comparison Time', new Date().toLocaleString()],
       ['', ''],
-      ['统计信息', ''],
-      ['旧文件行数', result.totalOldRows],
-      ['新文件行数', result.totalNewRows],
-      ['新增行数', result.addedRows],
-      ['删除行数', result.deletedRows],
-      ['修改行数', result.modifiedRows],
-      ['未变化行数', result.unchangedRows],
-      ['总变化数', result.totalChanges],
-      ['变化率', `${result.changeRate}%`],
+      ['Statistics', ''],
+      ['Old File Rows', result.totalOldRows],
+      ['New File Rows', result.totalNewRows],
+      ['Added Rows', result.addedRows],
+      ['Deleted Rows', result.deletedRows],
+      ['Modified Rows', result.modifiedRows],
+      ['Unchanged Rows', result.unchangedRows],
+      ['Total Changes', result.totalChanges],
+      ['Change Rate', `${result.changeRate}%`],
       ['', ''],
-      ['对比配置', ''],
-      ['对比模式', config.mode === 'row' ? '按行对比' : '按位置对比'],
-      ['主键列', config.keyColumn || '无'],
-      ['忽略列', config.ignoreColumns.join(', ') || '无'],
-      ['忽略大小写', config.ignoreCase ? '是' : '否'],
-      ['忽略空格', config.ignoreSpaces ? '是' : '否'],
+      ['Comparison Config', ''],
+      ['Comparison Mode', config.mode === 'row' ? 'Row-based' : 'Position-based'],
+      ['Key Column', config.keyColumn || 'None'],
+      ['Ignored Columns', config.ignoreColumns.join(', ') || 'None'],
+      ['Ignore Case', config.ignoreCase ? 'Yes' : 'No'],
+      ['Ignore Spaces', config.ignoreSpaces ? 'Yes' : 'No'],
     ]
 
     const summaryWorkbook = XLSX.utils.book_new()
     const summarySheet = XLSX.utils.aoa_to_sheet(summaryData)
-    XLSX.utils.book_append_sheet(summaryWorkbook, summarySheet, '汇总')
+    XLSX.utils.book_append_sheet(summaryWorkbook, summarySheet, 'Summary')
     const summaryWbout = XLSX.write(summaryWorkbook, { bookType: 'xlsx', type: 'array' })
-    zip.file('01_对比汇总.xlsx', summaryWbout)
+    zip.file('01_comparison_summary.xlsx', summaryWbout)
 
     // 2. 新增数据
     if (result.addedRows > 0) {
@@ -391,9 +395,9 @@ export default function ExcelCompare() {
       ]
       const addedWorkbook = XLSX.utils.book_new()
       const addedSheet = XLSX.utils.aoa_to_sheet(addedData)
-      XLSX.utils.book_append_sheet(addedWorkbook, addedSheet, '新增数据')
+      XLSX.utils.book_append_sheet(addedWorkbook, addedSheet, 'Added Data')
       const addedWbout = XLSX.write(addedWorkbook, { bookType: 'xlsx', type: 'array' })
-      zip.file('02_新增数据.xlsx', addedWbout)
+      zip.file('02_added_data.xlsx', addedWbout)
     }
 
     // 3. 删除数据
@@ -406,15 +410,15 @@ export default function ExcelCompare() {
       ]
       const deletedWorkbook = XLSX.utils.book_new()
       const deletedSheet = XLSX.utils.aoa_to_sheet(deletedData)
-      XLSX.utils.book_append_sheet(deletedWorkbook, deletedSheet, '删除数据')
+      XLSX.utils.book_append_sheet(deletedWorkbook, deletedSheet, 'Deleted Data')
       const deletedWbout = XLSX.write(deletedWorkbook, { bookType: 'xlsx', type: 'array' })
-      zip.file('03_删除数据.xlsx', deletedWbout)
+      zip.file('03_deleted_data.xlsx', deletedWbout)
     }
 
     // 4. 修改详情
     if (result.modifiedRows > 0) {
       const modifiedData: any[][] = [
-        ['主键', '列名', '旧值', '新值']
+        ['Key', 'Column', 'Old Value', 'New Value']
       ]
 
       result.rowDiffs
@@ -432,22 +436,22 @@ export default function ExcelCompare() {
 
       const modifiedWorkbook = XLSX.utils.book_new()
       const modifiedSheet = XLSX.utils.aoa_to_sheet(modifiedData)
-      XLSX.utils.book_append_sheet(modifiedWorkbook, modifiedSheet, '修改详情')
+      XLSX.utils.book_append_sheet(modifiedWorkbook, modifiedSheet, 'Modified Details')
       const modifiedWbout = XLSX.write(modifiedWorkbook, { bookType: 'xlsx', type: 'array' })
-      zip.file('04_修改详情.xlsx', modifiedWbout)
+      zip.file('04_modified_details.xlsx', modifiedWbout)
     }
 
     // 5. 完整对比（带标记）
     const fullCompareData: any[][] = [
-      ['差异类型', ...headers]
+      ['Difference Type', ...headers]
     ]
 
     result.rowDiffs.forEach(diff => {
       const typeLabel = {
-        added: '新增',
-        deleted: '删除',
-        modified: '修改',
-        unchanged: '未变化'
+        added: 'Added',
+        deleted: 'Deleted',
+        modified: 'Modified',
+        unchanged: 'Unchanged'
       }[diff.type]
 
       if (diff.type === 'deleted') {
@@ -459,16 +463,16 @@ export default function ExcelCompare() {
 
     const fullWorkbook = XLSX.utils.book_new()
     const fullSheet = XLSX.utils.aoa_to_sheet(fullCompareData)
-    XLSX.utils.book_append_sheet(fullWorkbook, fullSheet, '完整对比')
+    XLSX.utils.book_append_sheet(fullWorkbook, fullSheet, t('ui.common.completeComparison'))
     const fullWbout = XLSX.write(fullWorkbook, { bookType: 'xlsx', type: 'array' })
-    zip.file('05_完整对比.xlsx', fullWbout)
+    zip.file(`05_${t('ui.common.completeComparison')}.xlsx`, fullWbout)
 
     // 打包下载
     const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' })
     const url = URL.createObjectURL(zipBlob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `对比报告_${new Date().getTime()}.zip`
+    a.download = `comparison_report_${new Date().getTime()}.zip`
     a.click()
     URL.revokeObjectURL(url)
 
@@ -493,7 +497,7 @@ export default function ExcelCompare() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* 旧文件 */}
         <div>
-          <h3 className="text-lg font-bold mb-3">旧版本文件</h3>
+          <h3 className="text-lg font-bold mb-3">Old Version File</h3>
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-black transition-colors">
             <input
               ref={oldFileInputRef}
@@ -505,15 +509,15 @@ export default function ExcelCompare() {
             />
             <label htmlFor="old-file-upload" className="cursor-pointer">
               <Upload className="mx-auto mb-3 text-gray-400" size={36} strokeWidth={1.5} />
-              <p className="text-sm font-medium mb-1">点击上传旧文件</p>
-              <p className="text-xs text-gray-500">支持 .xlsx 和 .xls</p>
+              <p className="text-sm font-medium mb-1">Click to upload old file</p>
+              <p className="text-xs text-gray-500">Support .xlsx and .xls</p>
             </label>
           </div>
           {files.old && (
             <div className="mt-3 p-3 bg-gray-50 rounded-lg">
               <p className="text-sm font-medium truncate">{files.old.name}</p>
               <p className="text-xs text-gray-600 mt-1">
-                {files.old.rowCount} 行 × {files.old.colCount} 列
+                {files.old.rowCount} rows × {files.old.colCount} columns
               </p>
             </div>
           )}
@@ -521,7 +525,7 @@ export default function ExcelCompare() {
 
         {/* 新文件 */}
         <div>
-          <h3 className="text-lg font-bold mb-3">新版本文件</h3>
+          <h3 className="text-lg font-bold mb-3">New Version File</h3>
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-black transition-colors">
             <input
               ref={newFileInputRef}
@@ -533,7 +537,7 @@ export default function ExcelCompare() {
             />
             <label htmlFor="new-file-upload" className="cursor-pointer">
               <Upload className="mx-auto mb-3 text-gray-400" size={36} strokeWidth={1.5} />
-              <p className="text-sm font-medium mb-1">点击上传新文件</p>
+              <p className="text-sm font-medium mb-1">{t('ui.common.clickToUploadNewFile')}</p>
               <p className="text-xs text-gray-500">支持 .xlsx 和 .xls</p>
             </label>
           </div>
@@ -541,7 +545,7 @@ export default function ExcelCompare() {
             <div className="mt-3 p-3 bg-gray-50 rounded-lg">
               <p className="text-sm font-medium truncate">{files.new.name}</p>
               <p className="text-xs text-gray-600 mt-1">
-                {files.new.rowCount} 行 × {files.new.colCount} 列
+                {files.new.rowCount} rows × {files.new.colCount} columns
               </p>
             </div>
           )}
@@ -551,11 +555,11 @@ export default function ExcelCompare() {
       {/* 对比配置 */}
       {files.old && files.new && (
         <div className="border border-gray-200 rounded-lg p-6 space-y-6">
-          <h3 className="text-lg font-bold">对比设置</h3>
+          <h3 className="text-lg font-bold">{t('ui.common.compareSettings')}</h3>
 
           {/* 对比模式 */}
           <div>
-            <label className="block text-sm font-medium mb-3">对比模式</label>
+            <label className="block text-sm font-medium mb-3">Comparison Mode</label>
             <div className="grid grid-cols-2 gap-3">
               <label className={`flex items-start space-x-3 p-4 border rounded-lg cursor-pointer transition-all ${
                 config.mode === 'row'
@@ -571,9 +575,9 @@ export default function ExcelCompare() {
                   className="mt-1"
                 />
                 <div className="flex-1">
-                  <div className="font-medium text-sm">按行对比（推荐）</div>
+                  <div className="font-medium text-sm">Row-based (Recommended)</div>
                   <div className="text-xs text-gray-600 mt-1">
-                    根据主键列匹配，适合数据可能乱序的情况
+                    Match by key column, suitable for data that may be out of order
                   </div>
                 </div>
               </label>
@@ -592,9 +596,9 @@ export default function ExcelCompare() {
                   className="mt-1"
                 />
                 <div className="flex-1">
-                  <div className="font-medium text-sm">按位置对比</div>
+                  <div className="font-medium text-sm">Position-based</div>
                   <div className="text-xs text-gray-600 mt-1">
-                    逐行逐列对比，适合数据顺序固定的情况
+                    Compare row by row and column by column, suitable for fixed data order
                   </div>
                 </div>
               </label>
@@ -604,19 +608,19 @@ export default function ExcelCompare() {
           {/* 主键列选择 */}
           {config.mode === 'row' && (
             <div>
-              <label className="block text-sm font-medium mb-2">主键列（用于匹配行）</label>
+              <label className="block text-sm font-medium mb-2">{t('ui.common.keyColumnForMatching')}</label>
               <select
                 value={config.keyColumn || ''}
                 onChange={(e) => setConfig(prev => ({ ...prev, keyColumn: e.target.value }))}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent"
               >
-                <option value="">请选择主键列</option>
+                <option value="">{t('ui.common.selectKeyColumn')}</option>
                 {allHeaders.map(header => (
                   <option key={header} value={header}>{header}</option>
                 ))}
               </select>
               <p className="text-xs text-gray-500 mt-1">
-                通常选择ID、编号等唯一标识列
+                {t('ui.common.usuallySelectId')}
               </p>
             </div>
           )}
@@ -625,7 +629,7 @@ export default function ExcelCompare() {
           {allHeaders.length > 0 && (
             <div>
               <label className="block text-sm font-medium mb-3">
-                忽略的列（不参与对比）({config.ignoreColumns.length} / {allHeaders.length})
+                {t('ui.common.ignoreColumns')} ({config.ignoreColumns.length} / {allHeaders.length})
               </label>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-2 border border-gray-200 rounded-lg">
                 {allHeaders.map(header => (
@@ -659,7 +663,7 @@ export default function ExcelCompare() {
                 checked={config.ignoreCase}
                 onChange={(e) => setConfig(prev => ({ ...prev, ignoreCase: e.target.checked }))}
               />
-              <label htmlFor="ignoreCase" className="text-sm">忽略大小写（ABC = abc）</label>
+              <label htmlFor="ignoreCase" className="text-sm">{t('ui.common.ignoreCase')}</label>
             </div>
 
             <div className="flex items-center space-x-2">
@@ -669,7 +673,7 @@ export default function ExcelCompare() {
                 checked={config.ignoreSpaces}
                 onChange={(e) => setConfig(prev => ({ ...prev, ignoreSpaces: e.target.checked }))}
               />
-              <label htmlFor="ignoreSpaces" className="text-sm">忽略前后空格</label>
+              <label htmlFor="ignoreSpaces" className="text-sm">{t('ui.common.ignoreSpaces')}</label>
             </div>
 
             <div className="flex items-center space-x-2">
@@ -679,7 +683,7 @@ export default function ExcelCompare() {
                 checked={config.showUnchanged}
                 onChange={(e) => setConfig(prev => ({ ...prev, showUnchanged: e.target.checked }))}
               />
-              <label htmlFor="showUnchanged" className="text-sm">在报告中包含未变化的行</label>
+              <label htmlFor="showUnchanged" className="text-sm">{t('ui.common.includeUnchangedRows')}</label>
             </div>
           </div>
 
@@ -691,7 +695,7 @@ export default function ExcelCompare() {
               className="w-full flex items-center justify-center space-x-2 bg-black text-white px-6 py-3 rounded-lg hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <GitCompare size={20} strokeWidth={1.5} />
-              <span>{isProcessing ? '对比中...' : '开始对比'}</span>
+              <span>{isProcessing ? t('ui.common.comparing') : t('ui.common.startCompare')}</span>
             </button>
           </div>
         </div>
@@ -701,7 +705,7 @@ export default function ExcelCompare() {
       {result && (
         <div className="border border-gray-200 rounded-lg p-6 space-y-6">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold">对比结果</h3>
+            <h3 className="text-lg font-bold">{t('ui.common.compareResult')}</h3>
             <CheckCircle size={20} className="text-green-600" />
           </div>
 
@@ -710,25 +714,25 @@ export default function ExcelCompare() {
             <div className="border border-green-200 bg-green-50 rounded-lg p-4 text-center">
               <Plus size={20} className="mx-auto mb-2 text-green-600" />
               <div className="text-2xl font-bold text-green-600">{result.addedRows}</div>
-              <div className="text-xs text-gray-600 mt-1">新增行</div>
+              <div className="text-xs text-gray-600 mt-1">{t('ui.common.addedRows')}</div>
             </div>
 
             <div className="border border-red-200 bg-red-50 rounded-lg p-4 text-center">
               <Minus size={20} className="mx-auto mb-2 text-red-600" />
               <div className="text-2xl font-bold text-red-600">{result.deletedRows}</div>
-              <div className="text-xs text-gray-600 mt-1">删除行</div>
+              <div className="text-xs text-gray-600 mt-1">{t('ui.common.deletedRows')}</div>
             </div>
 
             <div className="border border-blue-200 bg-blue-50 rounded-lg p-4 text-center">
               <Edit size={20} className="mx-auto mb-2 text-blue-600" />
               <div className="text-2xl font-bold text-blue-600">{result.modifiedRows}</div>
-              <div className="text-xs text-gray-600 mt-1">修改行</div>
+              <div className="text-xs text-gray-600 mt-1">{t('ui.common.modifiedRows')}</div>
             </div>
 
             <div className="border border-gray-200 rounded-lg p-4 text-center">
               <CheckCircle size={20} className="mx-auto mb-2 text-gray-600" />
               <div className="text-2xl font-bold text-gray-900">{result.changeRate}%</div>
-              <div className="text-xs text-gray-600 mt-1">变化率</div>
+              <div className="text-xs text-gray-600 mt-1">{t('ui.common.changeRate')}</div>
             </div>
           </div>
 
@@ -736,30 +740,30 @@ export default function ExcelCompare() {
           <div className="border-t border-gray-200 pt-4">
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
               <div>
-                <span className="text-gray-600">旧文件行数:</span>
+                <span className="text-gray-600">{t('ui.common.oldFileRows')}:</span>
                 <span className="ml-2 font-medium">{result.totalOldRows}</span>
               </div>
               <div>
-                <span className="text-gray-600">新文件行数:</span>
+                <span className="text-gray-600">{t('ui.common.newFileRows')}:</span>
                 <span className="ml-2 font-medium">{result.totalNewRows}</span>
               </div>
               <div>
-                <span className="text-gray-600">总变化数:</span>
+                <span className="text-gray-600">{t('ui.common.totalChanges')}:</span>
                 <span className="ml-2 font-medium">{result.totalChanges}</span>
               </div>
               <div>
-                <span className="text-gray-600">未变化行:</span>
+                <span className="text-gray-600">{t('ui.common.unchangedRows')}:</span>
                 <span className="ml-2 font-medium">{result.unchangedRows}</span>
               </div>
               <div>
-                <span className="text-gray-600">处理耗时:</span>
+                <span className="text-gray-600">{t('ui.common.processingTime')}:</span>
                 <span className="ml-2 font-medium">{result.timeElapsed.toFixed(0)}ms</span>
               </div>
             </div>
           </div>
 
           <div className="text-xs text-gray-500 text-center pt-2">
-            ✓ 已生成详细对比报告并下载（包含5个Excel文件）
+            ✓ {t('ui.common.compareReportGenerated')}
           </div>
         </div>
       )}
@@ -767,7 +771,7 @@ export default function ExcelCompare() {
       {/* 处理日志 */}
       {logMessages.length > 0 && (
         <div className="border border-gray-200 rounded-lg p-6 space-y-3">
-          <h3 className="text-lg font-bold">处理日志</h3>
+          <h3 className="text-lg font-bold">{t('ui.common.processingLog')}</h3>
           <div className="bg-gray-50 rounded-lg p-4 max-h-64 overflow-y-auto font-mono text-xs space-y-1">
             {logMessages.map((msg, index) => (
               <div key={index} className="text-gray-700">{msg}</div>
@@ -778,15 +782,15 @@ export default function ExcelCompare() {
 
       {/* 使用说明 */}
       <div className="border border-gray-200 rounded-lg p-6 space-y-3">
-        <h3 className="text-lg font-bold">使用说明</h3>
+        <h3 className="text-lg font-bold">{t('ui.common.instructions')}</h3>
         <div className="text-sm text-gray-700 space-y-2">
-          <p><strong>按行对比：</strong>根据主键列匹配行，适合数据可能乱序的场景（推荐）</p>
-          <p><strong>按位置对比：</strong>逐行逐列对比，适合数据顺序固定的场景</p>
-          <p><strong>主键列：</strong>通常选择ID、编号等唯一标识列，用于匹配新旧版本的同一条数据</p>
-          <p><strong>忽略列：</strong>如"更新时间"等不需要对比的列，可以勾选忽略</p>
-          <p><strong>对比报告：</strong>包含汇总、新增、删除、修改详情、完整对比5个Excel文件</p>
+          <p><strong>{t('ui.common.rowCompare')}</strong></p>
+          <p><strong>{t('ui.common.positionCompare')}</strong></p>
+          <p><strong>{t('ui.common.keyColumn')}</strong></p>
+          <p><strong>{t('ui.common.ignoreColumn')}</strong></p>
+          <p><strong>{t('ui.common.compareReport')}</strong></p>
           <p className="text-xs text-gray-500 mt-3">
-            ⚠️ 数据仅在浏览器本地处理，不会上传至服务器
+            ⚠️ {t('ui.common.allProcessingDoneLocally')}
           </p>
         </div>
       </div>

@@ -15,6 +15,7 @@ import {
 import { PDFDocument, rgb } from 'pdf-lib'
 import type { Annotation, AnnotationType, ProcessProgress, ProcessResult } from './types'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 export default function PdfAnnotations() {
   const [file, setFile] = useState<File | null>(null)
@@ -30,6 +31,7 @@ export default function PdfAnnotations() {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   const generateId = () => `annotation_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
 
@@ -38,21 +40,21 @@ export default function PdfAnnotations() {
     if (!selectedFile) return
 
     if (selectedFile.type !== 'application/pdf') {
-      showError('文件类型错误', '只能上传PDF文件')
+      showError(t('ui.common.fileTypeError'), 'Only PDF files are allowed')
       return
     }
 
     setFile(selectedFile)
-    setProgress({ status: 'loading', message: '正在加载PDF...' })
+    setProgress({ status: 'loading', message: t('ui.common.loading') })
 
     try {
       const arrayBuffer = await selectedFile.arrayBuffer()
       const pdfDoc = await PDFDocument.load(arrayBuffer)
       setTotalPages(pdfDoc.getPageCount())
       setProgress({ status: 'idle', message: '' })
-      success('PDF加载成功', [{ label: '页数', value: pdfDoc.getPageCount() }])
+      success('PDF loaded successfully', [{ label: t('ui.common.totalPages'), value: pdfDoc.getPageCount() }])
     } catch (err) {
-      showError('加载失败', (err as Error).message)
+      showError('Load failed', (err as Error).message)
       setFile(null)
     }
 
@@ -68,7 +70,7 @@ export default function PdfAnnotations() {
       y: 100,
       width: 200,
       height: 100,
-      text: '注释文本',
+      text: 'Annotation Text',
       color,
       opacity: 0.5,
       fontSize: 12
@@ -79,7 +81,7 @@ export default function PdfAnnotations() {
   const handleApply = async () => {
     if (!file || annotations.length === 0) return
 
-    setProgress({ status: 'processing', message: '正在处理PDF...' })
+    setProgress({ status: 'processing', message: t('ui.common.processing') })
 
     try {
       const arrayBuffer = await file.arrayBuffer()
@@ -137,14 +139,14 @@ export default function PdfAnnotations() {
         fileSize: blob.size
       })
 
-      setProgress({ status: 'completed', message: '处理完成' })
-      success('注释已添加', [
-        { label: '注释数量', value: annotations.length },
-        { label: '文件名', value: fileName }
+      setProgress({ status: 'completed', message: t('ui.common.processingComplete') })
+      success('Annotations added', [
+        { label: 'Annotation Count', value: annotations.length },
+        { label: 'File Name', value: fileName }
       ])
     } catch (err) {
-      showError('处理失败', (err as Error).message)
-      setProgress({ status: 'error', message: '处理失败', error: (err as Error).message })
+      showError(t('ui.common.processingFailed'), (err as Error).message)
+      setProgress({ status: 'error', message: t('ui.common.processingFailed'), error: (err as Error).message })
     }
   }
 
@@ -160,12 +162,12 @@ export default function PdfAnnotations() {
   }
 
   const tools: { type: AnnotationType; icon: React.ElementType; label: string }[] = [
-    { type: 'text', icon: Type, label: '文字' },
-    { type: 'rectangle', icon: Square, label: '矩形' },
-    { type: 'circle', icon: Circle, label: '圆形' },
-    { type: 'arrow', icon: ArrowRight, label: '箭头' },
-    { type: 'highlight', icon: Highlighter, label: '高亮' },
-    { type: 'note', icon: StickyNote, label: '便签' }
+    { type: 'text', icon: Type, label: t('ui.common.text') },
+    { type: 'rectangle', icon: Square, label: 'Rectangle' },
+    { type: 'circle', icon: Circle, label: 'Circle' },
+    { type: 'arrow', icon: ArrowRight, label: 'Arrow' },
+    { type: 'highlight', icon: Highlighter, label: 'Highlight' },
+    { type: 'note', icon: StickyNote, label: 'Note' }
   ]
 
   return (
@@ -182,8 +184,8 @@ export default function PdfAnnotations() {
           />
           <label htmlFor="pdf-upload" className="cursor-pointer">
             <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-            <p className="text-lg font-medium text-gray-900 mb-2">点击上传PDF文件</p>
-            <p className="text-sm text-gray-500">支持单个PDF文件，不超过100MB</p>
+            <p className="text-lg font-medium text-gray-900 mb-2">{t('ui.common.clickToUpload')}</p>
+            <p className="text-sm text-gray-500">Support single PDF file, max 100MB</p>
           </label>
         </div>
       )}
@@ -194,7 +196,7 @@ export default function PdfAnnotations() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-medium text-gray-900">{file.name}</h3>
-                <p className="text-sm text-gray-500 mt-1">共 {totalPages} 页 · {annotations.length} 个注释</p>
+                <p className="text-sm text-gray-500 mt-1">{t('ui.common.totalPages')}: {totalPages} · {annotations.length} annotations</p>
               </div>
               <button
                 onClick={() => {
@@ -204,14 +206,14 @@ export default function PdfAnnotations() {
                 }}
                 className="text-sm text-gray-600 hover:text-black transition-colors"
               >
-                重新上传
+                {t('ui.common.reset')}
               </button>
             </div>
           </div>
 
           <div className="bg-white border border-gray-200 rounded-lg p-4">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-medium">注释工具</h3>
+              <h3 className="font-medium">{t('ui.common.annotationTools')}</h3>
               <div className="flex items-center gap-2">
                 <Palette size={16} />
                 <input
@@ -249,25 +251,25 @@ export default function PdfAnnotations() {
               onClick={() => addAnnotation(1)}
               className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              添加注释到第1页
+              {t('ui.common.addAnnotationToPage').replace('{page}', '1')}
             </button>
           </div>
 
           {annotations.length > 0 && (
             <div className="bg-white border border-gray-200 rounded-lg p-4">
-              <h3 className="font-medium mb-3">已添加的注释 ({annotations.length})</h3>
+              <h3 className="font-medium mb-3">Added Annotations ({annotations.length})</h3>
               <div className="space-y-2 max-h-48 overflow-y-auto">
                 {annotations.map((ann, index) => (
                   <div key={ann.id} className="flex items-center justify-between p-2 bg-gray-50 rounded">
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 rounded" style={{ backgroundColor: ann.color }} />
-                      <span className="text-sm">{ann.type} - 第{ann.pageNumber}页</span>
+                      <span className="text-sm">{ann.type} - {t('ui.common.page')} {ann.pageNumber}</span>
                     </div>
                     <button
                       onClick={() => setAnnotations(annotations.filter((_, i) => i !== index))}
                       className="text-red-600 hover:text-red-700 text-sm"
                     >
-                      删除
+                      {t('ui.common.delete')}
                     </button>
                   </div>
                 ))}
@@ -279,14 +281,14 @@ export default function PdfAnnotations() {
             <div className="bg-green-50 border border-green-200 rounded-lg p-4 space-y-2">
               <div className="flex items-center gap-2 text-green-800 font-medium">
                 <CheckCircle className="h-5 w-5" />
-                <span>处理成功！</span>
+                <span>{t('ui.common.success')}!</span>
               </div>
               <button
                 onClick={handleDownload}
                 className="w-full flex items-center justify-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium mt-3"
               >
                 <Download className="h-5 w-5" />
-                下载带注释的PDF
+                {t('ui.common.downloadPdfWithAnnotations')}
               </button>
             </div>
           )}
@@ -299,12 +301,12 @@ export default function PdfAnnotations() {
             {progress.status === 'processing' ? (
               <>
                 <Loader2 className="h-5 w-5 animate-spin" />
-                处理中...
+                {t('ui.common.processing')}
               </>
             ) : (
               <>
                 <CheckCircle className="h-5 w-5" />
-                应用注释并下载
+                {t('ui.common.applyAnnotationsAndDownload')}
               </>
             )}
           </button>
@@ -313,12 +315,12 @@ export default function PdfAnnotations() {
 
       {!file && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="font-medium text-blue-900 mb-2">使用说明</h3>
+          <h3 className="font-medium text-blue-900 mb-2">{t('ui.common.instructionsTitle')}</h3>
           <ul className="space-y-1 text-sm text-blue-800">
-            <li>• 为PDF添加文字、形状、高亮等注释</li>
-            <li>• 支持自定义颜色和位置</li>
-            <li>• 适用于文档审阅、批注、标记</li>
-            <li>• 所有处理均在浏览器本地完成</li>
+            <li>• Add text, shapes, highlights and other annotations to PDF</li>
+            <li>• Support custom colors and positions</li>
+            <li>• Suitable for document review, annotation, and marking</li>
+            <li>• {t('ui.common.allProcessingDoneLocallyBrowser')}</li>
           </ul>
         </div>
       )}

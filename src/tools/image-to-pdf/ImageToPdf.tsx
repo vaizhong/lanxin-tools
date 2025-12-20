@@ -4,6 +4,7 @@ import { PDFDocument } from 'pdf-lib'
 import type { ImageFile, PageSize, PageOrientation, ImageFit, ConversionProgress, ConversionResult } from './types'
 import { PAGE_SIZES } from './types'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 export default function ImageToPdf() {
   const [images, setImages] = useState<ImageFile[]>([])
@@ -24,6 +25,7 @@ export default function ImageToPdf() {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   // 生成唯一ID
   const generateId = () => `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
@@ -61,14 +63,14 @@ export default function ImageToPdf() {
     )
     
     if (imageFiles.length !== selectedFiles.length) {
-      showError('文件类型错误', '只能上传图片文件')
+      showError(t('ui.common.fileTypeError'), 'Only image files are allowed')
       return
     }
 
     // 检查文件大小
     const oversizedFiles = imageFiles.filter(file => file.size > 50 * 1024 * 1024) // 50MB
     if (oversizedFiles.length > 0) {
-      showError('文件过大', `以下文件超过50MB：${oversizedFiles.map(f => f.name).join(', ')}`)
+      showError(t('ui.common.fileTooLarge'), `The following files exceed 50MB: ${oversizedFiles.map(f => f.name).join(', ')}`)
       return
     }
 
@@ -96,7 +98,7 @@ export default function ImageToPdf() {
       } catch (err) {
         console.error('加载图片失败:', err)
         setImages(prev => prev.map(i =>
-          i.id === img.id ? { ...i, status: 'error', error: '加载失败' } : i
+          i.id === img.id ? { ...i, status: 'error', error: 'Load failed' } : i
         ))
       }
     }
@@ -152,7 +154,7 @@ export default function ImageToPdf() {
     const readyImages = images.filter(i => i.status === 'ready')
     
     if (readyImages.length === 0) {
-      showError('没有图片', '请先上传图片')
+      showError('No images', t('ui.common.pleaseUploadFiles'))
       return
     }
 
@@ -330,11 +332,11 @@ export default function ImageToPdf() {
 
       setProgress(prev => ({ ...prev, status: 'completed' }))
 
-      success('转换成功', [
-        { label: '图片数量', value: readyImages.length },
-        { label: 'PDF页数', value: readyImages.length },
-        { label: '文件大小', value: formatFileSize(blob.size) }
-      ], '转换完成，点击下载按钮保存PDF')
+      success('Conversion successful', [
+        { label: 'Image Count', value: readyImages.length },
+        { label: 'PDF Pages', value: readyImages.length },
+        { label: t('ui.common.fileSize'), value: formatFileSize(blob.size) }
+      ], 'Conversion complete, click download button to save PDF')
 
     } catch (err) {
       console.error('转换失败:', err)
@@ -377,10 +379,10 @@ export default function ImageToPdf() {
         <label htmlFor="image-upload" className="cursor-pointer">
           <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
           <p className="text-lg font-medium text-gray-900 mb-2">
-            点击上传或拖拽图片到此处
+            {t('ui.common.clickToUpload')} or drag images here
           </p>
           <p className="text-sm text-gray-500">
-            支持JPG、PNG、WebP、GIF等格式，单个文件不超过50MB
+            Support JPG, PNG, WebP, GIF formats, max 50MB per file
           </p>
         </label>
       </div>
@@ -702,7 +704,7 @@ export default function ImageToPdf() {
                 className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
               >
                 <Download className="h-5 w-5" />
-                下载PDF文件
+                {t('ui.common.download')} PDF
               </button>
             ) : (
               <button
@@ -717,12 +719,12 @@ export default function ImageToPdf() {
                 {progress.status === 'processing' ? (
                   <>
                     <Loader2 className="h-5 w-5 animate-spin" />
-                    转换中...
+                    {t('ui.common.processing')}
                   </>
                 ) : (
                   <>
                     <FileImage className="h-5 w-5" />
-                    开始转换 ({images.filter(i => i.status === 'ready').length} 张)
+                    Start Convert ({images.filter(i => i.status === 'ready').length} images)
                   </>
                 )}
               </button>
@@ -733,7 +735,7 @@ export default function ImageToPdf() {
               className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium flex items-center gap-2"
             >
               <Plus className="h-5 w-5" />
-              添加更多
+              {t('ui.common.add')}
             </button>
           </div>
         </div>
@@ -742,13 +744,13 @@ export default function ImageToPdf() {
       {/* 使用提示 */}
       {images.length === 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="font-medium text-blue-900 mb-2">使用说明</h3>
+          <h3 className="font-medium text-blue-900 mb-2">{t('ui.common.instructionsTitle')}</h3>
           <ul className="space-y-1 text-sm text-blue-800">
-            <li>• 支持JPG、PNG、WebP、GIF等常见图片格式</li>
-            <li>• 可拖拽图片卡片调整页面顺序</li>
-            <li>• 支持A4、A3、Letter等标准页面尺寸</li>
-            <li>• 可选择图片适配方式（完整显示/填充/拉伸/原始尺寸）</li>
-            <li>• 所有处理均在浏览器本地完成，不会上传到服务器</li>
+            <li>• Support common image formats: JPG, PNG, WebP, GIF</li>
+            <li>• Drag image cards to adjust page order</li>
+            <li>• Support standard page sizes: A4, A3, Letter</li>
+            <li>• Choose image fit mode (contain/fill/stretch/original)</li>
+            <li>• {t('ui.common.allProcessingDoneLocally')}</li>
           </ul>
         </div>
       )}

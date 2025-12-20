@@ -22,8 +22,10 @@ import type {
   EncryptionLevel
 } from './types'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 export default function PdfEncrypt() {
+  const { t } = useTranslation()
   const [mode, setMode] = useState<ToolMode>('encrypt')
   const [file, setFile] = useState<File | null>(null)
 
@@ -65,7 +67,7 @@ export default function PdfEncrypt() {
   // 评估密码强度
   const evaluatePasswordStrength = (password: string): PasswordStrength => {
     if (!password) {
-      return { score: 0, label: '无密码', color: 'gray', suggestions: ['请输入密码'] }
+      return { score: 0, label: 'No Password', color: 'gray', suggestions: ['Please enter password'] }
     }
 
     let score = 0
@@ -74,31 +76,31 @@ export default function PdfEncrypt() {
     // 长度检查
     if (password.length >= 8) score++
     if (password.length >= 12) score++
-    else suggestions.push('建议密码长度至少12位')
+    else suggestions.push('Recommend password length of at least 12 characters')
 
     // 复杂度检查
     if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++
-    else suggestions.push('建议包含大小写字母')
+    else suggestions.push('Recommend including uppercase and lowercase letters')
 
     if (/\d/.test(password)) score++
-    else suggestions.push('建议包含数字')
+    else suggestions.push('Recommend including numbers')
 
     if (/[^a-zA-Z0-9]/.test(password)) score++
-    else suggestions.push('建议包含特殊字符')
+    else suggestions.push('Recommend including special characters')
 
     // 常见弱密码检查
     const weakPasswords = ['password', '123456', 'qwerty', 'admin', '111111']
     if (weakPasswords.some(weak => password.toLowerCase().includes(weak))) {
       score = Math.max(0, score - 2)
-      suggestions.push('避免使用常见弱密码')
+      suggestions.push('Avoid using common weak passwords')
     }
 
     const strengthMap = [
-      { score: 0, label: '很弱', color: 'red' },
-      { score: 1, label: '弱', color: 'orange' },
-      { score: 2, label: '中等', color: 'yellow' },
-      { score: 3, label: '强', color: 'blue' },
-      { score: 4, label: '很强', color: 'green' },
+      { score: 0, label: 'Very Weak', color: 'red' },
+      { score: 1, label: 'Weak', color: 'orange' },
+      { score: 2, label: 'Medium', color: 'yellow' },
+      { score: 3, label: 'Strong', color: 'blue' },
+      { score: 4, label: 'Very Strong', color: 'green' },
     ]
 
     const strength = strengthMap.find(s => s.score === Math.min(score, 4)) || strengthMap[0]
@@ -107,7 +109,7 @@ export default function PdfEncrypt() {
       score: strength.score,
       label: strength.label,
       color: strength.color,
-      suggestions: suggestions.length > 0 ? suggestions : ['密码强度良好']
+      suggestions: suggestions.length > 0 ? suggestions : ['Password strength is good']
     }
   }
 
@@ -121,7 +123,7 @@ export default function PdfEncrypt() {
     if (!selectedFile) return
 
     if (selectedFile.type !== 'application/pdf') {
-      showError('文件类型错误', '只能上传PDF文件')
+      showError(t('ui.common.fileTypeError'), 'Only PDF files are allowed')
       return
     }
 
@@ -160,7 +162,7 @@ export default function PdfEncrypt() {
   // 加密PDF
   const handleEncrypt = async () => {
     if (!file) {
-      showError('没有文件', '请先上传PDF文件')
+      showError(t('ui.common.noFiles'), t('ui.common.pleaseUploadFiles'))
       return
     }
 
@@ -205,42 +207,42 @@ export default function PdfEncrypt() {
 
       setProgress({ status: 'completed', message: '加密完成' })
 
-      success('加密成功', [
-        { label: '文件名', value: fileName },
-        { label: '文件大小', value: formatFileSize(blob.size) },
-        { label: '加密级别', value: encryptionLevel === 'high' ? 'AES-256' : 'RC4-128' },
-        { label: '打印权限', value: permissions.printing === 'none' ? '禁止' :
-                                    permissions.printing === 'lowResolution' ? '低分辨率' : '高分辨率' },
-        { label: '复制权限', value: permissions.copying ? '允许' : '禁止' },
-        { label: '编辑权限', value: permissions.modifying ? '允许' : '禁止' }
+      success('Encryption successful', [
+        { label: 'File Name', value: fileName },
+        { label: t('ui.common.fileSize'), value: formatFileSize(blob.size) },
+        { label: 'Encryption Level', value: encryptionLevel === 'high' ? 'AES-256' : 'RC4-128' },
+        { label: 'Print Permission', value: permissions.printing === 'none' ? 'Forbidden' :
+                                    permissions.printing === 'lowResolution' ? 'Low Resolution' : 'High Resolution' },
+        { label: 'Copy Permission', value: permissions.copying ? 'Allowed' : 'Forbidden' },
+        { label: 'Edit Permission', value: permissions.modifying ? 'Allowed' : 'Forbidden' }
       ])
 
     } catch (err) {
-      console.error('加密失败:', err)
+      console.error('Encryption failed:', err)
       setProgress({
         status: 'error',
-        message: '加密失败',
+        message: 'Encryption failed',
         error: (err as Error).message
       })
-      showError('加密失败', (err as Error).message || '未知错误')
+      showError('Encryption failed', (err as Error).message || t('ui.common.unknownError'))
     }
   }
 
   // 解密PDF
   const handleDecrypt = async () => {
     if (!file) {
-      showError('没有文件', '请先上传PDF文件')
+      showError(t('ui.common.noFiles'), t('ui.common.pleaseUploadFiles'))
       return
     }
 
     if (!decryptPassword) {
-      showError('密码为空', '请输入解密密码')
+      showError('Password is empty', 'Please enter decryption password')
       return
     }
 
     setProgress({
       status: 'processing',
-      message: '正在解密PDF...'
+      message: 'Decrypting PDF...'
     })
     setResult(null)
 
@@ -268,24 +270,24 @@ export default function PdfEncrypt() {
 
       setProgress({ status: 'completed', message: '解密完成' })
 
-      success('解密成功', [
-        { label: '文件名', value: fileName },
-        { label: '文件大小', value: formatFileSize(blob.size) }
-      ], 'PDF已解密，现在可以自由编辑和打印')
+      success('Decryption successful', [
+        { label: 'File Name', value: fileName },
+        { label: t('ui.common.fileSize'), value: formatFileSize(blob.size) }
+      ], 'PDF has been decrypted, you can now freely edit and print')
 
     } catch (err) {
-      console.error('解密失败:', err)
+      console.error('Decryption failed:', err)
       const errorMessage = (err as Error).message
 
-      let userMessage = '解密失败'
+      let userMessage = 'Decryption failed'
       let details = errorMessage
 
       if (errorMessage.includes('password') || errorMessage.includes('encrypted')) {
-        userMessage = '密码错误'
-        details = '密码不正确，请检查后重试'
+        userMessage = 'Password incorrect'
+        details = 'Password is incorrect, please check and try again'
       } else if (errorMessage.includes('not encrypted')) {
-        userMessage = 'PDF未加密'
-        details = '此PDF文件未加密，无需解密'
+        userMessage = 'PDF not encrypted'
+        details = 'This PDF file is not encrypted, no decryption needed'
       }
 
       setProgress({
@@ -361,10 +363,10 @@ export default function PdfEncrypt() {
         <div className="flex items-start gap-3">
           <AlertTriangle className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
           <div className="text-sm text-yellow-800">
-            <div className="font-medium mb-1">浏览器端加密限制</div>
+            <div className="font-medium mb-1">{t('ui.common.browserLimitation')}</div>
             <p className="text-xs">
-              由于浏览器安全限制，当前版本的PDF加密/解密功能有限。完整的PDF加密功能（包括AES-256加密和权限设置）需要服务端支持。
-              本工具提供基础的PDF处理功能，如需专业加密，建议使用Adobe Acrobat等专业工具。
+              Due to browser security limitations, the current version of PDF encryption/decryption has limited functionality. Full PDF encryption features (including AES-256 encryption and permission settings) require server-side support.
+              This tool provides basic PDF processing functionality. For professional encryption, please use professional tools like Adobe Acrobat.
             </p>
           </div>
         </div>
@@ -433,7 +435,7 @@ export default function PdfEncrypt() {
           <label htmlFor="pdf-upload" className="cursor-pointer">
             <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
             <p className="text-lg font-medium text-gray-900 mb-2">
-              点击上传PDF文件
+              {t('ui.common.clickToUpload')}
             </p>
             <p className="text-sm text-gray-500">
               支持单个PDF文件，不超过100MB
@@ -484,7 +486,7 @@ export default function PdfEncrypt() {
                 value={userPassword}
                 onChange={(e) => setUserPassword(e.target.value)}
                 className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="设置打开PDF时需要的密码"
+                placeholder={t('ui.common.setPassword')}
               />
               <button
                 type="button"
@@ -511,7 +513,7 @@ export default function PdfEncrypt() {
                 value={ownerPassword}
                 onChange={(e) => setOwnerPassword(e.target.value)}
                 className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="可选，用于更改权限设置"
+                placeholder={t('ui.common.optionalPermissionPassword')}
               />
               <button
                 type="button"
@@ -686,12 +688,12 @@ export default function PdfEncrypt() {
               {progress.status === 'processing' ? (
                 <>
                   <Loader2 className="h-5 w-5 animate-spin" />
-                  加密中...
+                  {t('ui.common.processing')}
                 </>
               ) : (
                 <>
                   <Lock className="h-5 w-5" />
-                  开始加密
+                  Start Encrypt
                 </>
               )}
             </button>
@@ -718,7 +720,7 @@ export default function PdfEncrypt() {
                 value={decryptPassword}
                 onChange={(e) => setDecryptPassword(e.target.value)}
                 className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="输入PDF的密码"
+                placeholder={t('ui.common.enterPdfPassword')}
                 onKeyPress={(e) => {
                   if (e.key === 'Enter' && decryptPassword) {
                     handleDecrypt()
@@ -812,12 +814,12 @@ export default function PdfEncrypt() {
               {progress.status === 'processing' ? (
                 <>
                   <Loader2 className="h-5 w-5 animate-spin" />
-                  解密中...
+                  {t('ui.common.processing')}
                 </>
               ) : (
                 <>
                   <Unlock className="h-5 w-5" />
-                  开始解密
+                  Start Decrypt
                 </>
               )}
             </button>
@@ -828,7 +830,7 @@ export default function PdfEncrypt() {
       {/* Usage Tips */}
       {!file && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="font-medium text-blue-900 mb-2">使用说明</h3>
+          <h3 className="font-medium text-blue-900 mb-2">{t('ui.common.instructionsTitle')}</h3>
           <ul className="space-y-1 text-sm text-blue-800">
             {mode === 'encrypt' ? (
               <>

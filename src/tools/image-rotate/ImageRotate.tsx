@@ -14,9 +14,11 @@ import type {
   RotateProgress,
 } from './types'
 import { ROTATE_ANGLES, FLIP_TYPES } from './types'
+import { useTranslation } from '../../i18n'
 
 export default function ImageRotate() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // 状态管理
@@ -47,7 +49,7 @@ export default function ImageRotate() {
 
       for (const file of selectedFiles) {
         if (!file.type.startsWith('image/')) {
-          showError('文件格式错误')
+          showError(t('ui.common.fileTypeError'))
           continue
         }
 
@@ -60,12 +62,12 @@ export default function ImageRotate() {
             originalHeight: img.height,
           })
         } catch (err) {
-          showError('图片加载失败')
+          showError('Image loading failed')
         }
       }
 
       setFiles(imageFiles)
-      success('图片加载成功', [{ label: '数量', value: `${imageFiles.length} 张` }])
+      success('Images loaded successfully', [{ label: 'Count', value: `${imageFiles.length}` }])
     },
     [success, showError]
   )
@@ -83,7 +85,7 @@ export default function ImageRotate() {
   // 旋转和翻转处理
   const handleRotate = useCallback(async () => {
     if (files.length === 0) {
-      showError('请先上传图片')
+      showError(t('ui.common.pleaseUploadFiles'))
       return
     }
 
@@ -103,7 +105,7 @@ export default function ImageRotate() {
         const result = await processImage(img, imageFile.file.name)
         newResults.push(result)
       } catch (err) {
-        showError('处理失败')
+        showError(t('ui.common.processingFailed'))
       }
     }
 
@@ -111,9 +113,9 @@ export default function ImageRotate() {
     setProgress(null)
     setProcessing(false)
 
-    success('处理完成', [
-      { label: '成功', value: `${newResults.length} 张` },
-      { label: '失败', value: `${files.length - newResults.length} 张` },
+    success(t('ui.common.processingComplete'), [
+      { label: t('ui.common.success'), value: `${newResults.length}` },
+      { label: t('ui.common.error'), value: `${files.length - newResults.length}` },
     ])
   }, [files, settings, success, showError])
 
@@ -165,7 +167,7 @@ export default function ImageRotate() {
       canvas.toBlob(
         (b) => {
           if (b) resolve(b)
-          else reject(new Error('Canvas转换失败'))
+          else reject(new Error('Canvas conversion failed'))
         },
         'image/png',
         settings.maintainQuality ? 1.0 : 0.92
@@ -205,7 +207,7 @@ export default function ImageRotate() {
     link.download = `rotated_images_${Date.now()}.zip`
     link.click()
 
-    success('下载成功', [{ label: '文件数', value: `${results.length} 张` }])
+    success('Download successful', [{ label: 'File Count', value: `${results.length}` }])
   }
 
   // 清空文件
@@ -239,9 +241,9 @@ export default function ImageRotate() {
         />
         <label htmlFor="image-upload" className="cursor-pointer">
           <Upload className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-          <p className="text-lg font-medium mb-2">点击上传图片</p>
-          <p className="text-sm text-gray-500">支持 JPG、PNG、GIF、WebP 等格式</p>
-          <p className="text-sm text-gray-500">支持批量上传</p>
+          <p className="text-lg font-medium mb-2">{t('ui.common.clickToUpload')} images</p>
+          <p className="text-sm text-gray-500">Support JPG, PNG, GIF, WebP formats</p>
+          <p className="text-sm text-gray-500">Batch upload supported</p>
         </label>
       </div>
 
@@ -249,13 +251,13 @@ export default function ImageRotate() {
       {files.length > 0 && (
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-medium">已上传图片 ({files.length})</h3>
+            <h3 className="font-medium">Uploaded Images ({files.length})</h3>
             <button
               onClick={handleClear}
               className="text-sm text-red-600 hover:text-red-700 flex items-center gap-1"
             >
               <Trash2 className="w-4 h-4" />
-              清空
+              Clear
             </button>
           </div>
           <div className="grid grid-cols-4 gap-3">
@@ -280,12 +282,12 @@ export default function ImageRotate() {
       {/* 设置区域 */}
       {files.length > 0 && (
         <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h3 className="font-medium mb-4">旋转/翻转设置</h3>
+          <h3 className="font-medium mb-4">Rotate/Flip Settings</h3>
 
           <div className="space-y-6">
             {/* 预设角度 */}
             <div>
-              <label className="block text-sm font-medium mb-2">预设角度</label>
+              <label className="block text-sm font-medium mb-2">Preset Angles</label>
               <div className="grid grid-cols-4 gap-2">
                 {ROTATE_ANGLES.map((item) => (
                   <button
@@ -308,7 +310,7 @@ export default function ImageRotate() {
             {/* 自定义角度 */}
             <div>
               <label className="block text-sm font-medium mb-2">
-                自定义角度: {settings.customAngle}°
+                Custom Angle: {settings.customAngle}°
               </label>
               <input
                 type="range"
@@ -324,7 +326,7 @@ export default function ImageRotate() {
 
             {/* 翻转类型 */}
             <div>
-              <label className="block text-sm font-medium mb-2">翻转类型</label>
+              <label className="block text-sm font-medium mb-2">Flip Type</label>
               <div className="grid grid-cols-4 gap-2">
                 {FLIP_TYPES.map((item) => (
                   <button
@@ -345,7 +347,7 @@ export default function ImageRotate() {
 
             {/* 背景颜色 */}
             <div>
-              <label className="block text-sm font-medium mb-2">背景颜色（透明背景时可见）</label>
+              <label className="block text-sm font-medium mb-2">Background Color (visible when transparent)</label>
               <div className="flex items-center gap-3">
                 <input
                   type="color"
@@ -372,7 +374,7 @@ export default function ImageRotate() {
                   onChange={(e) => setSettings({ ...settings, maintainQuality: e.target.checked })}
                   className="rounded"
                 />
-                <span className="text-sm">保持最高质量（文件可能较大）</span>
+                <span className="text-sm">Maintain highest quality (file may be larger)</span>
               </label>
             </div>
           </div>
@@ -384,11 +386,11 @@ export default function ImageRotate() {
             className="mt-6 w-full bg-blue-500 text-white px-6 py-3 rounded hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2 font-medium"
           >
             {processing ? (
-              <>处理中...</>
+              <>{t('ui.common.processing')}</>
             ) : (
               <>
                 <RotateCw className="w-5 h-5" />
-                开始处理
+                Start Processing
               </>
             )}
           </button>
@@ -400,7 +402,7 @@ export default function ImageRotate() {
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
           <div className="flex justify-between items-center mb-2">
             <span className="text-sm font-medium">
-              正在处理: {progress.fileName}
+              Processing: {progress.fileName}
             </span>
             <span className="text-sm text-gray-600">
               {progress.current} / {progress.total}
@@ -419,13 +421,13 @@ export default function ImageRotate() {
       {results.length > 0 && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-medium text-green-900">处理完成</h3>
+            <h3 className="font-medium text-green-900">Processing Complete</h3>
             <button
               onClick={handleDownloadAll}
               className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 flex items-center gap-2"
             >
               <Download className="w-4 h-4" />
-              下载全部（ZIP）
+              {t('ui.common.downloadAll')} (ZIP)
             </button>
           </div>
 
@@ -451,7 +453,7 @@ export default function ImageRotate() {
                   className="bg-blue-500 text-white px-3 py-1.5 rounded hover:bg-blue-600 flex items-center gap-1 text-sm"
                 >
                   <Download className="w-4 h-4" />
-                  下载
+                  {t('ui.common.download')}
                 </button>
               </div>
             ))}

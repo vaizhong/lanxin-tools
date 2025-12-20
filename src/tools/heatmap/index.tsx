@@ -8,8 +8,7 @@ import Heatmap from './Heatmap'
 export default function HeatmapPage() {
   return (
     <ToolLayout
-      title="热力图生成"
-      description="根据坐标点数据生成热力图，可视化数据密度分布"
+      toolId="heatmap"
     >
       <Heatmap />
     </ToolLayout>

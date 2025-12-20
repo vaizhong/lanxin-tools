@@ -16,9 +16,11 @@ import type {
   PageSize,
 } from './types'
 import { PAGE_SIZES } from './types'
+import { useTranslation } from '../../i18n'
 
 export default function HtmlToPdf() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
   const htmlPreviewRef = useRef<HTMLDivElement>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
 
@@ -26,7 +28,7 @@ export default function HtmlToPdf() {
   const [settings, setSettings] = useState<HtmlToPdfSettings>({
     inputMode: 'html',
     url: '',
-    html: '<!DOCTYPE html>\n<html>\n<head>\n  <title>示例文档</title>\n</head>\n<body>\n  <h1>Hello World</h1>\n  <p>这是一个示例HTML文档</p>\n</body>\n</html>',
+    html: '<!DOCTYPE html>\n<html>\n<head>\n  <title>Sample Document</title>\n</head>\n<body>\n  <h1>Hello World</h1>\n  <p>This is a sample HTML document</p>\n</body>\n</html>',
     pageSize: 'a4',
     customWidth: 210,
     customHeight: 297,
@@ -79,7 +81,7 @@ export default function HtmlToPdf() {
   // 转换PDF
   const handleConvert = useCallback(async () => {
     setProcessing(true)
-    setProgress({ stage: 'loading', percent: 0, message: '准备转换...' })
+    setProgress({ stage: 'loading', percent: 0, message: 'Preparing conversion...' })
 
     try {
       let element: HTMLElement | null = null
@@ -87,11 +89,11 @@ export default function HtmlToPdf() {
       // 根据输入模式获取元素
       if (settings.inputMode === 'html') {
         if (!settings.html.trim()) {
-          showError('请输入HTML代码')
+          showError('Please enter HTML code')
           return
         }
 
-        setProgress({ stage: 'rendering', percent: 20, message: '渲染HTML...' })
+        setProgress({ stage: 'rendering', percent: 20, message: 'Rendering HTML...' })
 
         // 创建临时容器
         const tempDiv = document.createElement('div')
@@ -122,15 +124,15 @@ export default function HtmlToPdf() {
         }
       } else if (settings.inputMode === 'url') {
         if (!settings.url.trim()) {
-          showError('请输入URL')
+          showError('Please enter URL')
           return
         }
 
-        setProgress({ stage: 'loading', percent: 10, message: '加载网页...' })
+        setProgress({ stage: 'loading', percent: 10, message: 'Loading webpage...' })
 
         // 使用iframe加载URL
         if (!iframeRef.current) {
-          showError('无法加载URL，请使用HTML代码模式')
+          showError('Unable to load URL, please use HTML code mode')
           return
         }
 
@@ -143,34 +145,34 @@ export default function HtmlToPdf() {
                 element = iframeDoc.body
                 resolve()
               } else {
-                reject(new Error('无法访问iframe内容（跨域限制）'))
+                reject(new Error('Cannot access iframe content (CORS restriction)'))
               }
             } catch (e) {
               reject(new Error('无法访问iframe内容（跨域限制）'))
             }
           }
-          iframe.onerror = () => reject(new Error('URL加载失败'))
+          iframe.onerror = () => reject(new Error('URL loading failed'))
           iframe.src = settings.url
-          setTimeout(() => reject(new Error('加载超时')), 30000)
+          setTimeout(() => reject(new Error('Loading timeout')), 30000)
         })
       } else if (settings.inputMode === 'element') {
         if (!htmlPreview) {
-          showError('请先预览HTML')
+          showError('Please preview HTML first')
           return
         }
         element = htmlPreviewRef.current
         if (!element) {
-          showError('无法获取预览元素')
+          showError('Unable to get preview element')
           return
         }
       }
 
       if (!element) {
-        showError('无法获取要转换的内容')
+        showError('Unable to get content to convert')
         return
       }
 
-      setProgress({ stage: 'rendering', percent: 40, message: '渲染Canvas...' })
+      setProgress({ stage: 'rendering', percent: 40, message: 'Rendering Canvas...' })
 
       // 使用html2canvas转换为Canvas
       const canvas = await html2canvas(element, {
@@ -182,7 +184,7 @@ export default function HtmlToPdf() {
         height: element.scrollHeight,
       })
 
-      setProgress({ stage: 'converting', percent: 70, message: '生成PDF...' })
+      setProgress({ stage: 'converting', percent: 70, message: 'Generating PDF...' })
 
       // 计算PDF尺寸
       const pageSize = settings.pageSize === 'custom'
@@ -249,7 +251,7 @@ export default function HtmlToPdf() {
         pageCount++
       }
 
-      setProgress({ stage: 'complete', percent: 100, message: '转换完成' })
+      setProgress({ stage: 'complete', percent: 100, message: t('ui.common.processingComplete') })
 
       // 生成Blob
       const pdfBlob = pdf.output('blob')
@@ -267,9 +269,9 @@ export default function HtmlToPdf() {
         document.body.removeChild(element)
       }
 
-      success('PDF生成成功', [
-        { label: '页数', value: `${result.pageCount} 页` },
-        { label: '大小', value: formatFileSize(result.fileSize) },
+      success(t('ui.common.pdfGeneratedSuccess'), [
+        { label: t('ui.common.pageCount'), value: `${result.pageCount} ${t('ui.common.page')}` },
+        { label: t('ui.common.size'), value: formatFileSize(result.fileSize) },
       ])
     } catch (err) {
       showError(`转换失败: ${err instanceof Error ? err.message : String(err)}`)
@@ -302,12 +304,12 @@ export default function HtmlToPdf() {
     <div className="space-y-6">
       {/* 输入模式选择 */}
       <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h3 className="font-medium mb-4">输入方式</h3>
+        <h3 className="font-medium mb-4">Input Mode</h3>
         <div className="grid grid-cols-3 gap-3">
           {[
-            { value: 'html' as InputMode, label: 'HTML代码', icon: Code },
-            { value: 'url' as InputMode, label: '网页URL', icon: Globe },
-            { value: 'element' as InputMode, label: '页面元素', icon: Monitor },
+            { value: 'html' as InputMode, label: 'HTML Code', icon: Code },
+            { value: 'url' as InputMode, label: 'Web URL', icon: Globe },
+            { value: 'element' as InputMode, label: 'Page Element', icon: Monitor },
           ].map((mode) => (
             <button
               key={mode.value}
@@ -334,14 +336,14 @@ export default function HtmlToPdf() {
               onClick={handlePreview}
               className="text-sm text-blue-600 hover:text-blue-700"
             >
-              预览
+              Preview
             </button>
           </div>
           <textarea
             value={settings.html}
             onChange={(e) => updateSettings({ html: e.target.value })}
             className="w-full h-64 px-3 py-2 border border-gray-300 rounded font-mono text-sm"
-            placeholder="输入HTML代码..."
+            placeholder="Enter HTML code..."
           />
         </div>
       )}
@@ -358,12 +360,12 @@ export default function HtmlToPdf() {
             placeholder="https://example.com"
           />
           <p className="text-xs text-gray-500 mt-2">
-            ⚠️ 注意：由于跨域限制，某些网站可能无法加载
+            ⚠️ Note: Due to CORS restrictions, some websites may not load
           </p>
           <iframe
             ref={iframeRef}
             className="w-full h-96 border border-gray-300 rounded mt-4"
-            title="URL预览"
+            title={t('ui.common.urlPreview')}
           />
         </div>
       )}
@@ -371,7 +373,7 @@ export default function HtmlToPdf() {
       {/* HTML预览 */}
       {(settings.inputMode === 'html' || settings.inputMode === 'element') && htmlPreview && (
         <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h3 className="font-medium mb-4">HTML预览</h3>
+          <h3 className="font-medium mb-4">HTML Preview</h3>
           <div
             ref={htmlPreviewRef}
             className="border border-gray-300 rounded p-4 bg-white"
@@ -382,12 +384,12 @@ export default function HtmlToPdf() {
 
       {/* PDF设置 */}
       <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h3 className="font-medium mb-4">PDF设置</h3>
+        <h3 className="font-medium mb-4">PDF Settings</h3>
 
         <div className="space-y-6">
           {/* 页面尺寸 */}
           <div>
-            <label className="block text-sm font-medium mb-2">页面尺寸</label>
+            <label className="block text-sm font-medium mb-2">Page Size</label>
             <div className="grid grid-cols-5 gap-2">
               {(['a4', 'a3', 'letter', 'legal', 'custom'] as PageSize[]).map((size) => (
                 <button
@@ -435,13 +437,13 @@ export default function HtmlToPdf() {
             )}
           </div>
 
-          {/* 页面方向 */}
+          {/* Page Orientation */}
           <div>
-            <label className="block text-sm font-medium mb-2">页面方向</label>
+            <label className="block text-sm font-medium mb-2">{t('ui.common.pageOrientation')}</label>
             <div className="grid grid-cols-2 gap-2">
               {[
-                { value: 'portrait' as const, label: '纵向' },
-                { value: 'landscape' as const, label: '横向' },
+                { value: 'portrait' as const, label: t('ui.common.portrait') },
+                { value: 'landscape' as const, label: t('ui.common.landscape') },
               ].map((option) => (
                 <button
                   key={option.value}
@@ -600,7 +602,7 @@ export default function HtmlToPdf() {
             <iframe
               src={result.blobUrl}
               className="w-full h-96 border border-gray-200 rounded"
-              title="PDF预览"
+              title={t('ui.common.pdfPreview')}
             />
           </div>
         </div>

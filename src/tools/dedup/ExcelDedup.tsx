@@ -3,8 +3,10 @@ import * as XLSX from 'xlsx'
 import JSZip from 'jszip'
 import { Upload, CheckCircle, Filter as FilterIcon } from 'lucide-react'
 import type { DedupMode, DedupConfig, DedupResult, DuplicateGroup } from './types'
+import { useTranslation } from '../../i18n'
 
 export default function ExcelDedup() {
+  const { t } = useTranslation()
   // 状态管理
   const [file, setFile] = useState<File | null>(null)
   const [fileData, setFileData] = useState<any[][] | null>(null)
@@ -44,7 +46,7 @@ export default function ExcelDedup() {
     setFile(uploadedFile)
     setLogMessages([])
     setResult(null)
-    addLog(`开始读取文件: ${uploadedFile.name}`, 'info')
+    addLog(`Reading file: ${uploadedFile.name}`, 'info')
 
     try {
       const data = await uploadedFile.arrayBuffer()
@@ -61,22 +63,22 @@ export default function ExcelDedup() {
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
       
       if (jsonData.length === 0) {
-        throw new Error('文件为空')
+        throw new Error('File is empty')
       }
 
       setFileData(jsonData)
-      setHeaders(jsonData[0].map((h, i) => String(h || `列${i + 1}`)))
+      setHeaders(jsonData[0].map((h, i) => String(h || `Column ${i + 1}`)))
       
       // 默认选中所有列作为关键列
       setConfig(prev => ({ ...prev, keyColumns: jsonData[0].map((h, i) => String(h || `列${i + 1}`)) }))
 
-      addLog(`✓ 成功读取文件，共 ${jsonData.length - 1} 行数据`, 'success')
+      addLog(`✓ File read successfully, ${jsonData.length - 1} rows of data`, 'success')
 
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
     } catch (error) {
-      addLog(`✗ 读取文件失败: ${error}`, 'error')
+      addLog(`✗ File read failed: ${error}`, 'error')
     }
   }
 
@@ -94,12 +96,12 @@ export default function ExcelDedup() {
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
 
       setFileData(jsonData)
-      setHeaders(jsonData[0].map((h, i) => String(h || `列${i + 1}`)))
+      setHeaders(jsonData[0].map((h, i) => String(h || `Column ${i + 1}`)))
       setConfig(prev => ({ ...prev, keyColumns: jsonData[0].map((h, i) => String(h || `列${i + 1}`)) }))
 
-      addLog(`切换到工作表: ${sheetName}，${jsonData.length - 1} 行数据`, 'info')
+      addLog(`Switched to sheet: ${sheetName}, ${jsonData.length - 1} rows of data`, 'info')
     } catch (error) {
-      addLog(`切换工作表失败: ${error}`, 'error')
+      addLog(`Sheet switch failed: ${error}`, 'error')
     }
   }
 
@@ -179,14 +181,14 @@ export default function ExcelDedup() {
     }
 
     if (config.mode === 'key' && config.keyColumns.length === 0) {
-      addLog('请至少选择一个关键列', 'warning')
+      addLog('Please select at least one key column', 'warning')
       return
     }
 
     setIsProcessing(true)
     setResult(null)
     setLogMessages([])
-    addLog(`开始去重，模式: ${getModeLabel(config.mode)}`, 'info')
+    addLog(`Starting deduplication, mode: ${getModeLabel(config.mode)}`, 'info')
 
     const startTime = performance.now()
 
@@ -195,7 +197,7 @@ export default function ExcelDedup() {
       const dataRows = fileData.slice(1)
       const originalCount = dataRows.length
 
-      addLog(`原始数据: ${originalCount} 行`, 'info')
+      addLog(`Original data: ${originalCount} rows`, 'info')
 
       // 去重处理
       const keyMap = new Map<string, number[]>()  // key -> row indices
@@ -224,7 +226,7 @@ export default function ExcelDedup() {
         }
       })
 
-      addLog(`发现 ${duplicateGroups.length} 组重复数据`, 'info')
+      addLog(`Found ${duplicateGroups.length} duplicate groups`, 'info')
 
       // 第二遍：根据策略保留数据
       keyMap.forEach((indices) => {
@@ -253,18 +255,18 @@ export default function ExcelDedup() {
 
       setResult(dedupResult)
 
-      addLog(`✓ 去重完成！`, 'success')
-      addLog(`  - 原始数据: ${originalCount} 行`, 'info')
-      addLog(`  - 唯一数据: ${uniqueCount} 行`, 'info')
-      addLog(`  - 重复数据: ${duplicateCount} 行`, 'info')
-      addLog(`  - 去重率: ${dedupRate}%`, 'info')
-      addLog(`  - 耗时: ${timeElapsed.toFixed(0)}ms`, 'info')
+      addLog(`✓ Deduplication completed!`, 'success')
+      addLog(`  - Original data: ${originalCount} rows`, 'info')
+      addLog(`  - Unique data: ${uniqueCount} rows`, 'info')
+      addLog(`  - Duplicate data: ${duplicateCount} rows`, 'info')
+      addLog(`  - Deduplication rate: ${dedupRate}%`, 'info')
+      addLog(`  - Time elapsed: ${timeElapsed.toFixed(0)}ms`, 'info')
 
       // 生成文件
       await generateFiles(headerRow, uniqueRows, duplicateGroups, dedupResult)
 
     } catch (error) {
-      addLog(`✗ 去重失败: ${error}`, 'error')
+      addLog(`✗ Deduplication failed: ${error}`, 'error')
     } finally {
       setIsProcessing(false)
     }
@@ -281,86 +283,86 @@ export default function ExcelDedup() {
     const files: { name: string; blob: Blob }[] = []
 
     // 1. 去重后的数据
-    addLog('生成去重后的数据文件...', 'info')
+    addLog('Generating deduplicated data file...', 'info')
     const uniqueWorkbook = XLSX.utils.book_new()
     const uniqueSheet = XLSX.utils.aoa_to_sheet([headerRow, ...uniqueRows])
-    XLSX.utils.book_append_sheet(uniqueWorkbook, uniqueSheet, '去重后数据')
+    XLSX.utils.book_append_sheet(uniqueWorkbook, uniqueSheet, 'Deduplicated Data')
     const uniqueWbout = XLSX.write(uniqueWorkbook, { bookType: 'xlsx', type: 'array' })
     files.push({
-      name: `${baseName}_去重后.xlsx`,
+      name: `${baseName}_deduplicated.xlsx`,
       blob: new Blob([uniqueWbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
     })
 
     // 2. 重复数据（如果需要）
     if (config.exportDuplicates && duplicateGroups.length > 0) {
-      addLog('生成重复数据文件...', 'info')
+      addLog('Generating duplicate data file...', 'info')
       const duplicateWorkbook = XLSX.utils.book_new()
       
-      const allDuplicates: any[][] = [['重复组', ...headerRow]]
+      const allDuplicates: any[][] = [['Duplicate Group', ...headerRow]]
       duplicateGroups.forEach((group, index) => {
         group.data.forEach(row => {
-          allDuplicates.push([`组${index + 1}`, ...row])
+          allDuplicates.push([`Group ${index + 1}`, ...row])
         })
       })
 
       const duplicateSheet = XLSX.utils.aoa_to_sheet(allDuplicates)
-      XLSX.utils.book_append_sheet(duplicateWorkbook, duplicateSheet, '重复数据')
+      XLSX.utils.book_append_sheet(duplicateWorkbook, duplicateSheet, 'Duplicate Data')
       const duplicateWbout = XLSX.write(duplicateWorkbook, { bookType: 'xlsx', type: 'array' })
       files.push({
-        name: `${baseName}_重复数据.xlsx`,
+        name: `${baseName}_duplicates.xlsx`,
         blob: new Blob([duplicateWbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
       })
     }
 
     // 3. 去重报告（如果需要）
     if (config.exportReport) {
-      addLog('生成去重报告...', 'info')
+      addLog('Generating deduplication report...', 'info')
       const reportWorkbook = XLSX.utils.book_new()
 
       // 汇总信息
       const summaryData = [
-        ['去重报告', ''],
-        ['文件名', file!.name],
-        ['处理时间', new Date().toLocaleString()],
+        ['Deduplication Report', ''],
+        ['File Name', file!.name],
+        ['Processing Time', new Date().toLocaleString()],
         ['', ''],
-        ['统计信息', ''],
-        ['原始行数', dedupResult.originalCount],
-        ['唯一行数', dedupResult.uniqueCount],
-        ['重复行数', dedupResult.duplicateCount],
-        ['去重率', `${dedupResult.dedupRate}%`],
-        ['处理耗时', `${dedupResult.timeElapsed.toFixed(0)}ms`],
+        ['Statistics', ''],
+        ['Original Rows', dedupResult.originalCount],
+        ['Unique Rows', dedupResult.uniqueCount],
+        ['Duplicate Rows', dedupResult.duplicateCount],
+        ['Deduplication Rate', `${dedupResult.dedupRate}%`],
+        ['Processing Time', `${dedupResult.timeElapsed.toFixed(0)}ms`],
         ['', ''],
-        ['去重配置', ''],
-        ['去重模式', getModeLabel(config.mode)],
-        ['保留策略', config.keepStrategy === 'first' ? '保留首次出现' : '保留末次出现'],
-        ['大小写敏感', config.caseSensitive ? '是' : '否'],
-        ['去除空格', config.trimSpaces ? '是' : '否'],
+        ['Deduplication Config', ''],
+        ['Deduplication Mode', getModeLabel(config.mode)],
+        ['Keep Strategy', config.keepStrategy === 'first' ? 'Keep First Occurrence' : 'Keep Last Occurrence'],
+        ['Case Sensitive', config.caseSensitive ? 'Yes' : 'No'],
+        ['Trim Spaces', config.trimSpaces ? 'Yes' : 'No'],
       ]
 
       if (config.mode === 'key') {
-        summaryData.push(['关键列', config.keyColumns.join(', ')])
+        summaryData.push(['Key Columns', config.keyColumns.join(', ')])
       }
 
       const summarySheet = XLSX.utils.aoa_to_sheet(summaryData)
-      XLSX.utils.book_append_sheet(reportWorkbook, summarySheet, '汇总')
+      XLSX.utils.book_append_sheet(reportWorkbook, summarySheet, 'Summary')
 
       // 重复组详情
       if (duplicateGroups.length > 0) {
         const groupData = [
-          ['重复组', '重复次数', '行号'],
+          ['Duplicate Group', 'Duplicate Count', 'Row Numbers'],
           ...duplicateGroups.map((group, index) => [
-            `组${index + 1}`,
+            `Group ${index + 1}`,
             group.count,
             group.rows.join(', ')
           ])
         ]
         const groupSheet = XLSX.utils.aoa_to_sheet(groupData)
-        XLSX.utils.book_append_sheet(reportWorkbook, groupSheet, '重复组')
+        XLSX.utils.book_append_sheet(reportWorkbook, groupSheet, 'Duplicate Groups')
       }
 
       const reportWbout = XLSX.write(reportWorkbook, { bookType: 'xlsx', type: 'array' })
       files.push({
-        name: `${baseName}_去重报告.xlsx`,
+        name: `${baseName}_deduplication_report.xlsx`,
         blob: new Blob([reportWbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
       })
     }

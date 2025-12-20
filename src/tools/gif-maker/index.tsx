@@ -8,8 +8,7 @@ import GifMaker from './GifMaker'
 export default function GifMakerPage() {
   return (
     <ToolLayout
-      title="GIF动图制作"
-      description="多张图片合成GIF动画，支持自定义帧速率、循环次数、尺寸调整"
+      toolId="gif-maker"
     >
       <GifMaker />
     </ToolLayout>

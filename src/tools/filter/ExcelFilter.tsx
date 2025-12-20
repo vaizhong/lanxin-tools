@@ -2,8 +2,10 @@ import { useState, useRef } from 'react'
 import * as XLSX from 'xlsx'
 import { Upload, Search, Plus, X, CheckCircle } from 'lucide-react'
 import type { FilterType, LogicOperator, FilterCondition, FilterConfig, FilterResult } from './types'
+import { useTranslation } from '../../i18n'
 
 export default function ExcelFilter() {
+  const { t } = useTranslation()
   // 状态管理
   const [file, setFile] = useState<File | null>(null)
   const [fileData, setFileData] = useState<any[][] | null>(null)
@@ -38,7 +40,7 @@ export default function ExcelFilter() {
     setFile(uploadedFile)
     setLogMessages([])
     setResult(null)
-    addLog(`开始读取文件: ${uploadedFile.name}`, 'info')
+    addLog(`Reading file: ${uploadedFile.name}`, 'info')
 
     try {
       const data = await uploadedFile.arrayBuffer()
@@ -55,20 +57,20 @@ export default function ExcelFilter() {
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
 
       if (jsonData.length === 0) {
-        throw new Error('文件为空')
+        throw new Error('File is empty')
       }
 
       setFileData(jsonData)
-      setHeaders(jsonData[0].map((h, i) => String(h || `列${i + 1}`)))
-      setConfig(prev => ({ ...prev, outputFileName: uploadedFile.name.replace(/\.[^.]+$/, '_筛选结果') }))
+      setHeaders(jsonData[0].map((h, i) => String(h || `Column ${i + 1}`)))
+      setConfig(prev => ({ ...prev, outputFileName: uploadedFile.name.replace(/\.[^.]+$/, '_filtered') }))
 
-      addLog(`✓ 成功读取文件，${jsonData.length - 1} 行数据`, 'success')
+      addLog(`✓ File read successfully, ${jsonData.length - 1} rows of data`, 'success')
 
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
     } catch (error) {
-      addLog(`✗ 读取文件失败: ${error}`, 'error')
+      addLog(`✗ File read failed: ${error}`, 'error')
     }
   }
 
@@ -86,11 +88,11 @@ export default function ExcelFilter() {
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
 
       setFileData(jsonData)
-      setHeaders(jsonData[0].map((h, i) => String(h || `列${i + 1}`)))
+      setHeaders(jsonData[0].map((h, i) => String(h || `Column ${i + 1}`)))
 
-      addLog(`切换到工作表: ${sheetName}，${jsonData.length - 1} 行数据`, 'info')
+      addLog(`Switched to sheet: ${sheetName}, ${jsonData.length - 1} rows of data`, 'info')
     } catch (error) {
-      addLog(`切换工作表失败: ${error}`, 'error')
+      addLog(`Sheet switch failed: ${error}`, 'error')
     }
   }
 
@@ -223,18 +225,18 @@ export default function ExcelFilter() {
     }
 
     if (config.conditions.length === 0) {
-      addLog('请至少添加一个筛选条件', 'warning')
+      addLog('Please add at least one filter condition', 'warning')
       return
     }
 
     // 验证条件
     for (const condition of config.conditions) {
       if (!condition.value && condition.type !== 'is_empty' && condition.type !== 'not_empty') {
-        addLog(`条件"${condition.column}"的值不能为空`, 'warning')
+        addLog(`Condition "${condition.column}" value cannot be empty`, 'warning')
         return
       }
       if ((condition.type === 'between' || condition.type === 'date_range') && !condition.value2) {
-        addLog(`条件"${condition.column}"需要第二个值`, 'warning')
+        addLog(`Condition "${condition.column}" requires a second value`, 'warning')
         return
       }
     }
@@ -251,7 +253,7 @@ export default function ExcelFilter() {
       const dataRows = fileData.slice(1)
       const originalRows = dataRows.length
 
-      addLog(`原始数据: ${originalRows} 行`, 'info')
+      addLog(`Original data: ${originalRows} rows`, 'info')
 
       // 筛选数据
       const filteredRows = dataRows.filter(row => checkRow(row))
@@ -283,7 +285,7 @@ export default function ExcelFilter() {
       await generateFile([headerRow, ...filteredRows])
 
     } catch (error) {
-      addLog(`✗ 筛选失败: ${error}`, 'error')
+      addLog(`✗ Filter failed: ${error}`, 'error')
     } finally {
       setIsProcessing(false)
     }
@@ -291,11 +293,11 @@ export default function ExcelFilter() {
 
   // 生成文件
   const generateFile = async (data: any[][]) => {
-    addLog('正在生成Excel文件...', 'info')
+    addLog('Generating Excel file...', 'info')
 
     const workbook = XLSX.utils.book_new()
     const worksheet = XLSX.utils.aoa_to_sheet(data)
-    XLSX.utils.book_append_sheet(workbook, worksheet, '筛选结果')
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Filtered Results')
 
     const wbout = XLSX.write(workbook, {
       bookType: 'xlsx',
@@ -315,23 +317,23 @@ export default function ExcelFilter() {
     a.click()
     URL.revokeObjectURL(url)
 
-    addLog(`✓ 文件已下载: ${config.outputFileName}.xlsx`, 'success')
+    addLog(`✓ File downloaded: ${config.outputFileName}.xlsx`, 'success')
   }
 
-  const filterTypes: { value: FilterType; label: string; needsValue: boolean; needsValue2?: boolean }[] = [
-    { value: 'contains', label: '包含', needsValue: true },
-    { value: 'not_contains', label: '不包含', needsValue: true },
-    { value: 'equals', label: '等于', needsValue: true },
-    { value: 'not_equals', label: '不等于', needsValue: true },
-    { value: 'starts_with', label: '开头是', needsValue: true },
-    { value: 'ends_with', label: '结尾是', needsValue: true },
-    { value: 'greater_than', label: '大于', needsValue: true },
-    { value: 'less_than', label: '小于', needsValue: true },
-    { value: 'between', label: '介于', needsValue: true, needsValue2: true },
-    { value: 'is_empty', label: '为空', needsValue: false },
-    { value: 'not_empty', label: '不为空', needsValue: false },
-    { value: 'regex', label: '正则', needsValue: true },
-    { value: 'date_range', label: '日期范围', needsValue: true, needsValue2: true },
+    const filterTypes: { value: FilterType; label: string; needsValue: boolean; needsValue2?: boolean }[] = [
+    { value: 'contains', label: 'Contains', needsValue: true },
+    { value: 'not_contains', label: 'Not Contains', needsValue: true },
+    { value: 'equals', label: 'Equals', needsValue: true },
+    { value: 'not_equals', label: 'Not Equals', needsValue: true },
+    { value: 'starts_with', label: 'Starts With', needsValue: true },
+    { value: 'ends_with', label: 'Ends With', needsValue: true },
+    { value: 'greater_than', label: 'Greater Than', needsValue: true },
+    { value: 'less_than', label: 'Less Than', needsValue: true },
+    { value: 'between', label: 'Between', needsValue: true, needsValue2: true },
+    { value: 'is_empty', label: 'Is Empty', needsValue: false },
+    { value: 'not_empty', label: 'Not Empty', needsValue: false },
+    { value: 'regex', label: 'Regex', needsValue: true },
+    { value: 'date_range', label: 'Date Range', needsValue: true, needsValue2: true },
   ]
 
   return (
@@ -348,8 +350,8 @@ export default function ExcelFilter() {
         />
         <label htmlFor="file-upload" className="cursor-pointer">
           <Upload className="mx-auto mb-4 text-gray-400" size={48} strokeWidth={1.5} />
-          <p className="text-lg font-medium mb-2">点击上传Excel文件</p>
-          <p className="text-sm text-gray-500">支持 .xlsx 和 .xls 格式</p>
+          <p className="text-lg font-medium mb-2">{t('ui.common.clickToUpload')} Excel file</p>
+          <p className="text-sm text-gray-500">Support .xlsx and .xls formats</p>
         </label>
       </div>
 
@@ -359,14 +361,14 @@ export default function ExcelFilter() {
           <div>
             <h3 className="text-lg font-bold">{file.name}</h3>
             <p className="text-sm text-gray-600 mt-1">
-              {fileData.length - 1} 行数据 × {headers.length} 列
+              {fileData.length - 1} rows × {headers.length} columns
             </p>
           </div>
 
           {/* Sheet选择 */}
           {sheetNames.length > 1 && (
             <div>
-              <label className="block text-sm font-medium mb-2">选择工作表</label>
+              <label className="block text-sm font-medium mb-2">Select Sheet</label>
               <select
                 value={selectedSheet}
                 onChange={(e) => handleSheetChange(e.target.value)}
@@ -385,20 +387,20 @@ export default function ExcelFilter() {
       {fileData && (
         <div className="border border-gray-200 rounded-lg p-6 space-y-6">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold">筛选条件 ({config.conditions.length})</h3>
+            <h3 className="text-lg font-bold">Filter Conditions ({config.conditions.length})</h3>
             <button
               onClick={addCondition}
               className="flex items-center space-x-1 px-3 py-1.5 bg-black text-white text-sm rounded hover:bg-gray-800 transition-colors"
             >
               <Plus size={16} />
-              <span>添加条件</span>
+              <span>Add Condition</span>
             </button>
           </div>
 
           {/* 逻辑运算符 */}
           {config.conditions.length > 1 && (
             <div>
-              <label className="block text-sm font-medium mb-2">多条件逻辑</label>
+              <label className="block text-sm font-medium mb-2">Multi-Condition Logic</label>
               <div className="flex space-x-3">
                 <label className={`flex-1 text-center p-2 border rounded cursor-pointer transition-all ${
                   config.logic === 'AND'
@@ -413,7 +415,7 @@ export default function ExcelFilter() {
                     onChange={(e) => setConfig(prev => ({ ...prev, logic: e.target.value as LogicOperator }))}
                     className="hidden"
                   />
-                  <span className="text-sm font-medium">AND（且）- 所有条件都满足</span>
+                  <span className="text-sm font-medium">AND - All conditions must be met</span>
                 </label>
 
                 <label className={`flex-1 text-center p-2 border rounded cursor-pointer transition-all ${
@@ -429,7 +431,7 @@ export default function ExcelFilter() {
                     onChange={(e) => setConfig(prev => ({ ...prev, logic: e.target.value as LogicOperator }))}
                     className="hidden"
                   />
-                  <span className="text-sm font-medium">OR（或）- 满足任一条件</span>
+                  <span className="text-sm font-medium">OR - Any condition can be met</span>
                 </label>
               </div>
             </div>
@@ -438,14 +440,14 @@ export default function ExcelFilter() {
           {/* 条件列表 */}
           {config.conditions.length === 0 ? (
             <div className="text-center py-8 text-gray-500 text-sm">
-              暂无筛选条件，点击上方"添加条件"按钮开始
+              No filter conditions yet, click "Add Condition" button above to start
             </div>
           ) : (
             <div className="space-y-3">
               {config.conditions.map((condition, index) => (
                 <div key={condition.id} className="border border-gray-200 rounded-lg p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-gray-500">条件 {index + 1}</span>
+                    <span className="text-xs font-medium text-gray-500">Condition {index + 1}</span>
                     <button
                       onClick={() => removeCondition(condition.id)}
                       className="text-gray-400 hover:text-red-600 transition-colors"
@@ -483,7 +485,7 @@ export default function ExcelFilter() {
                         type="text"
                         value={condition.value}
                         onChange={(e) => updateCondition(condition.id, { value: e.target.value })}
-                        placeholder="输入值"
+                        placeholder="Enter value"
                         className="px-3 py-2 border border-gray-300 rounded text-sm"
                       />
                     )}
@@ -495,7 +497,7 @@ export default function ExcelFilter() {
                       type="text"
                       value={condition.value2 || ''}
                       onChange={(e) => updateCondition(condition.id, { value2: e.target.value })}
-                      placeholder={condition.type === 'date_range' ? '结束日期' : '结束值'}
+                      placeholder={condition.type === 'date_range' ? 'End Date' : 'End Value'}
                       className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
                     />
                   )}
@@ -510,7 +512,7 @@ export default function ExcelFilter() {
                         onChange={(e) => updateCondition(condition.id, { caseSensitive: e.target.checked })}
                       />
                       <label htmlFor={`case-${condition.id}`} className="text-xs text-gray-600">
-                        大小写敏感
+                        Case Sensitive
                       </label>
                     </div>
                   )}
@@ -542,7 +544,7 @@ export default function ExcelFilter() {
               className="w-full flex items-center justify-center space-x-2 bg-black text-white px-6 py-3 rounded-lg hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <Search size={20} strokeWidth={1.5} />
-              <span>{isProcessing ? '筛选中...' : '开始筛选'}</span>
+              <span>{isProcessing ? t('ui.common.filtering') : t('ui.common.startFilter')}</span>
             </button>
           </div>
         </div>
@@ -552,31 +554,31 @@ export default function ExcelFilter() {
       {result && (
         <div className="border border-gray-200 rounded-lg p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold">筛选结果</h3>
+            <h3 className="text-lg font-bold">{t('ui.common.filterResult')}</h3>
             <CheckCircle size={20} className="text-green-600" />
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="border border-gray-200 rounded-lg p-4 text-center">
               <div className="text-2xl font-bold text-black">{result.originalRows}</div>
-              <div className="text-xs text-gray-600 mt-1">原始行数</div>
+              <div className="text-xs text-gray-600 mt-1">{t('ui.common.originalRows')}</div>
             </div>
             <div className="border border-gray-200 rounded-lg p-4 text-center">
               <div className="text-2xl font-bold text-green-600">{result.filteredRows}</div>
-              <div className="text-xs text-gray-600 mt-1">筛选结果</div>
+              <div className="text-xs text-gray-600 mt-1">{t('ui.common.filteredRows')}</div>
             </div>
             <div className="border border-gray-200 rounded-lg p-4 text-center">
               <div className="text-2xl font-bold text-red-600">{result.removedRows}</div>
-              <div className="text-xs text-gray-600 mt-1">过滤掉</div>
+              <div className="text-xs text-gray-600 mt-1">{t('ui.common.removedRows')}</div>
             </div>
             <div className="border border-gray-200 rounded-lg p-4 text-center">
               <div className="text-2xl font-bold text-blue-600">{result.filterRate}%</div>
-              <div className="text-xs text-gray-600 mt-1">保留率</div>
+              <div className="text-xs text-gray-600 mt-1">{t('ui.common.filterRate')}</div>
             </div>
           </div>
 
           <div className="text-xs text-gray-500 text-center pt-2">
-            处理耗时: {result.timeElapsed.toFixed(0)}ms
+            {t('ui.common.processingTime')}: {result.timeElapsed.toFixed(0)}ms
           </div>
         </div>
       )}
@@ -584,7 +586,7 @@ export default function ExcelFilter() {
       {/* 处理日志 */}
       {logMessages.length > 0 && (
         <div className="border border-gray-200 rounded-lg p-6 space-y-3">
-          <h3 className="text-lg font-bold">处理日志</h3>
+          <h3 className="text-lg font-bold">{t('ui.common.processingLog')}</h3>
           <div className="bg-gray-50 rounded-lg p-4 max-h-64 overflow-y-auto font-mono text-xs space-y-1">
             {logMessages.map((msg, index) => (
               <div key={index} className="text-gray-700">{msg}</div>
@@ -595,14 +597,14 @@ export default function ExcelFilter() {
 
       {/* 使用说明 */}
       <div className="border border-gray-200 rounded-lg p-6 space-y-3">
-        <h3 className="text-lg font-bold">使用说明</h3>
+        <h3 className="text-lg font-bold">{t('ui.common.instructions')}</h3>
         <div className="text-sm text-gray-700 space-y-2">
-          <p><strong>支持13种筛选条件：</strong>包含、不包含、等于、大于、小于、介于、为空、正则等</p>
-          <p><strong>多条件组合：</strong>AND（且）要求所有条件都满足，OR（或）满足任一条件即可</p>
-          <p><strong>正则表达式：</strong>支持高级文本匹配，如 `^\d{11}$` 匹配11位数字</p>
-          <p><strong>日期范围：</strong>支持筛选特定时间段的数据</p>
+          <p><strong>{t('ui.common.support13FilterConditions')}</strong></p>
+          <p><strong>{t('ui.common.multiConditionCombination')}</strong></p>
+          <p><strong>{t('ui.common.regexSupport')}</strong></p>
+          <p><strong>{t('ui.common.dateRange')}</strong></p>
           <p className="text-xs text-gray-500 mt-3">
-            ⚠️ 数据仅在浏览器本地处理，不会上传至服务器
+            ⚠️ {t('ui.common.allProcessingDoneLocally')}
           </p>
         </div>
       </div>

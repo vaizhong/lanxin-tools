@@ -6,8 +6,8 @@ import StructuredData from '../seo/StructuredData'
 
 interface ToolLayoutProps {
   children: ReactNode
-  title: string
-  description: string
+  title?: string
+  description?: string
   toolId?: string
   keywords?: string
 }
@@ -17,8 +17,8 @@ export default function ToolLayout({ children, title, description, toolId, keywo
   const currentLang = lang
 
   // 获取工具翻译
-  const toolTitle = toolId ? (t(`tools.${toolId}.name`) || title) : title
-  const toolDesc = toolId ? (t(`tools.${toolId}.desc`) || description) : description
+  const toolTitle = toolId ? (t(`tools.${toolId}.name`) || title || '') : (title || '')
+  const toolDesc = toolId ? (t(`tools.${toolId}.desc`) || description || '') : (description || '')
   const toolKeywords = toolId ? (t(`tools.${toolId}.keywords`) || keywords || '') : (keywords || '')
 
   // 构建canonical URL
@@ -73,13 +73,10 @@ export default function ToolLayout({ children, title, description, toolId, keywo
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between text-xs text-gray-500">
             <span>
-              {currentLang === 'en' 
-                ? 'Data Security: All processing is done locally in your browser, no data uploaded to server'
-                : '数据安全：所有处理均在浏览器本地完成，不会上传至服务器'
-              }
+              {t('ui.common.dataSecurity')}
             </span>
             <Link to="/" className="hover:text-black transition-colors">
-              {currentLang === 'en' ? 'Back to Home' : '返回首页'}
+              {t('ui.common.backToHome')}
             </Link>
           </div>
         </div>

@@ -6,10 +6,12 @@
 import { useState, useCallback, useRef } from 'react'
 import { Upload, Droplet, Trash2, Copy, Download, Palette } from 'lucide-react'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import type { ImageFile, ColorInfo, PaletteColor, ColorHistory } from './types'
 
 export default function ImageColorPicker() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const imageRef = useRef<HTMLImageElement>(null)
@@ -326,7 +328,7 @@ export default function ImageColorPicker() {
             <img
               ref={imageRef}
               src={imageFile.preview}
-              alt="预览"
+              alt={t('ui.common.imagePreview')}
               onLoad={handleImageLoad}
               className="max-w-full h-auto rounded border border-gray-200"
               style={{ display: 'none' }}
@@ -387,7 +389,7 @@ export default function ImageColorPicker() {
                   <button
                     onClick={() => handleCopyColor(selectedColor, item.format)}
                     className="p-1 hover:bg-gray-200 rounded"
-                    title="复制"
+                    title={t('ui.common.copy')}
                   >
                     <Copy className="w-4 h-4" />
                   </button>

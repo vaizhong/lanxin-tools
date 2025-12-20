@@ -13,6 +13,7 @@ import { useNotification } from '../../components/common/Notification'
 import { AutoFallbackTileLayer } from '../../utils/mapTiles'
 import type { GeocodingResult, BatchGeocodingItem } from './types'
 import { geocodeAddress } from './utils'
+import { useTranslation } from '../../i18n'
 
 // 修复Leaflet默认图标问题
 delete (L.Icon.Default.prototype as any)._getIconUrl
@@ -31,6 +32,7 @@ function MapCenter({ lat, lng }: { lat: number; lng: number }) {
 
 export default function Geocoding() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   const [inputMode, setInputMode] = useState<'single' | 'batch' | 'file'>('single')
   const [address, setAddress] = useState<string>('')
@@ -56,7 +58,7 @@ export default function Geocoding() {
   // 单地址查询
   const handleGeocode = useCallback(async () => {
     if (!address.trim()) {
-      showError('请输入地址')
+      showError('Please enter an address')
       return
     }
 
@@ -79,7 +81,7 @@ export default function Geocoding() {
       )
 
       if (!response.success || response.results.length === 0) {
-        showError(response.error || '未找到匹配的地址')
+        showError(response.error || 'No matching address found')
         return
       }
 
@@ -87,9 +89,9 @@ export default function Geocoding() {
       const bestResult = response.results[0]
       setResult(bestResult)
 
-      success('查询成功', [
-        { label: '地址', value: response.query },
-        { label: '坐标', value: `${bestResult.lat.toFixed(6)}, ${bestResult.lng.toFixed(6)}` },
+      success('Query successful', [
+        { label: 'Address', value: response.query },
+        { label: 'Coordinates', value: `${bestResult.lat.toFixed(6)}, ${bestResult.lng.toFixed(6)}` },
       ])
     } catch (err) {
       showError(`查询失败: ${err instanceof Error ? err.message : String(err)}`)
@@ -106,7 +108,7 @@ export default function Geocoding() {
       .filter((line) => line.length > 0)
 
     if (lines.length === 0) {
-      showError('请输入地址数据')
+      showError('Please enter address data')
       return
     }
 
@@ -144,7 +146,7 @@ export default function Geocoding() {
 
       setBatchResults(results)
       const successCount = results.filter((r) => r.result.success && r.result.results.length > 0).length
-      success(`批量查询完成！成功: ${successCount}/${lines.length}`)
+      success(`Batch query completed! Success: ${successCount}/${lines.length}`)
     } catch (err) {
       showError(`批量查询失败: ${err instanceof Error ? err.message : String(err)}`)
     } finally {
@@ -154,7 +156,7 @@ export default function Geocoding() {
 
   // 自动识别地址列
   const detectAddressColumn = useCallback((headers: string[]): number | null => {
-    const keywords = ['地址', 'address', '地点', '位置', 'location', 'name', '名称']
+    const keywords = ['address', 'location', 'name', '地点', '位置', '地址', '名称']
     
     for (let i = 0; i < headers.length; i++) {
       const lowerHeader = headers[i].toLowerCase()
@@ -194,7 +196,7 @@ export default function Geocoding() {
             throw new Error('文件为空')
           }
 
-          headers = (jsonData[0] || []).map((h, i) => String(h || `列${i + 1}`))
+          headers = (jsonData[0] || []).map((h, i) => String(h || `Column ${i + 1}`))
           rows = jsonData.slice(1)
         } else if (ext === 'csv' || ext === 'txt') {
           const text = await file.text()
@@ -214,7 +216,7 @@ export default function Geocoding() {
           })
 
           if (rows.length > 0) {
-            headers = rows[0].map((h, i) => String(h || `列${i + 1}`))
+            headers = rows[0].map((h, i) => String(h || `Column ${i + 1}`))
             rows = rows.slice(1)
           }
         } else {
@@ -230,7 +232,7 @@ export default function Geocoding() {
           fileType: ext === 'xlsx' || ext === 'xls' ? 'excel' : ext === 'csv' ? 'csv' : 'txt',
         })
 
-        success(`文件读取成功，共 ${rows.length} 行数据`)
+        success(`File loaded successfully, ${rows.length} rows of data`)
       } catch (err) {
         showError(`文件读取失败: ${err instanceof Error ? err.message : String(err)}`)
         setUploadedFile(null)
@@ -244,7 +246,7 @@ export default function Geocoding() {
   // 处理文件批量查询
   const handleFileGeocode = useCallback(async () => {
     if (!fileData || fileData.addressColumnIndex === null) {
-      showError('请选择地址列')
+      showError('Please select address column')
       return
     }
 
@@ -279,9 +281,9 @@ export default function Geocoding() {
 
         if (response.success && response.results.length > 0) {
           const bestResult = response.results[0]
-          newRow.push(bestResult.lat.toFixed(6)) // 纬度
-          newRow.push(bestResult.lng.toFixed(6)) // 经度
-          newRow.push(bestResult.displayName) // 完整地址
+          newRow.push(bestResult.lat.toFixed(6)) // Latitude
+          newRow.push(bestResult.lng.toFixed(6)) // Longitude
+          newRow.push(bestResult.displayName) // Full Address
           successCount++
         } else {
           newRow.push('') // 纬度
@@ -356,12 +358,12 @@ export default function Geocoding() {
     <div className="space-y-6">
       {/* 输入模式选择 */}
       <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h3 className="font-medium mb-4">输入方式</h3>
+        <h3 className="font-medium mb-4">Input Mode</h3>
         <div className="grid grid-cols-3 gap-3">
           {[
-            { value: 'single' as const, label: '单个查询', icon: Search },
-            { value: 'batch' as const, label: '批量查询', icon: FileText },
-            { value: 'file' as const, label: '文件上传', icon: Upload },
+            { value: 'single' as const, label: 'Single Query', icon: Search },
+            { value: 'batch' as const, label: 'Batch Query', icon: FileText },
+            { value: 'file' as const, label: 'File Upload', icon: Upload },
           ].map((mode) => (
             <button
               key={mode.value}
@@ -390,7 +392,7 @@ export default function Geocoding() {
             <h3 className="font-medium mb-4">地址查询</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2">输入地址</label>
+                <label className="block text-sm font-medium mb-2">Enter Address</label>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -405,7 +407,7 @@ export default function Geocoding() {
                       }
                     }}
                     className="flex-1 px-3 py-2 border border-gray-300 rounded"
-                    placeholder="例如：北京市天安门广场"
+                    placeholder="e.g., Tiananmen Square, Beijing"
                   />
                   <button
                     onClick={handleGeocode}
@@ -413,7 +415,7 @@ export default function Geocoding() {
                     className="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-2"
                   >
                     <Search className="w-4 h-4" />
-                    {processing ? '查询中...' : '查询'}
+                    {processing ? 'Querying...' : 'Query'}
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-2">
@@ -505,7 +507,7 @@ export default function Geocoding() {
                   value={batchInput}
                   onChange={(e) => setBatchInput(e.target.value)}
                   className="w-full h-48 px-3 py-2 border border-gray-300 rounded font-mono text-sm"
-                  placeholder="北京市天安门广场&#10;上海市外滩&#10;广州市珠江新城"
+                  placeholder={t('ui.common.addressExample')}
                 />
                 <p className="text-xs text-gray-500 mt-2">
                   注意：由于API限制，批量查询速度较慢（约1秒/条）

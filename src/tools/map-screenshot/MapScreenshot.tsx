@@ -38,6 +38,7 @@ function MapComponent({ onMapReady }: { onMapReady: (map: L.Map) => void }) {
 
 export default function MapScreenshot() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   const mapRef = useRef<L.Map | null>(null)
   const mapContainerRef = useRef<HTMLDivElement>(null)
@@ -515,7 +516,7 @@ export default function MapScreenshot() {
           <div className="bg-white border border-gray-200 rounded p-4">
             <img
               src={result.url}
-              alt="截图预览"
+              alt={t('ui.common.screenshotPreview')}
               className="max-w-full h-auto rounded"
               style={{ maxHeight: '600px' }}
             />

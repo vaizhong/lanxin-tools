@@ -15,47 +15,49 @@ import type {
   ValidationType,
   DataType
 } from './types'
+import { useTranslation } from '../../i18n'
 
-// 预设规则模板
+// 预设规则模板 - 这些消息会在组件中通过翻译函数替换
 const RULE_TEMPLATES: Record<ValidationType, Partial<ValidationRule>> = {
   required: {
     type: 'required',
-    message: '该字段为必填项',
+    message: 'This field is required',
     config: {}
   },
   type: {
     type: 'type',
-    message: '数据类型不正确',
+    message: 'Invalid data type',
     config: { dataType: 'email' }
   },
   range: {
     type: 'range',
-    message: '数值超出范围',
+    message: 'Value out of range',
     config: { min: 0, max: 100 }
   },
   length: {
     type: 'length',
-    message: '长度不符合要求',
+    message: 'Length does not meet requirements',
     config: { minLength: 1, maxLength: 100 }
   },
   pattern: {
     type: 'pattern',
-    message: '格式不正确',
+    message: 'Invalid format',
     config: { pattern: '' }
   },
   unique: {
     type: 'unique',
-    message: '存在重复值',
+    message: 'Duplicate value exists',
     config: {}
   },
   custom: {
     type: 'custom',
-    message: '自定义验证失败',
+      message: 'Custom validation failed',
     config: { customFn: 'return value > 0' }
   }
 }
 
 export default function ExcelValidator() {
+  const { t } = useTranslation()
   const { success, error } = useNotification()
   const [file, setFile] = useState<File | null>(null)
   const [headers, setHeaders] = useState<string[]>([])
@@ -83,7 +85,7 @@ export default function ExcelValidator() {
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
 
       if (jsonData.length === 0) {
-        error('文件错误', '文件为空')
+        error('File error', 'File is empty')
         return
       }
 
@@ -234,12 +236,12 @@ export default function ExcelValidator() {
    */
   const handleValidate = () => {
     if (!file || headers.length === 0 || data.length === 0) {
-      error('操作错误', '请先上传文件')
+      error('Operation error', 'Please upload file first')
       return
     }
 
     if (rules.filter(r => r.enabled).length === 0) {
-      error('配置错误', '请至少添加一条验证规则')
+      error('Configuration error', 'Please add at least one validation rule')
       return
     }
 
@@ -313,7 +315,7 @@ export default function ExcelValidator() {
                 columnIndex: headers.indexOf(column),
                 rule,
                 value,
-                message: `${rule.message}（首次出现在第${rowIndices[0] + 2}行）`,
+                message: `${rule.message} (first appeared at row ${rowIndices[0] + 2})`,
                 severity: 'error'
               })
               errorRowSet.add(rowIndex)
@@ -335,14 +337,14 @@ export default function ExcelValidator() {
 
       setResult(validationResult)
 
-      success('验证完成', [
-        { label: '总行数', value: validationResult.totalRows },
-        { label: '通过行数', value: validationResult.passedRows, important: true },
-        { label: '错误行数', value: validationResult.errorRows },
-        { label: '错误数', value: validationResult.errors.length }
+      success('Validation completed', [
+        { label: 'Total Rows', value: validationResult.totalRows },
+        { label: 'Passed Rows', value: validationResult.passedRows, important: true },
+        { label: 'Error Rows', value: validationResult.errorRows },
+        { label: 'Error Count', value: validationResult.errors.length }
       ])
     } catch (err) {
-      error('验证失败', String(err))
+      error('Validation failed', String(err))
     } finally {
       setProcessing(false)
     }
@@ -358,7 +360,7 @@ export default function ExcelValidator() {
 
     // 1. 错误详情
     const errorData = [
-      ['行号', '列名', '错误类型', '当前值', '错误信息'],
+      ['Row', 'Column', 'Error Type', 'Current Value', 'Error Message'],
       ...result.errors.map(err => [
         err.row,
         err.column,
@@ -368,20 +370,20 @@ export default function ExcelValidator() {
       ])
     ]
     const errorSheet = XLSX.utils.aoa_to_sheet(errorData)
-    XLSX.utils.book_append_sheet(workbook, errorSheet, '错误详情')
+    XLSX.utils.book_append_sheet(workbook, errorSheet, 'Error Details')
 
     // 2. 统计报告
     const statsData = [
-      ['数据验证报告'],
+      ['Data Validation Report'],
       [''],
-      ['文件名', file.name],
-      ['总行数', result.totalRows],
-      ['通过行数', result.passedRows],
-      ['错误行数', result.errorRows],
-      ['通过率', `${((result.passedRows / result.totalRows) * 100).toFixed(2)}%`],
-      ['验证时间', `${result.timeElapsed}ms`],
+      ['File Name', file.name],
+      ['Total Rows', result.totalRows],
+      ['Passed Rows', result.passedRows],
+      ['Error Rows', result.errorRows],
+      ['Pass Rate', `${((result.passedRows / result.totalRows) * 100).toFixed(2)}%`],
+      ['Validation Time', `${result.timeElapsed}ms`],
       [''],
-      ['验证规则'],
+      ['Validation Rules'],
       ...rules.filter(r => r.enabled).map(r => [
         r.column,
         getRuleTypeName(r.type),
@@ -389,14 +391,14 @@ export default function ExcelValidator() {
       ])
     ]
     const statsSheet = XLSX.utils.aoa_to_sheet(statsData)
-    XLSX.utils.book_append_sheet(workbook, statsSheet, '统计报告')
+    XLSX.utils.book_append_sheet(workbook, statsSheet, 'Statistics Report')
 
     const buffer = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' })
     const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `验证报告_${Date.now()}.xlsx`
+    a.download = `validation_report_${Date.now()}.xlsx`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -406,13 +408,13 @@ export default function ExcelValidator() {
    */
   const getRuleTypeName = (type: ValidationType): string => {
     const names: Record<ValidationType, string> = {
-      required: '必填项',
-      type: '数据类型',
-      range: '数值范围',
-      length: '长度限制',
-      pattern: '正则匹配',
-      unique: '唯一性',
-      custom: '自定义'
+      required: 'Required',
+      type: 'Data Type',
+      range: 'Number Range',
+      length: 'Length Limit',
+      pattern: 'Regex Pattern',
+      unique: 'Unique',
+      custom: 'Custom'
     }
     return names[type]
   }
@@ -435,8 +437,8 @@ export default function ExcelValidator() {
           >
             <Upload className="w-16 h-16 text-gray-400" />
             <div className="text-center">
-              <p className="text-lg font-medium text-gray-900">上传Excel文件</p>
-              <p className="text-sm text-gray-500 mt-2">支持 .xlsx 和 .xls 格式</p>
+              <p className="text-lg font-medium text-gray-900">Upload Excel File</p>
+              <p className="text-sm text-gray-500 mt-2">Support .xlsx and .xls formats</p>
             </div>
           </button>
         </div>
@@ -449,7 +451,7 @@ export default function ExcelValidator() {
             <div>
               <p className="font-medium text-gray-900">{file.name}</p>
               <p className="text-sm text-gray-500 mt-1">
-                {data.length} 行数据 × {headers.length} 列
+                {data.length} rows × {headers.length} columns
               </p>
             </div>
             <button
@@ -472,13 +474,13 @@ export default function ExcelValidator() {
       {file && (
         <div className="border border-gray-200 rounded">
           <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
-            <h3 className="font-medium text-gray-900">验证规则</h3>
+            <h3 className="font-medium text-gray-900">Validation Rules</h3>
             <button
               onClick={() => setShowAddRule(true)}
               className="flex items-center space-x-1 text-sm text-blue-600 hover:text-blue-700"
             >
               <Plus className="w-4 h-4" />
-              <span>添加规则</span>
+              <span>Add Rule</span>
             </button>
           </div>
           
@@ -510,7 +512,7 @@ export default function ExcelValidator() {
                         </div>
                         <p className="text-sm text-gray-500 mt-1">{rule.message}</p>
                         {rule.type === 'type' && rule.config.dataType && (
-                          <p className="text-xs text-gray-400 mt-1">类型: {rule.config.dataType}</p>
+                          <p className="text-xs text-gray-400 mt-1">Type: {rule.config.dataType}</p>
                         )}
                         {rule.type === 'range' && (
                           <p className="text-xs text-gray-400 mt-1">
@@ -519,7 +521,7 @@ export default function ExcelValidator() {
                         )}
                         {rule.type === 'length' && (
                           <p className="text-xs text-gray-400 mt-1">
-                            长度: {rule.config.minLength ?? 0} ~ {rule.config.maxLength ?? '∞'}
+                            Length: {rule.config.minLength ?? 0} ~ {rule.config.maxLength ?? '∞'}
                           </p>
                         )}
                       </div>
@@ -554,7 +556,7 @@ export default function ExcelValidator() {
           className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded font-medium transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
         >
           <Play className="w-5 h-5" />
-          <span>{processing ? '验证中...' : '开始验证'}</span>
+          <span>{processing ? t('ui.common.processing') : 'Start Validation'}</span>
         </button>
       )}
 
@@ -569,7 +571,7 @@ export default function ExcelValidator() {
             </div>
             <div className="border border-green-200 rounded p-4 text-center bg-green-50">
               <p className="text-2xl font-light text-green-600">{result.passedRows}</p>
-              <p className="text-sm text-gray-500 mt-1">通过</p>
+              <p className="text-sm text-gray-500 mt-1">Passed</p>
             </div>
             <div className="border border-red-200 rounded p-4 text-center bg-red-50">
               <p className="text-2xl font-light text-red-600">{result.errorRows}</p>
@@ -579,7 +581,7 @@ export default function ExcelValidator() {
               <p className="text-2xl font-light text-blue-600">
                 {((result.passedRows / result.totalRows) * 100).toFixed(1)}%
               </p>
-              <p className="text-sm text-gray-500 mt-1">通过率</p>
+              <p className="text-sm text-gray-500 mt-1">Pass Rate</p>
             </div>
           </div>
 
@@ -587,17 +589,17 @@ export default function ExcelValidator() {
           {result.errors.length > 0 && (
             <div className="border border-gray-200 rounded">
               <div className="p-4 border-b border-gray-200 bg-gray-50">
-                <h3 className="font-medium text-gray-900">错误详情（{result.errors.length} 条）</h3>
+                <h3 className="font-medium text-gray-900">Error Details ({result.errors.length})</h3>
               </div>
               <div className="overflow-x-auto max-h-96 overflow-y-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-gray-50 sticky top-0">
                     <tr className="border-b border-gray-200">
-                      <th className="px-4 py-2 text-left font-medium text-gray-900">行号</th>
-                      <th className="px-4 py-2 text-left font-medium text-gray-900">列名</th>
-                      <th className="px-4 py-2 text-left font-medium text-gray-900">错误类型</th>
-                      <th className="px-4 py-2 text-left font-medium text-gray-900">当前值</th>
-                      <th className="px-4 py-2 text-left font-medium text-gray-900">错误信息</th>
+                      <th className="px-4 py-2 text-left font-medium text-gray-900">Row</th>
+                      <th className="px-4 py-2 text-left font-medium text-gray-900">Column</th>
+                      <th className="px-4 py-2 text-left font-medium text-gray-900">Error Type</th>
+                      <th className="px-4 py-2 text-left font-medium text-gray-900">Current Value</th>
+                      <th className="px-4 py-2 text-left font-medium text-gray-900">Error Message</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -621,7 +623,7 @@ export default function ExcelValidator() {
             onClick={downloadResults}
             className="w-full bg-gray-900 hover:bg-gray-800 text-white py-4 rounded font-medium transition-colors"
           >
-            下载验证报告
+            {t('ui.common.download')} Validation Report
           </button>
         </div>
       )}
@@ -630,7 +632,7 @@ export default function ExcelValidator() {
       {showAddRule && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-[500px] max-h-[80vh] overflow-y-auto">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">添加验证规则</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Add Validation Rule</h3>
             
             <div className="space-y-4">
               {headers.map((header) => (
@@ -656,7 +658,7 @@ export default function ExcelValidator() {
                 onClick={() => setShowAddRule(false)}
                 className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50"
               >
-                关闭
+                {t('ui.common.cancel')}
               </button>
             </div>
           </div>
@@ -667,11 +669,11 @@ export default function ExcelValidator() {
       {editingRule && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-96">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">编辑规则</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Edit Rule</h3>
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">错误提示</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Error Message</label>
                 <input
                   type="text"
                   value={editingRule.message}
@@ -682,7 +684,7 @@ export default function ExcelValidator() {
 
               {editingRule.type === 'type' && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">数据类型</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Data Type</label>
                   <select
                     value={editingRule.config.dataType}
                     onChange={(e) => setEditingRule({
@@ -691,12 +693,12 @@ export default function ExcelValidator() {
                     })}
                     className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
                   >
-                    <option value="email">邮箱</option>
-                    <option value="phone">手机号</option>
+                    <option value="email">Email</option>
+                    <option value="phone">Phone Number</option>
                     <option value="url">URL</option>
-                    <option value="idcard">身份证号</option>
-                    <option value="number">数字</option>
-                    <option value="date">日期</option>
+                    <option value="idcard">ID Card</option>
+                    <option value="number">Number</option>
+                    <option value="date">Date</option>
                   </select>
                 </div>
               )}
@@ -704,7 +706,7 @@ export default function ExcelValidator() {
               {editingRule.type === 'range' && (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">最小值</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Min Value</label>
                     <input
                       type="number"
                       value={editingRule.config.min ?? ''}
@@ -716,7 +718,7 @@ export default function ExcelValidator() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">最大值</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Max Value</label>
                     <input
                       type="number"
                       value={editingRule.config.max ?? ''}
@@ -733,7 +735,7 @@ export default function ExcelValidator() {
               {editingRule.type === 'length' && (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">最小长度</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Min Length</label>
                     <input
                       type="number"
                       value={editingRule.config.minLength ?? ''}
@@ -745,7 +747,7 @@ export default function ExcelValidator() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">最大长度</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Max Length</label>
                     <input
                       type="number"
                       value={editingRule.config.maxLength ?? ''}
@@ -761,7 +763,7 @@ export default function ExcelValidator() {
 
               {editingRule.type === 'pattern' && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">正则表达式</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Regular Expression</label>
                   <input
                     type="text"
                     value={editingRule.config.pattern ?? ''}
@@ -769,7 +771,7 @@ export default function ExcelValidator() {
                       ...editingRule,
                       config: { ...editingRule.config, pattern: e.target.value }
                     })}
-                    placeholder="例如: ^\d{6}$"
+                    placeholder={t('ui.common.regexExample')}
                     className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
                   />
                 </div>
@@ -778,7 +780,7 @@ export default function ExcelValidator() {
               {editingRule.type === 'custom' && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    自定义函数 (return true/false)
+                    Custom Function (return true/false)
                   </label>
                   <textarea
                     value={editingRule.config.customFn ?? ''}
@@ -786,7 +788,7 @@ export default function ExcelValidator() {
                       ...editingRule,
                       config: { ...editingRule.config, customFn: e.target.value }
                     })}
-                    placeholder="例如: return value > 0"
+                    placeholder={t('ui.common.functionExample')}
                     rows={3}
                     className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500 font-mono text-sm"
                   />
@@ -799,13 +801,13 @@ export default function ExcelValidator() {
                 onClick={() => setEditingRule(null)}
                 className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50"
               >
-                取消
+                {t('ui.common.cancel')}
               </button>
               <button
                 onClick={() => updateRule(editingRule)}
                 className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
               >
-                保存
+                Save
               </button>
             </div>
           </div>

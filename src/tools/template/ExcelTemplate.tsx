@@ -19,9 +19,11 @@ import type {
   GenerateConfig,
   GenerateResult 
 } from './types'
+import { useTranslation } from '../../i18n'
 
 export default function ExcelTemplate() {
   const { error } = useNotification()
+  const { t } = useTranslation()
   const [template, setTemplate] = useState<TemplateInfo | null>(null)
   const [dataSource, setDataSource] = useState<DataSourceInfo | null>(null)
   const [mappings, setMappings] = useState<FieldMapping[]>([])
@@ -101,7 +103,7 @@ export default function ExcelTemplate() {
     if (!file) return
 
     try {
-      addLog(`正在读取模板: ${file.name}`)
+      addLog(`Reading template: ${file.name}`)
       
       const arrayBuffer = await file.arrayBuffer()
       const workbook = XLSX.read(arrayBuffer, { type: 'array' })
@@ -115,7 +117,7 @@ export default function ExcelTemplate() {
         workbook
       })
 
-      addLog(`模板加载成功，发现 ${placeholders.length} 个占位符`)
+      addLog(`Template loaded successfully, found ${placeholders.length} placeholders`)
       
       // 初始化映射
       const initialMappings: FieldMapping[] = placeholders.map(p => ({
@@ -124,8 +126,8 @@ export default function ExcelTemplate() {
       }))
       setMappings(initialMappings)
     } catch (err) {
-      addLog(`模板读取失败: ${err}`)
-      error('模板读取失败', String(err))
+      addLog(`Template read failed: ${err}`)
+      error('Template read failed', String(err))
     }
   }
 
@@ -137,7 +139,7 @@ export default function ExcelTemplate() {
     if (!file) return
 
     try {
-      addLog(`正在读取数据源: ${file.name}`)
+      addLog(`Reading data source: ${file.name}`)
       
       const arrayBuffer = await file.arrayBuffer()
       const workbook = XLSX.read(arrayBuffer, { type: 'array' })
@@ -146,7 +148,7 @@ export default function ExcelTemplate() {
       const data = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
 
       if (data.length === 0) {
-        throw new Error('数据源为空')
+        throw new Error('Data source is empty')
       }
 
       const headers = data[0].map(h => String(h || ''))
@@ -159,7 +161,7 @@ export default function ExcelTemplate() {
         rowCount: dataRows.length
       })
 
-      addLog(`数据源加载成功: ${dataRows.length} 行数据`)
+      addLog(`Data source loaded successfully, ${dataRows.length} rows of data`)
 
       // 自动映射（名称匹配）
       if (template) {
@@ -176,12 +178,12 @@ export default function ExcelTemplate() {
         
         const autoMappedCount = autoMappings.filter(m => m.dataColumn).length
         if (autoMappedCount > 0) {
-          addLog(`自动映射了 ${autoMappedCount} 个字段`)
+          addLog(t('ui.common.autoMappedFields').replace('{count}', String(autoMappedCount)))
         }
       }
     } catch (err) {
-      addLog(`数据源读取失败: ${err}`)
-      error('数据源读取失败', String(err))
+      addLog(`Data source read failed: ${err}`)
+      error('Data source read failed', String(err))
     }
   }
 
@@ -254,7 +256,7 @@ export default function ExcelTemplate() {
       
       return `${name}.xlsx`
     } else {
-      return `生成文件_${index + 1}.xlsx`
+      return `generated_file_${index + 1}.xlsx`
     }
   }
 
@@ -263,7 +265,7 @@ export default function ExcelTemplate() {
    */
   const handleGenerate = async () => {
     if (!template || !dataSource) {
-      error('操作错误', '请先上传模板和数据源')
+      error('Operation error', 'Please upload template and data source first')
       return
     }
 
@@ -271,7 +273,7 @@ export default function ExcelTemplate() {
     const unmappedPlaceholders = mappings.filter(m => !m.dataColumn)
     if (unmappedPlaceholders.length > 0) {
       const confirm = window.confirm(
-        `有 ${unmappedPlaceholders.length} 个占位符未映射，确定继续吗？\n未映射: ${unmappedPlaceholders.map(m => m.placeholder).join(', ')}`
+        `${unmappedPlaceholders.length} placeholders are not mapped, continue anyway?\nUnmapped: ${unmappedPlaceholders.map(m => m.placeholder).join(', ')}`
       )
       if (!confirm) return
     }
@@ -281,7 +283,7 @@ export default function ExcelTemplate() {
     setResult(null)
     
     const startTime = Date.now()
-    addLog('开始批量生成文件...')
+    addLog('Starting batch file generation...')
 
     try {
       const zip = new JSZip()
@@ -308,11 +310,11 @@ export default function ExcelTemplate() {
           setProgress(Math.floor((i + 1) / dataSource.data.length * 100))
           
           if ((i + 1) % 10 === 0) {
-            addLog(`已生成 ${i + 1}/${dataSource.data.length} 个文件`)
+            addLog(`Generated ${i + 1}/${dataSource.data.length} files`)
           }
         } catch (error) {
           failedCount++
-          addLog(`第 ${i + 1} 行生成失败: ${error}`)
+          addLog(`Row ${i + 1} generation failed: ${error}`)
         }
       }
 
@@ -327,22 +329,22 @@ export default function ExcelTemplate() {
       }
 
       setResult(generateResult)
-      addLog(`生成完成！成功: ${successCount}, 失败: ${failedCount}, 耗时: ${timeElapsed}ms`)
+      addLog(`Generation completed! Success: ${successCount}, Failed: ${failedCount}, Time: ${timeElapsed}ms`)
 
       // 下载ZIP
-      addLog('正在打包ZIP...')
+      addLog('Packing ZIP...')
       const blob = await zip.generateAsync({ type: 'blob' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `批量生成_${Date.now()}.zip`
+      a.download = `batch_generated_${Date.now()}.zip`
       a.click()
       URL.revokeObjectURL(url)
       
-      addLog('ZIP下载完成！')
+      addLog('ZIP download completed!')
     } catch (err) {
-      addLog(`生成失败: ${err}`)
-      error('生成失败', String(err))
+      addLog(t('ui.common.generationFailedWithError').replace('{error}', String(err)))
+      error(t('ui.common.generationFailed'), String(err))
     } finally {
       setProcessing(false)
     }
@@ -353,14 +355,14 @@ export default function ExcelTemplate() {
       {/* Step 1: 上传文件 */}
       <div className="border border-gray-200 rounded">
         <div className="p-4 border-b border-gray-200 bg-gray-50">
-          <h3 className="font-medium text-gray-900">Step 1: 上传文件</h3>
+          <h3 className="font-medium text-gray-900">Step 1: Upload Files</h3>
         </div>
         <div className="p-6">
           <div className="grid grid-cols-2 gap-6">
             {/* 模板上传 */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                模板文件（含占位符 <code className="text-blue-600">{'{{变量名}}'}</code>）
+                Template File (with placeholders <code className="text-blue-600">{'{{variable}}'}</code>)
               </label>
               <div className="border-2 border-dashed border-gray-200 rounded p-6 hover:border-blue-500 transition-colors">
                 <input
@@ -375,12 +377,12 @@ export default function ExcelTemplate() {
                   className="w-full flex flex-col items-center justify-center space-y-3"
                 >
                   <FileText className="w-12 h-12 text-gray-400" />
-                  <p className="text-sm text-gray-600">点击上传模板</p>
+                  <p className="text-sm text-gray-600">Click to upload template</p>
                 </button>
                 {template && (
                   <div className="mt-4 pt-4 border-t border-gray-200 text-sm">
                     <p className="font-medium text-gray-900">{template.name}</p>
-                    <p className="text-gray-500 mt-1">{template.placeholders.length} 个占位符</p>
+                    <p className="text-gray-500 mt-1">{template.placeholders.length} placeholders</p>
                   </div>
                 )}
               </div>
@@ -389,7 +391,7 @@ export default function ExcelTemplate() {
             {/* 数据源上传 */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                数据源文件（Excel表格）
+                {t('ui.common.dataSourceFile')}
               </label>
               <div className="border-2 border-dashed border-gray-200 rounded p-6 hover:border-blue-500 transition-colors">
                 <input
@@ -404,12 +406,12 @@ export default function ExcelTemplate() {
                   className="w-full flex flex-col items-center justify-center space-y-3"
                 >
                   <Database className="w-12 h-12 text-gray-400" />
-                  <p className="text-sm text-gray-600">点击上传数据源</p>
+                  <p className="text-sm text-gray-600">Click to upload data source</p>
                 </button>
                 {dataSource && (
                   <div className="mt-4 pt-4 border-t border-gray-200 text-sm">
                     <p className="font-medium text-gray-900">{dataSource.name}</p>
-                    <p className="text-gray-500 mt-1">{dataSource.rowCount} 行数据</p>
+                    <p className="text-gray-500 mt-1">{dataSource.rowCount} rows of data</p>
                   </div>
                 )}
               </div>
@@ -423,7 +425,7 @@ export default function ExcelTemplate() {
         <div className="border border-gray-200 rounded">
           <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center space-x-2">
             <Link2 className="w-5 h-5 text-gray-700" />
-            <h3 className="font-medium text-gray-900">Step 2: 字段映射</h3>
+            <h3 className="font-medium text-gray-900">{t('ui.common.step2FieldMapping')}</h3>
           </div>
           <div className="p-6">
             <div className="space-y-3">
@@ -447,7 +449,7 @@ export default function ExcelTemplate() {
                       }}
                       className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
                     >
-                      <option value="">-- 请选择数据列 --</option>
+                      <option value="">-- {t('ui.common.pleaseSelectDataColumn')} --</option>
                       {dataSource.headers.map((header, headerIdx) => (
                         <option key={headerIdx} value={header}>{header}</option>
                       ))}
@@ -467,8 +469,8 @@ export default function ExcelTemplate() {
             <div className="mt-4 p-3 bg-blue-50 rounded flex items-start space-x-2">
               <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
               <p className="text-sm text-blue-900">
-                已映射 {mappings.filter(m => m.dataColumn).length}/{mappings.length} 个字段。
-                未映射的字段将保留原占位符。
+                Mapped {mappings.filter(m => m.dataColumn).length}/{mappings.length} fields.
+                Unmapped fields will keep original placeholders.
               </p>
             </div>
           </div>
@@ -479,7 +481,7 @@ export default function ExcelTemplate() {
       {template && dataSource && mappings.filter(m => m.dataColumn).length > 0 && (
         <div className="border border-gray-200 rounded">
           <div className="p-4 border-b border-gray-200 bg-gray-50">
-            <h3 className="font-medium text-gray-900">Step 3: 文件命名规则</h3>
+            <h3 className="font-medium text-gray-900">Step 3: File Naming Rules</h3>
           </div>
           <div className="p-6 space-y-4">
             <div className="flex items-center space-x-4">
@@ -490,12 +492,12 @@ export default function ExcelTemplate() {
                   onChange={() => setConfig({ ...config, useSequence: true })}
                   className="w-4 h-4"
                 />
-                <span className="text-gray-700">使用序号（推荐）</span>
+                <span className="text-gray-700">Use Sequence (Recommended)</span>
               </label>
               
               {config.useSequence && (
                 <div className="flex items-center space-x-2">
-                  <span className="text-sm text-gray-500">起始序号：</span>
+                  <span className="text-sm text-gray-500">Start Number:</span>
                   <input
                     type="number"
                     value={config.startNumber}
@@ -515,7 +517,7 @@ export default function ExcelTemplate() {
                   onChange={() => setConfig({ ...config, useSequence: false })}
                   className="w-4 h-4"
                 />
-                <span className="text-gray-700">自定义命名</span>
+                <span className="text-gray-700">Custom Naming</span>
               </label>
               
               {!config.useSequence && (
@@ -523,16 +525,16 @@ export default function ExcelTemplate() {
                   type="text"
                   value={config.namingPattern}
                   onChange={(e) => setConfig({ ...config, namingPattern: e.target.value })}
-                  placeholder="例如: 合同_{姓名}_{日期}"
+                  placeholder="e.g., Contract_{Name}_{Date}"
                   className="flex-1 px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
                 />
               )}
             </div>
 
             <div className="text-sm text-gray-500">
-              示例文件名: {config.useSequence 
+              {t('ui.common.exampleFileName')}: {config.useSequence 
                 ? `${template.name.replace(/\.\w+$/, '')}_${config.startNumber.toString().padStart(3, '0')}.xlsx`
-                : config.namingPattern ? `${config.namingPattern}.xlsx` : '生成文件_1.xlsx'
+                : config.namingPattern ? `${config.namingPattern}.xlsx` : t('ui.common.defaultGeneratedFileName')
               }
             </div>
           </div>
@@ -547,7 +549,7 @@ export default function ExcelTemplate() {
           className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded font-medium transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
         >
           <Play className="w-5 h-5" />
-          <span>{processing ? `生成中... ${progress}%` : `开始批量生成（${dataSource.rowCount} 个文件）`}</span>
+          <span>{processing ? `Generating... ${progress}%` : `Start Batch Generation (${dataSource.rowCount} files)`}</span>
         </button>
       )}
 
@@ -565,25 +567,25 @@ export default function ExcelTemplate() {
       {result && (
         <div className="border border-gray-200 rounded">
           <div className="p-4 border-b border-gray-200 bg-gray-50">
-            <h3 className="font-medium text-gray-900">生成结果</h3>
+            <h3 className="font-medium text-gray-900">Generation Results</h3>
           </div>
           <div className="p-6">
             <div className="grid grid-cols-4 gap-4">
               <div className="text-center">
                 <p className="text-2xl font-light text-gray-900">{result.totalFiles}</p>
-                <p className="text-sm text-gray-500 mt-1">总文件数</p>
+                <p className="text-sm text-gray-500 mt-1">Total Files</p>
               </div>
               <div className="text-center">
                 <p className="text-2xl font-light text-green-600">{result.successCount}</p>
-                <p className="text-sm text-gray-500 mt-1">成功</p>
+                <p className="text-sm text-gray-500 mt-1">{t('ui.common.success')}</p>
               </div>
               <div className="text-center">
                 <p className="text-2xl font-light text-red-600">{result.failedCount}</p>
-                <p className="text-sm text-gray-500 mt-1">失败</p>
+                <p className="text-sm text-gray-500 mt-1">{t('ui.common.error')}</p>
               </div>
               <div className="text-center">
                 <p className="text-2xl font-light text-blue-600">{(result.timeElapsed / 1000).toFixed(2)}s</p>
-                <p className="text-sm text-gray-500 mt-1">耗时</p>
+                <p className="text-sm text-gray-500 mt-1">{t('ui.common.timeSpent')}</p>
               </div>
             </div>
           </div>
@@ -594,7 +596,7 @@ export default function ExcelTemplate() {
       {logs.length > 0 && (
         <div className="border border-gray-200 rounded">
           <div className="p-4 border-b border-gray-200 bg-gray-50">
-            <h3 className="font-medium text-gray-900">处理日志</h3>
+            <h3 className="font-medium text-gray-900">{t('ui.common.processingLog')}</h3>
           </div>
           <div className="p-4 space-y-1 max-h-64 overflow-y-auto bg-gray-50">
             {logs.map((log, idx) => (

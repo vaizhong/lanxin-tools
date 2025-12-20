@@ -18,12 +18,13 @@ import type {
   WatermarkPosition
 } from './types'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 export default function ImageWatermark() {
   const [images, setImages] = useState<ImageFile[]>([])
   const [settings, setSettings] = useState<WatermarkSettings>({
     type: 'text',
-    text: '水印文字',
+    text: 'Watermark Text',
     fontSize: 48,
     fontColor: '#FFFFFF',
     fontFamily: 'Arial',
@@ -38,6 +39,7 @@ export default function ImageWatermark() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const watermarkImageInputRef = useRef<HTMLInputElement>(null)
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   const generateId = () => `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
 
@@ -56,7 +58,7 @@ export default function ImageWatermark() {
 
     const validFiles = files.filter(file => {
       const isImage = file.type.startsWith('image/')
-      if (!isImage) showError('文件类型错误', `"${file.name}" 不是图片文件`)
+      if (!isImage) showError(t('ui.common.fileTypeError'), `"${file.name}" is not an image file`)
       return isImage
     })
 
@@ -76,7 +78,7 @@ export default function ImageWatermark() {
     }
 
     setImages([...images, ...newImages])
-    success('图片已添加', [{ label: '数量', value: validFiles.length }])
+    success('Images added', [{ label: 'Count', value: validFiles.length }])
     if (fileInputRef.current) fileInputRef.current.value = ''
   }, [images, showError, success])
 
@@ -127,7 +129,7 @@ export default function ImageWatermark() {
           canvas.toBlob(
             (blob) => {
               if (!blob) {
-                reject(new Error('水印添加失败'))
+                reject(new Error('Watermark addition failed'))
                 return
               }
               const preview = canvas.toDataURL('image/png', 0.95)
@@ -140,7 +142,7 @@ export default function ImageWatermark() {
           reject(error)
         }
       }
-      img.onerror = () => reject(new Error('图片加载失败'))
+      img.onerror = () => reject(new Error('Image loading failed'))
       img.src = imageFile.preview
     })
   }
@@ -223,11 +225,11 @@ export default function ImageWatermark() {
   const handleApply = async () => {
     if (images.length === 0) return
     if (settings.type === 'text' && !settings.text) {
-      showError('请输入水印文字', '')
+      showError('Please enter watermark text', '')
       return
     }
     if (settings.type === 'image' && !settings.imageFile) {
-      showError('请选择水印图片', '')
+      showError('Please select watermark image', '')
       return
     }
 
@@ -259,7 +261,7 @@ export default function ImageWatermark() {
 
     setIsProcessing(false)
     const successCount = updatedImages.filter(img => img.status === 'completed').length
-    success('水印添加完成', [{ label: '成功', value: successCount }])
+    success('Watermark addition complete', [{ label: t('ui.common.success'), value: successCount }])
   }
 
   const downloadSingle = (img: ImageFile) => {
@@ -315,24 +317,24 @@ export default function ImageWatermark() {
         />
         <label htmlFor="image-upload" className="cursor-pointer">
           <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-          <p className="text-lg font-medium text-gray-900 mb-2">点击或拖拽上传图片</p>
-          <p className="text-sm text-gray-500">支持批量上传</p>
+          <p className="text-lg font-medium text-gray-900 mb-2">{t('ui.common.clickToUpload')}</p>
+          <p className="text-sm text-gray-500">Support batch upload</p>
         </label>
       </div>
 
       <div className="bg-white border border-gray-200 rounded-lg p-6">
         <div className="flex items-center gap-2 mb-4">
           <Settings className="h-5 w-5 text-gray-700" />
-          <h3 className="font-medium text-gray-900">水印设置</h3>
+          <h3 className="font-medium text-gray-900">Watermark Settings</h3>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">水印类型</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.watermarkType')}</label>
             <div className="grid grid-cols-2 gap-2">
               {[
-                { value: 'text' as WatermarkType, label: '文字水印', icon: Type },
-                { value: 'image' as WatermarkType, label: '图片水印', icon: ImageIcon }
+                { value: 'text' as WatermarkType, label: t('ui.common.text'), icon: Type },
+                { value: 'image' as WatermarkType, label: t('ui.common.image'), icon: ImageIcon }
               ].map(({ value, label, icon: Icon }) => (
                 <button
                   key={value}
@@ -352,7 +354,7 @@ export default function ImageWatermark() {
           {settings.type === 'text' ? (
             <>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">水印文字</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Watermark Text</label>
                 <input
                   type="text"
                   value={settings.text}
@@ -362,7 +364,7 @@ export default function ImageWatermark() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">字号</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.fontSize')}</label>
                   <input
                     type="number"
                     min="12"
@@ -373,7 +375,7 @@ export default function ImageWatermark() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">颜色</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.textColor')}</label>
                   <input
                     type="color"
                     value={settings.fontColor}
@@ -385,7 +387,7 @@ export default function ImageWatermark() {
             </>
           ) : (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">水印图片</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Watermark Image</label>
               <input
                 ref={watermarkImageInputRef}
                 type="file"
@@ -398,10 +400,10 @@ export default function ImageWatermark() {
                 htmlFor="watermark-image"
                 className="block w-full px-3 py-2 border border-gray-300 rounded-lg cursor-pointer hover:border-gray-400 text-center"
               >
-                {settings.imageFile ? settings.imageFile.name : '选择图片'}
+                {settings.imageFile ? settings.imageFile.name : 'Select Image'}
               </label>
               {settings.imagePreview && (
-                <img src={settings.imagePreview} alt="水印预览" className="mt-2 max-h-32 border rounded" />
+                <img src={settings.imagePreview} alt="Watermark Preview" className="mt-2 max-h-32 border rounded" />
               )}
             </div>
           )}
@@ -413,22 +415,22 @@ export default function ImageWatermark() {
               onChange={(e) => setSettings({ ...settings, position: e.target.value as WatermarkPosition })}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg"
             >
-              <option value="top-left">左上</option>
-              <option value="top-center">上中</option>
-              <option value="top-right">右上</option>
-              <option value="center-left">左中</option>
-              <option value="center">居中</option>
-              <option value="center-right">右中</option>
-              <option value="bottom-left">左下</option>
-              <option value="bottom-center">下中</option>
-              <option value="bottom-right">右下</option>
-              {settings.type === 'text' && <option value="tile">平铺</option>}
+              <option value="top-left">Top Left</option>
+              <option value="top-center">Top Center</option>
+              <option value="top-right">Top Right</option>
+              <option value="center-left">Center Left</option>
+              <option value="center">Center</option>
+              <option value="center-right">Center Right</option>
+              <option value="bottom-left">Bottom Left</option>
+              <option value="bottom-center">Bottom Center</option>
+              <option value="bottom-right">Bottom Right</option>
+              {settings.type === 'text' && <option value="tile">Tile</option>}
             </select>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              透明度 ({Math.round(settings.opacity * 100)}%)
+              Opacity ({Math.round(settings.opacity * 100)}%)
             </label>
             <input
               type="range"
@@ -445,7 +447,7 @@ export default function ImageWatermark() {
 
       {images.length > 0 && (
         <div className="bg-white border border-gray-200 rounded-lg p-4">
-          <h3 className="font-medium mb-3">图片列表 ({images.length} 张)</h3>
+          <h3 className="font-medium mb-3">Image List ({images.length} images)</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {images.map(img => (
               <div key={img.id} className="relative border rounded">
@@ -489,12 +491,12 @@ export default function ImageWatermark() {
           {isProcessing ? (
             <>
               <Loader2 className="h-5 w-5 animate-spin" />
-              处理中...
+              {t('ui.common.processing')}
             </>
           ) : (
             <>
               <Droplet className="h-5 w-5" />
-              添加水印
+              {t('ui.common.addWatermark')}
             </>
           )}
         </button>
@@ -506,20 +508,20 @@ export default function ImageWatermark() {
             className="flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300 transition-colors font-medium"
           >
             <Download className="h-5 w-5" />
-            下载全部
+            {t('ui.common.downloadAll')}
           </button>
         )}
       </div>
 
       {images.length === 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="font-medium text-blue-900 mb-2">使用说明</h3>
+          <h3 className="font-medium text-blue-900 mb-2">{t('ui.common.instructionsTitle')}</h3>
           <ul className="space-y-1 text-sm text-blue-800">
-            <li>• 支持文字和图片两种水印类型</li>
-            <li>• 可选择9种位置或平铺效果</li>
-            <li>• 可调节透明度和颜色</li>
-            <li>• 支持批量添加水印</li>
-            <li>• 所有处理均在浏览器本地完成</li>
+            <li>• {t('ui.common.supportTextAndImageWatermark')}</li>
+            <li>• {t('ui.common.supportMultiplePositions')}</li>
+            <li>• {t('ui.common.adjustOpacityAndColor')}</li>
+            <li>• {t('ui.common.supportBatchWatermark')}</li>
+            <li>• {t('ui.common.allProcessingDoneLocallyBrowser')}</li>
           </ul>
         </div>
       )}

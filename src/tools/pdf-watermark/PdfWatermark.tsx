@@ -3,6 +3,7 @@ import { Upload, Download, Loader2, Type, Image as ImageIcon, Grid3x3, Droplet }
 import { PDFDocument, degrees } from 'pdf-lib'
 import type { WatermarkType, WatermarkPosition, ProcessProgress, ProcessResult } from './types'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 export default function PdfWatermark() {
   const [file, setFile] = useState<File | null>(null)
@@ -10,7 +11,7 @@ export default function PdfWatermark() {
   const [watermarkType, setWatermarkType] = useState<WatermarkType>('text')
   const [position, setPosition] = useState<WatermarkPosition>('center')
   
-  // 文字水印配置
+  // Text watermark configuration
   const [text, setText] = useState('CONFIDENTIAL')
   const [fontSize, setFontSize] = useState(48)
   const [textColor, setTextColor] = useState('#FF0000')
@@ -18,14 +19,14 @@ export default function PdfWatermark() {
   const [textRotation, setTextRotation] = useState(45)
   const [fontFamily, setFontFamily] = useState<'helvetica' | 'times' | 'courier'>('helvetica')
   
-  // 图片水印配置
+  // Image watermark configuration
   const [watermarkImage, setWatermarkImage] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string>('')
   const [imageScale, setImageScale] = useState(0.3)
   const [imageOpacity, setImageOpacity] = useState(0.5)
   const [imageRotation, setImageRotation] = useState(0)
   
-  // 页面范围
+  // Page range
   const [applyToPages, setApplyToPages] = useState<'all' | 'range'>('all')
   const [pageRangeStart, setPageRangeStart] = useState(1)
   const [pageRangeEnd, setPageRangeEnd] = useState(1)
@@ -41,20 +42,21 @@ export default function PdfWatermark() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const imageInputRef = useRef<HTMLInputElement>(null)
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
-  // 处理PDF上传
+  // Handle PDF upload
   const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0]
     
     if (!selectedFile) return
 
     if (selectedFile.type !== 'application/pdf') {
-      showError('文件类型错误', '只能上传PDF文件')
+      showError(t('ui.common.fileTypeError'), 'Only PDF files are allowed')
       return
     }
 
     if (selectedFile.size > 100 * 1024 * 1024) {
-      showError('文件过大', '文件大小不能超过100MB')
+      showError(t('ui.common.fileTooLarge'), 'File size cannot exceed 100MB')
       return
     }
 
@@ -68,13 +70,13 @@ export default function PdfWatermark() {
       setTotalPages(pages)
       setPageRangeEnd(pages)
 
-      success('PDF加载成功', [
-        { label: '总页数', value: pages },
-        { label: '文件名', value: selectedFile.name }
+      success('PDF loaded successfully', [
+        { label: t('ui.common.totalPages'), value: pages },
+        { label: 'File Name', value: selectedFile.name }
       ])
     } catch (err) {
-      console.error('加载PDF失败:', err)
-      showError('加载失败', (err as Error).message || '无法加载PDF文件')
+      console.error('Failed to load PDF:', err)
+      showError('Load failed', (err as Error).message || 'Failed to load PDF file')
       setFile(null)
     }
 
@@ -90,12 +92,12 @@ export default function PdfWatermark() {
     if (!selectedFile) return
 
     if (!selectedFile.type.startsWith('image/')) {
-      showError('文件类型错误', '只能上传图片文件')
+      showError(t('ui.common.fileTypeError'), 'Only image files are allowed')
       return
     }
 
     if (selectedFile.size > 10 * 1024 * 1024) {
-      showError('图片过大', '图片大小不能超过10MB')
+      showError(t('ui.common.fileTooLarge'), 'Image size cannot exceed 10MB')
       return
     }
 
@@ -138,7 +140,7 @@ export default function PdfWatermark() {
         const ctx = canvas.getContext('2d', { alpha: true })
         
         if (!ctx) {
-          reject(new Error('无法创建Canvas上下文'))
+          reject(new Error('Failed to create canvas context'))
           return
         }
 
@@ -175,7 +177,7 @@ export default function PdfWatermark() {
         // 转换为PNG
         canvas.toBlob((blob) => {
           if (!blob) {
-            reject(new Error('无法生成图片'))
+            reject(new Error('Failed to generate image'))
             return
           }
           
@@ -196,24 +198,24 @@ export default function PdfWatermark() {
   // 应用水印
   const handleApplyWatermark = async () => {
     if (!file) {
-      showError('没有文件', '请先上传PDF文件')
+      showError(t('ui.common.noFiles'), t('ui.common.pleaseUploadFiles'))
       return
     }
 
     if (watermarkType === 'text' && !text.trim()) {
-      showError('水印内容为空', '请输入水印文字')
+      showError('Watermark content is empty', 'Please enter watermark text')
       return
     }
 
     if (watermarkType === 'image' && !watermarkImage) {
-      showError('未选择图片', '请上传水印图片')
+      showError('No image selected', 'Please upload watermark image')
       return
     }
 
     // 验证页面范围
     if (applyToPages === 'range') {
       if (pageRangeStart < 1 || pageRangeEnd > totalPages || pageRangeStart > pageRangeEnd) {
-        showError('页面范围错误', `请输入有效的页面范围（1-${totalPages}）`)
+        showError('Page range error', `Please enter valid page range (1-${totalPages})`)
         return
       }
     }
@@ -276,7 +278,7 @@ export default function PdfWatermark() {
           const pngBlob = await new Promise<Blob>((resolve, reject) => {
             canvas.toBlob(blob => {
               if (blob) resolve(blob)
-              else reject(new Error('转换失败'))
+              else reject(new Error('Conversion failed'))
             }, 'image/png')
           })
           
@@ -445,10 +447,10 @@ export default function PdfWatermark() {
 
       setProgress(prev => ({ ...prev, status: 'completed' }))
 
-      success('水印添加成功', [
-        { label: '处理页数', value: pagesToProcess.length },
-        { label: '文件大小', value: formatFileSize(blob.size) }
-      ], '水印已添加，点击下载按钮保存文件')
+      success('Watermark added successfully', [
+        { label: 'Pages Processed', value: pagesToProcess.length },
+        { label: t('ui.common.fileSize'), value: formatFileSize(blob.size) }
+      ], 'Watermark added, click download button to save file')
 
     } catch (err) {
       console.error('添加水印失败:', err)
@@ -457,7 +459,7 @@ export default function PdfWatermark() {
         status: 'error',
         error: (err as Error).message
       }))
-      showError('处理失败', (err as Error).message || '未知错误')
+      showError(t('ui.common.processingFailed'), (err as Error).message || t('ui.common.unknownError'))
     }
   }
 
@@ -489,7 +491,7 @@ export default function PdfWatermark() {
           <label htmlFor="pdf-upload" className="cursor-pointer">
             <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
             <p className="text-lg font-medium text-gray-900 mb-2">
-              点击上传PDF文件
+              {t('ui.common.clickToUpload')}
             </p>
             <p className="text-sm text-gray-500">
               支持单个PDF文件，不超过100MB
@@ -524,12 +526,12 @@ export default function PdfWatermark() {
 
           {/* 水印配置 */}
           <div className="bg-gray-50 rounded-lg p-6 space-y-4">
-            <h3 className="text-lg font-bold">水印设置</h3>
+            <h3 className="text-lg font-bold">Watermark Settings</h3>
 
             {/* 水印类型 */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                水印类型
+                Watermark Type
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <button
@@ -550,9 +552,9 @@ export default function PdfWatermark() {
                 >
                   <Type className="h-5 w-5" />
                   <div>
-                    <div className="font-medium text-sm">文字水印</div>
+                    <div className="font-medium text-sm">Text Watermark</div>
                     <div className={`text-xs mt-0.5 ${watermarkType === 'text' ? 'text-gray-300' : 'text-gray-500'}`}>
-                      添加文字作为水印
+                      Add text as watermark
                     </div>
                   </div>
                 </button>
@@ -575,9 +577,9 @@ export default function PdfWatermark() {
                 >
                   <ImageIcon className="h-5 w-5" />
                   <div>
-                    <div className="font-medium text-sm">图片水印</div>
+                    <div className="font-medium text-sm">Image Watermark</div>
                     <div className={`text-xs mt-0.5 ${watermarkType === 'image' ? 'text-gray-300' : 'text-gray-500'}`}>
-                      上传图片作为水印
+                      Upload image as watermark
                     </div>
                   </div>
                 </button>
@@ -602,7 +604,7 @@ export default function PdfWatermark() {
                       }
                     }}
                     className="w-full px-3 py-2 border border-gray-300 rounded text-sm"
-                    placeholder="输入水印文字"
+                    placeholder={t('ui.common.watermarkTextPlaceholder')}
                   />
                 </div>
 
@@ -750,7 +752,7 @@ export default function PdfWatermark() {
                   <div className="flex items-center gap-3">
                     {imagePreview && (
                       <div className="w-20 h-20 border border-gray-300 rounded overflow-hidden flex-shrink-0">
-                        <img src={imagePreview} alt="水印预览" className="w-full h-full object-contain" />
+                        <img src={imagePreview} alt={t('ui.common.watermarkPreview')} className="w-full h-full object-contain" />
                       </div>
                     )}
                     <label
@@ -759,7 +761,7 @@ export default function PdfWatermark() {
                     >
                       <ImageIcon className="mx-auto h-6 w-6 text-gray-400 mb-1" />
                       <p className="text-sm text-gray-600">
-                        {watermarkImage ? watermarkImage.name : '点击上传图片'}
+                        {watermarkImage ? watermarkImage.name : t('ui.common.clickToUploadImage')}
                       </p>
                     </label>
                   </div>
@@ -836,16 +838,16 @@ export default function PdfWatermark() {
             {/* 水印位置 */}
             <div className="pt-4 border-t border-gray-200">
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                水印位置
+                {t('ui.common.watermarkPosition')}
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {([
-                  { value: 'top-left', label: '左上', icon: '↖' },
-                  { value: 'center', label: '居中', icon: '○' },
-                  { value: 'top-right', label: '右上', icon: '↗' },
-                  { value: 'bottom-left', label: '左下', icon: '↙' },
-                  { value: 'tile', label: '平铺', icon: Grid3x3 },
-                  { value: 'bottom-right', label: '右下', icon: '↘' },
+                  { value: 'top-left', label: t('ui.common.topLeft'), icon: '↖' },
+                  { value: 'center', label: t('ui.common.center'), icon: '○' },
+                  { value: 'top-right', label: t('ui.common.topRight'), icon: '↗' },
+                  { value: 'bottom-left', label: t('ui.common.bottomLeft'), icon: '↙' },
+                  { value: 'tile', label: t('ui.common.tile'), icon: Grid3x3 },
+                  { value: 'bottom-right', label: t('ui.common.bottomRight'), icon: '↘' },
                 ] as const).map(pos => (
                   <button
                     key={pos.value}
@@ -894,7 +896,7 @@ export default function PdfWatermark() {
                     }}
                     className="rounded"
                   />
-                  <span className="text-sm">全部页面</span>
+                  <span className="text-sm">{t('ui.common.allPagesWatermark')}</span>
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -909,7 +911,7 @@ export default function PdfWatermark() {
                     }}
                     className="rounded"
                   />
-                  <span className="text-sm">指定范围</span>
+                  <span className="text-sm">{t('ui.common.specifyRange')}</span>
                 </label>
               </div>
               {applyToPages === 'range' && (
@@ -928,7 +930,7 @@ export default function PdfWatermark() {
                     }}
                     className="w-24 px-3 py-2 border border-gray-300 rounded text-sm"
                   />
-                  <span className="text-sm text-gray-500">至</span>
+                  <span className="text-sm text-gray-500">{t('ui.common.toRange')}</span>
                   <input
                     type="number"
                     min="1"
@@ -944,7 +946,7 @@ export default function PdfWatermark() {
                     className="w-24 px-3 py-2 border border-gray-300 rounded text-sm"
                   />
                   <span className="text-sm text-gray-500">
-                    （共 {totalPages} 页）
+                    （{t('ui.common.totalPagesRange').replace('{count}', String(totalPages))}）
                   </span>
                 </div>
               )}
@@ -954,7 +956,7 @@ export default function PdfWatermark() {
             {progress.status === 'processing' && (
               <div className="space-y-2 pt-4 border-t border-gray-200">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-700">正在处理...</span>
+                  <span className="text-gray-700">{t('ui.common.processingWatermark')}</span>
                   <span className="text-gray-500">
                     {progress.current} / {progress.total}
                   </span>
@@ -966,7 +968,7 @@ export default function PdfWatermark() {
                   />
                 </div>
                 <p className="text-sm text-gray-600">
-                  当前页面: {progress.currentPage}
+                  {t('ui.common.currentPage')}: {progress.currentPage}
                 </p>
               </div>
             )}
@@ -976,14 +978,14 @@ export default function PdfWatermark() {
               <div className="bg-green-50 border border-green-200 rounded-lg p-4">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <h4 className="font-medium text-green-900 mb-2 flex items-center gap-2">
+                      <h4 className="font-medium text-green-900 mb-2 flex items-center gap-2">
                       <Droplet className="h-4 w-4" />
-                      水印添加完成
+                      {t('ui.common.watermarkAdded')}
                     </h4>
                     <div className="grid grid-cols-2 gap-2 text-sm text-green-800">
-                      <div>处理页数: {result.pageCount} 页</div>
-                      <div>文件大小: {formatFileSize(result.fileSize)}</div>
-                      <div className="col-span-2 font-medium">文件名: {result.fileName}</div>
+                      <div>{t('ui.common.processedPages')}: {result.pageCount} {t('ui.common.page')}</div>
+                      <div>{t('ui.common.fileSizeWatermark')}: {formatFileSize(result.fileSize)}</div>
+                      <div className="col-span-2 font-medium">{t('ui.common.fileName')}: {result.fileName}</div>
                     </div>
                   </div>
                 </div>
@@ -1027,13 +1029,13 @@ export default function PdfWatermark() {
       {/* 使用提示 */}
       {!file && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="font-medium text-blue-900 mb-2">使用说明</h3>
+          <h3 className="font-medium text-blue-900 mb-2">{t('ui.common.instructionsTitle')}</h3>
           <ul className="space-y-1 text-sm text-blue-800">
-            <li>• 支持文字和图片两种水印类型</li>
-            <li>• 可选择水印位置（中心、四角、平铺）</li>
-            <li>• 支持自定义透明度、旋转角度等参数</li>
-            <li>• 可选择应用到所有页面或指定页面范围</li>
-            <li>• 所有处理均在浏览器本地完成，不会上传到服务器</li>
+            <li>• {t('ui.common.supportTextAndImageWatermark')}</li>
+            <li>• {t('ui.common.selectWatermarkPosition')}</li>
+            <li>• {t('ui.common.customOpacityAndRotation')}</li>
+            <li>• {t('ui.common.applyToAllOrRange')}</li>
+            <li>• {t('ui.common.allProcessingDoneLocally')}</li>
           </ul>
         </div>
       )}

@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx'
 import { Plus, Trash2, Play, Settings2, Download } from 'lucide-react'
 import { useNotification } from '../../components/common/Notification'
 import type { ColumnConfig, DataType } from './types'
+import { useTranslation } from '../../i18n'
 
 // 中文姓氏
 const SURNAMES = ['王', '李', '张', '刘', '陈', '杨', '黄', '赵', '吴', '周', '徐', '孙', '马', '朱', '胡', '郭', '何', '高', '林', '罗', '郑', '梁', '谢', '宋', '唐', '许', '韩', '冯', '邓', '曹', '彭', '曾', '肖', '田', '董', '袁', '潘', '于', '蒋', '蔡', '余', '杜', '叶', '程', '魏', '苏', '吕', '丁', '任']
@@ -28,6 +29,7 @@ const STREETS = ['中山路', '人民路', '建设路', '解放路', '和平路'
 
 export default function ExcelGenerator() {
   const { success, error } = useNotification()
+  const { t } = useTranslation()
   const [columns, setColumns] = useState<ColumnConfig[]>([])
   const [rowCount, setRowCount] = useState(100)
   const [processing, setProcessing] = useState(false)
@@ -40,7 +42,7 @@ export default function ExcelGenerator() {
   const addColumn = () => {
     const newColumn: ColumnConfig = {
       id: Date.now().toString(),
-      name: `列${columns.length + 1}`,
+      name: `Column ${columns.length + 1}`,
       type: 'name_cn',
       config: {}
     }
@@ -172,7 +174,7 @@ export default function ExcelGenerator() {
    */
   const handleGenerate = () => {
     if (columns.length === 0) {
-      error('配置错误', '请至少添加一列')
+      error('Configuration error', 'Please add at least one column')
       return
     }
 
@@ -193,7 +195,7 @@ export default function ExcelGenerator() {
       // 准备Excel数据
       const workbook = XLSX.utils.book_new()
       const worksheet = XLSX.utils.aoa_to_sheet([headers, ...data])
-      XLSX.utils.book_append_sheet(workbook, worksheet, '生成数据')
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Generated Data')
 
       const fileName = `测试数据_${rowCount}行_${Date.now()}.xlsx`
 
@@ -204,13 +206,13 @@ export default function ExcelGenerator() {
         stats: { rows: rowCount, columns: columns.length, time: timeElapsed }
       })
 
-      success('生成成功', [
-        { label: '行数', value: rowCount, important: true },
-        { label: '列数', value: columns.length },
-        { label: '耗时', value: `${timeElapsed}ms` }
+      success('Generation successful', [
+        { label: 'Rows', value: rowCount, important: true },
+        { label: 'Columns', value: columns.length },
+        { label: 'Time', value: `${timeElapsed}ms` }
       ])
     } catch (err) {
-      error('生成失败', String(err))
+      error('Generation failed', String(err))
     } finally {
       setProcessing(false)
     }
@@ -237,19 +239,19 @@ export default function ExcelGenerator() {
    */
   const getTypeName = (type: DataType): string => {
     const names: Record<DataType, string> = {
-      name_cn: '中文姓名',
-      name_en: '英文姓名',
-      phone: '手机号',
-      email: '邮箱',
-      idcard: '身份证号',
-      address: '地址',
-      company: '公司名',
-      number: '随机数字',
-      date: '日期',
-      text: '随机文本',
-      boolean: '布尔值',
+      name_cn: 'Chinese Name',
+      name_en: 'English Name',
+      phone: 'Phone Number',
+      email: 'Email',
+      idcard: 'ID Card',
+      address: 'Address',
+      company: 'Company Name',
+      number: 'Random Number',
+      date: 'Date',
+      text: 'Random Text',
+      boolean: 'Boolean',
       uuid: 'UUID',
-      custom: '自定义列表'
+      custom: 'Custom List'
     }
     return names[type]
   }
@@ -259,7 +261,7 @@ export default function ExcelGenerator() {
       {/* 行数配置 */}
       <div className="border border-gray-200 rounded p-6">
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          生成行数
+          Rows to Generate
         </label>
         <div className="flex items-center space-x-4">
           <input
@@ -293,19 +295,19 @@ export default function ExcelGenerator() {
       {/* 列配置 */}
       <div className="border border-gray-200 rounded">
         <div className="p-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
-          <h3 className="font-medium text-gray-900">列配置</h3>
+          <h3 className="font-medium text-gray-900">Column Configuration</h3>
           <button
             onClick={addColumn}
             className="flex items-center space-x-1 text-sm text-blue-600 hover:text-blue-700"
           >
             <Plus className="w-4 h-4" />
-            <span>添加列</span>
+            <span>Add Column</span>
           </button>
         </div>
 
         {columns.length === 0 ? (
           <div className="p-8 text-center text-gray-500">
-            暂无列配置，点击"添加列"开始
+            No column configuration yet, click "Add Column" to start
           </div>
         ) : (
           <div className="divide-y divide-gray-200">
@@ -348,7 +350,7 @@ export default function ExcelGenerator() {
           className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded font-medium transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
         >
           <Play className="w-5 h-5" />
-          <span>{processing ? '生成中...' : `生成 ${rowCount} 行测试数据`}</span>
+          <span>{processing ? t('ui.common.processing') : `Generate ${rowCount} rows of test data`}</span>
         </button>
       )}
 
@@ -357,18 +359,18 @@ export default function ExcelGenerator() {
         <div className="border border-gray-200 rounded p-6 bg-green-50">
           <div className="flex items-start justify-between mb-4">
             <div>
-              <h3 className="text-lg font-semibold text-green-900 mb-2">✓ 数据生成完成</h3>
+              <h3 className="text-lg font-semibold text-green-900 mb-2">✓ Data Generation Complete</h3>
               <div className="space-y-1 text-sm text-gray-700">
-                <p><span className="font-medium">行数:</span> {generatedData.stats.rows} 行</p>
-                <p><span className="font-medium">列数:</span> {generatedData.stats.columns} 列</p>
-                <p><span className="font-medium">耗时:</span> {generatedData.stats.time}ms</p>
+                <p><span className="font-medium">Rows:</span> {generatedData.stats.rows}</p>
+                <p><span className="font-medium">Columns:</span> {generatedData.stats.columns}</p>
+                <p><span className="font-medium">Time:</span> {generatedData.stats.time}ms</p>
               </div>
             </div>
             <button
               onClick={() => setGeneratedData(null)}
               className="text-sm text-gray-500 hover:text-gray-700"
             >
-              重新生成
+              Regenerate
             </button>
           </div>
           
@@ -377,7 +379,7 @@ export default function ExcelGenerator() {
             className="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded font-medium transition-colors flex items-center justify-center space-x-2"
           >
             <Download className="w-5 h-5" />
-            <span>下载 Excel 文件</span>
+            <span>{t('ui.common.download')} Excel File</span>
           </button>
         </div>
       )}
@@ -386,11 +388,11 @@ export default function ExcelGenerator() {
       {editingColumn && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-[500px] max-h-[80vh] overflow-y-auto">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">编辑列配置</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Edit Column Configuration</h3>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">列名</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Column Name</label>
                 <input
                   type="text"
                   value={editingColumn.name}
@@ -400,15 +402,15 @@ export default function ExcelGenerator() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">数据类型</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Data Type</label>
                 <select
                   value={editingColumn.type}
                   onChange={(e) => setEditingColumn({ ...editingColumn, type: e.target.value as DataType, config: {} })}
                   className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
                 >
-                  <option value="name_cn">中文姓名</option>
-                  <option value="name_en">英文姓名</option>
-                  <option value="phone">手机号</option>
+                  <option value="name_cn">Chinese Name</option>
+                  <option value="name_en">English Name</option>
+                  <option value="phone">Phone Number</option>
                   <option value="email">邮箱</option>
                   <option value="idcard">身份证号</option>
                   <option value="address">地址</option>
@@ -560,7 +562,7 @@ export default function ExcelGenerator() {
                       config: { ...editingColumn.config, customList: e.target.value.split('\n').filter(s => s.trim()) }
                     })}
                     rows={5}
-                    placeholder="选项1&#10;选项2&#10;选项3"
+                    placeholder={t('ui.common.optionsExample')}
                     className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
                   />
                 </div>

@@ -19,6 +19,7 @@ import type {
 } from './types'
 import { FORMAT_INFO } from './types'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 export default function ImageConverter() {
   const [images, setImages] = useState<ImageFile[]>([])
@@ -33,6 +34,7 @@ export default function ImageConverter() {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { success, error: showError, warning } = useNotification()
+  const { t } = useTranslation()
 
   // 生成唯一ID
   const generateId = () => `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
@@ -72,7 +74,7 @@ export default function ImageConverter() {
     const validFiles = files.filter(file => {
       const isImage = file.type.startsWith('image/')
       if (!isImage) {
-        showError('文件类型错误', `"${file.name}" 不是图片文件`)
+        showError(t('ui.common.fileTypeError'), `"${file.name}" is not an image file`)
       }
       return isImage
     })
@@ -96,8 +98,8 @@ export default function ImageConverter() {
     setImages([...images, ...newImages])
 
     if (validFiles.length > 0) {
-      success('图片已添加', [
-        { label: '数量', value: validFiles.length }
+      success('Images added', [
+        { label: 'Count', value: validFiles.length }
       ])
     }
 
@@ -140,7 +142,7 @@ export default function ImageConverter() {
           
           const ctx = canvas.getContext('2d')
           if (!ctx) {
-            reject(new Error('无法创建Canvas上下文'))
+            reject(new Error('Failed to create canvas context'))
             return
           }
 
@@ -162,7 +164,7 @@ export default function ImageConverter() {
           canvas.toBlob(
             (blob) => {
               if (!blob) {
-                reject(new Error('图片转换失败'))
+                reject(new Error('Image conversion failed'))
                 return
               }
 
@@ -179,7 +181,7 @@ export default function ImageConverter() {
         }
       }
 
-      img.onerror = () => reject(new Error('图片加载失败'))
+      img.onerror = () => reject(new Error('Image loading failed'))
       img.src = imageFile.preview
     })
   }
@@ -233,15 +235,15 @@ export default function ImageConverter() {
     const errorCount = updatedImages.filter(img => img.status === 'error').length
 
     if (successCount > 0) {
-      success('转换完成', [
-        { label: '成功', value: successCount },
-        { label: '失败', value: errorCount },
-        { label: '目标格式', value: FORMAT_INFO[settings.targetFormat].name }
+      success('Conversion complete', [
+        { label: t('ui.common.success'), value: successCount },
+        { label: t('ui.common.error'), value: errorCount },
+        { label: 'Target Format', value: FORMAT_INFO[settings.targetFormat].name }
       ])
     }
 
     if (errorCount > 0) {
-      warning('部分图片转换失败', `${errorCount} 张图片转换失败`)
+      warning('Some images failed to convert', `${errorCount} images failed to convert`)
     }
   }
 
@@ -268,7 +270,7 @@ export default function ImageConverter() {
     const completedImages = images.filter(img => img.status === 'completed' && img.convertedBlob)
     
     if (completedImages.length === 0) {
-      showError('没有可下载的图片', '请先转换图片')
+      showError('No images to download', 'Please convert images first')
       return
     }
 
@@ -300,7 +302,7 @@ export default function ImageConverter() {
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
 
-    success('下载成功', [{ label: '图片数量', value: completedImages.length }])
+    success(t('ui.common.downloadSuccess'), [{ label: t('ui.common.imageCount'), value: completedImages.length }])
   }
 
   // 删除图片
@@ -329,10 +331,10 @@ export default function ImageConverter() {
         <label htmlFor="image-upload" className="cursor-pointer">
           <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
           <p className="text-lg font-medium text-gray-900 mb-2">
-            点击或拖拽上传图片
+            {t('ui.common.clickToUpload')} or drag images
           </p>
           <p className="text-sm text-gray-500">
-            支持 JPG、PNG、WebP、BMP、GIF 等格式，可批量上传
+            Support JPG, PNG, WebP, BMP, GIF formats, batch upload supported
           </p>
         </label>
       </div>
@@ -341,14 +343,14 @@ export default function ImageConverter() {
       <div className="bg-white border border-gray-200 rounded-lg p-6">
         <div className="flex items-center gap-2 mb-4">
           <Settings className="h-5 w-5 text-gray-700" />
-          <h3 className="font-medium text-gray-900">转换设置</h3>
+          <h3 className="font-medium text-gray-900">Conversion Settings</h3>
         </div>
 
         <div className="space-y-4">
           {/* 目标格式 */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              目标格式
+              Target Format
             </label>
             <div className="grid grid-cols-4 gap-2">
               {(['jpeg', 'png', 'webp', 'bmp'] as ImageFormat[]).map(format => (
@@ -373,7 +375,7 @@ export default function ImageConverter() {
           {(['jpeg', 'webp'].includes(settings.targetFormat)) && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                输出质量
+                Output Quality
               </label>
               <input
                 type="range"
@@ -385,9 +387,9 @@ export default function ImageConverter() {
                 className="w-full"
               />
               <div className="flex justify-between text-xs text-gray-500 mt-1">
-                <span>低质量</span>
+                <span>Low Quality</span>
                 <span>{Math.round(settings.quality * 100)}%</span>
-                <span>高质量</span>
+                <span>High Quality</span>
               </div>
             </div>
           )}
@@ -398,7 +400,7 @@ export default function ImageConverter() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 <div className="flex items-center gap-2">
                   <Palette size={16} />
-                  <span>背景颜色（用于透明图片）</span>
+                  <span>Background Color (for transparent images)</span>
                 </div>
               </label>
               <div className="flex items-center gap-3">
@@ -419,11 +421,11 @@ export default function ImageConverter() {
                   onClick={() => setSettings({ ...settings, backgroundColor: '#FFFFFF' })}
                   className="px-3 py-2 text-sm border border-gray-300 rounded-lg hover:border-gray-400"
                 >
-                  重置
+                  {t('ui.common.reset')}
                 </button>
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                PNG转换为不支持透明的格式时，透明部分将填充此颜色
+                When converting PNG to a format that doesn't support transparency, transparent areas will be filled with this color
               </p>
             </div>
           )}
@@ -437,13 +439,13 @@ export default function ImageConverter() {
                 onChange={(e) => setSettings({ ...settings, maintainDimensions: e.target.checked })}
                 className="rounded"
               />
-              保持原始尺寸
+              Maintain Original Size
             </label>
             
             {!settings.maintainDimensions && (
               <div className="grid grid-cols-2 gap-3 mt-2">
                 <div>
-                  <label className="block text-xs text-gray-600 mb-1">宽度（像素）</label>
+                  <label className="block text-xs text-gray-600 mb-1">Width (px)</label>
                   <input
                     type="number"
                     value={settings.width || ''}
@@ -451,12 +453,12 @@ export default function ImageConverter() {
                       ...settings,
                       width: e.target.value ? parseInt(e.target.value) : undefined
                     })}
-                    placeholder="保持原宽度"
+                    placeholder="Keep original width"
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-gray-600 mb-1">高度（像素）</label>
+                  <label className="block text-xs text-gray-600 mb-1">Height (px)</label>
                   <input
                     type="number"
                     value={settings.height || ''}
@@ -464,7 +466,7 @@ export default function ImageConverter() {
                       ...settings,
                       height: e.target.value ? parseInt(e.target.value) : undefined
                     })}
-                    placeholder="保持原高度"
+                    placeholder="Keep original height"
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
                 </div>
@@ -481,15 +483,15 @@ export default function ImageConverter() {
             <div className="flex items-center justify-between p-4 border-b border-gray-200">
               <div className="flex items-center gap-2">
                 <FileImage className="h-5 w-5 text-gray-700" />
-                <h3 className="font-medium text-gray-900">图片列表</h3>
-                <span className="text-xs text-gray-500">({images.length} 张)</span>
+                <h3 className="font-medium text-gray-900">Image List</h3>
+                <span className="text-xs text-gray-500">({images.length} images)</span>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={clearAll}
                   className="text-sm text-red-600 hover:text-red-700"
                 >
-                  清空全部
+                  Clear All
                 </button>
               </div>
             </div>
@@ -547,7 +549,7 @@ export default function ImageConverter() {
                           <button
                             onClick={() => downloadSingle(img)}
                             className="p-1 text-green-600 hover:bg-green-50 rounded"
-                            title="下载"
+                            title={t('ui.common.download')}
                           >
                             <Download size={16} />
                           </button>
@@ -559,7 +561,7 @@ export default function ImageConverter() {
                       <button
                         onClick={() => removeImage(img.id)}
                         className="p-1 text-red-600 hover:bg-red-50 rounded"
-                        title="删除"
+                        title="Delete"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -625,12 +627,12 @@ export default function ImageConverter() {
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
           <h3 className="font-medium text-blue-900 mb-2">使用说明</h3>
           <ul className="space-y-1 text-sm text-blue-800">
-            <li>• 支持批量转换多种图片格式</li>
-            <li>• 支持转换为 JPEG、PNG、WebP、BMP 格式</li>
-            <li>• PNG 转 JPEG/BMP 时可自定义背景颜色（处理透明部分）</li>
-            <li>• JPEG/WebP 支持自定义输出质量</li>
-            <li>• 可选择保持原尺寸或自定义输出尺寸</li>
-            <li>• 所有处理均在浏览器本地完成，不会上传到服务器</li>
+            <li>• Support batch conversion of multiple image formats</li>
+            <li>• Support conversion to JPEG, PNG, WebP, BMP formats</li>
+            <li>• PNG to JPEG/BMP: customizable background color (handles transparency)</li>
+            <li>• JPEG/WebP: customizable output quality</li>
+            <li>• Choose to maintain original size or custom output size</li>
+            <li>• {t('ui.common.allProcessingDoneLocallyBrowser')}</li>
           </ul>
         </div>
       )}

@@ -19,6 +19,7 @@ import type {
 } from './types'
 import { QUALITY_PRESETS } from './types'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 export default function ImageCompressor() {
   const [images, setImages] = useState<ImageFile[]>([])
@@ -35,18 +36,19 @@ export default function ImageCompressor() {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { success, error: showError, warning } = useNotification()
+  const { t } = useTranslation()
 
-  // 生成唯一ID
+  // Generate unique ID
   const generateId = () => `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
 
-  // 格式化文件大小
+  // Format file size
   const formatFileSize = (bytes: number): string => {
     if (bytes < 1024) return `${bytes} B`
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
   }
 
-  // 清除结果
+  // Clear results
   useEffect(() => {
     if (images.length > 0) {
       setImages(images.map(img => ({
@@ -59,24 +61,24 @@ export default function ImageCompressor() {
     }
   }, [settings]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 处理文件选择
+  // Handle file selection
   const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || [])
     
     if (files.length === 0) return
 
-    // 验证文件类型
+    // Validate file type
     const validFiles = files.filter(file => {
       const isImage = file.type.startsWith('image/')
       if (!isImage) {
-        showError('文件类型错误', `"${file.name}" 不是图片文件`)
+        showError(t('ui.common.fileTypeError'), `"${file.name}" is not an image file`)
       }
       return isImage
     })
 
     if (validFiles.length === 0) return
 
-    // 创建预览
+    // Create preview
     const newImages: ImageFile[] = []
 
     for (const file of validFiles) {
@@ -93,16 +95,16 @@ export default function ImageCompressor() {
     setImages([...images, ...newImages])
 
     if (validFiles.length > 0) {
-      success('图片已添加', [
-        { label: '数量', value: validFiles.length },
-        { label: '总大小', value: formatFileSize(validFiles.reduce((sum, f) => sum + f.size, 0)) }
+      success('Images added', [
+        { label: 'Count', value: validFiles.length },
+        { label: t('ui.common.fileSize'), value: formatFileSize(validFiles.reduce((sum, f) => sum + f.size, 0)) }
       ])
     }
 
     if (fileInputRef.current) fileInputRef.current.value = ''
   }, [images, showError, success])
 
-  // 创建预览图
+  // Create preview image
   const createPreview = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader()
@@ -112,7 +114,7 @@ export default function ImageCompressor() {
     })
   }
 
-  // 压缩单张图片
+  // Compress single image
   const compressImage = async (
     imageFile: ImageFile,
     settings: CompressionSettings
@@ -122,7 +124,7 @@ export default function ImageCompressor() {
       
       img.onload = () => {
         try {
-          // 计算目标尺寸
+          // Calculate target size
           let { width, height } = img
           
           if (settings.maxWidthOrHeight && (width > settings.maxWidthOrHeight || height > settings.maxWidthOrHeight)) {
@@ -131,40 +133,40 @@ export default function ImageCompressor() {
             height = Math.round(height * ratio)
           }
 
-          // 创建Canvas
+          // Create Canvas
           const canvas = document.createElement('canvas')
           canvas.width = width
           canvas.height = height
           
           const ctx = canvas.getContext('2d')
           if (!ctx) {
-            reject(new Error('无法创建Canvas上下文'))
+            reject(new Error('Cannot create Canvas context'))
             return
           }
 
-          // 绘制图片
+          // Draw image
           ctx.drawImage(img, 0, 0, width, height)
 
-          // 确定输出格式
+          // Determine output format
           let outputFormat = imageFile.file.type
           if (settings.format && settings.format !== 'original') {
             outputFormat = `image/${settings.format}`
           }
 
-          // 确定压缩质量
+          // Determine compression quality
           const quality = settings.quality === 'custom'
             ? settings.customQuality
             : QUALITY_PRESETS[settings.quality]
 
-          // 转换为Blob
+          // Convert to Blob
           canvas.toBlob(
             (blob) => {
               if (!blob) {
-                reject(new Error('图片压缩失败'))
+                reject(new Error('Image compression failed'))
                 return
               }
 
-              // 创建预览
+              // Create preview
               const preview = canvas.toDataURL(outputFormat, quality)
               
               resolve({ blob, preview })
@@ -177,12 +179,12 @@ export default function ImageCompressor() {
         }
       }
 
-      img.onerror = () => reject(new Error('图片加载失败'))
+      img.onerror = () => reject(new Error('Image loading failed'))
       img.src = imageFile.originalPreview
     })
   }
 
-  // 压缩所有图片
+  // Compress all images
   const handleCompress = async () => {
     if (images.length === 0) return
 
@@ -237,19 +239,19 @@ export default function ImageCompressor() {
       const totalCompressedSize = updatedImages.reduce((sum, img) => sum + (img.compressedSize || 0), 0)
       const totalRatio = ((1 - totalCompressedSize / totalOriginalSize) * 100).toFixed(1)
 
-      success('压缩完成', [
-        { label: '成功', value: successCount },
-        { label: '失败', value: errorCount },
-        { label: '总压缩率', value: `${totalRatio}%` }
+      success('Compression complete', [
+        { label: t('ui.common.success'), value: successCount },
+        { label: t('ui.common.error'), value: errorCount },
+        { label: 'Compression Ratio', value: `${totalRatio}%` }
       ])
     }
 
     if (errorCount > 0) {
-      warning('部分图片压缩失败', `${errorCount} 张图片压缩失败`)
+      warning('Some images failed to compress', `${errorCount} images failed to compress`)
     }
   }
 
-  // 下载单张图片
+  // Download single image
   const downloadSingle = async (img: ImageFile) => {
     if (!img.compressedPreview || !img.compressedSize) return
 
@@ -269,12 +271,12 @@ export default function ImageCompressor() {
     URL.revokeObjectURL(url)
   }
 
-  // 批量下载（ZIP）
+  // Batch download (ZIP)
   const downloadAll = async () => {
     const completedImages = images.filter(img => img.status === 'completed' && img.compressedPreview)
     
     if (completedImages.length === 0) {
-      showError('没有可下载的图片', '请先压缩图片')
+      showError('No images to download', 'Please compress images first')
       return
     }
 
@@ -283,7 +285,7 @@ export default function ImageCompressor() {
       return
     }
 
-    // 创建ZIP
+    // Create ZIP
     const zip = new JSZip()
 
     for (const img of completedImages) {
@@ -308,10 +310,10 @@ export default function ImageCompressor() {
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
 
-    success('下载成功', [{ label: '图片数量', value: completedImages.length }])
+    success('Download successful', [{ label: 'Image Count', value: completedImages.length }])
   }
 
-  // 删除图片
+  // Remove image
   const removeImage = (id: string) => {
     setImages(images.filter(img => img.id !== id))
     if (selectedImage?.id === id) {
@@ -319,7 +321,7 @@ export default function ImageCompressor() {
     }
   }
 
-  // 清空所有
+  // Clear all
   const clearAll = () => {
     setImages([])
     setSelectedImage(null)
@@ -341,10 +343,10 @@ export default function ImageCompressor() {
         <label htmlFor="image-upload" className="cursor-pointer">
           <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
           <p className="text-lg font-medium text-gray-900 mb-2">
-            点击或拖拽上传图片
+            {t('ui.common.clickToUpload')} or drag images
           </p>
           <p className="text-sm text-gray-500">
-            支持 JPG、PNG、WebP、GIF 等格式，可批量上传
+            Support JPG, PNG, WebP, GIF formats, batch upload supported
           </p>
         </label>
       </div>
@@ -353,14 +355,14 @@ export default function ImageCompressor() {
       <div className="bg-white border border-gray-200 rounded-lg p-6">
         <div className="flex items-center gap-2 mb-4">
           <Settings className="h-5 w-5 text-gray-700" />
-          <h3 className="font-medium text-gray-900">压缩设置</h3>
+          <h3 className="font-medium text-gray-900">Compression Settings</h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* 压缩质量 */}
+          {/* Compression quality */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              压缩质量
+              Compression Quality
             </label>
             <div className="grid grid-cols-4 gap-2">
               {(['high', 'medium', 'low', 'custom'] as CompressionQuality[]).map(quality => (
@@ -375,10 +377,10 @@ export default function ImageCompressor() {
                     }
                   `}
                 >
-                  {quality === 'high' && '高'}
-                  {quality === 'medium' && '中'}
-                  {quality === 'low' && '低'}
-                  {quality === 'custom' && '自定义'}
+                  {quality === 'high' && 'High'}
+                  {quality === 'medium' && 'Medium'}
+                  {quality === 'low' && 'Low'}
+                  {quality === 'custom' && 'Custom'}
                 </button>
               ))}
             </div>
@@ -395,35 +397,35 @@ export default function ImageCompressor() {
                   className="w-full"
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-1">
-                  <span>低质量</span>
+                  <span>Low Quality</span>
                   <span>{Math.round(settings.customQuality * 100)}%</span>
-                  <span>高质量</span>
+                  <span>High Quality</span>
                 </div>
               </div>
             )}
           </div>
 
-          {/* 输出格式 */}
+          {/* Output format */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              输出格式
+              Output Format
             </label>
             <select
               value={settings.format}
               onChange={(e) => setSettings({ ...settings, format: e.target.value as any })}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
-              <option value="original">保持原格式</option>
+              <option value="original">Keep Original Format</option>
               <option value="jpeg">JPEG</option>
               <option value="png">PNG</option>
               <option value="webp">WebP</option>
             </select>
           </div>
 
-          {/* 尺寸限制 */}
+          {/* Size limit */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              最大宽高（像素）
+              Max Width/Height (px)
             </label>
             <input
               type="number"
@@ -432,10 +434,10 @@ export default function ImageCompressor() {
                 ...settings,
                 maxWidthOrHeight: e.target.value ? parseInt(e.target.value) : undefined
               })}
-              placeholder="不限制"
+              placeholder="No limit"
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
-            <p className="text-xs text-gray-500 mt-1">留空表示不限制尺寸</p>
+            <p className="text-xs text-gray-500 mt-1">Leave empty for no size limit</p>
           </div>
         </div>
       </div>
@@ -447,15 +449,15 @@ export default function ImageCompressor() {
             <div className="flex items-center justify-between p-4 border-b border-gray-200">
               <div className="flex items-center gap-2">
                 <FileImage className="h-5 w-5 text-gray-700" />
-                <h3 className="font-medium text-gray-900">图片列表</h3>
-                <span className="text-xs text-gray-500">({images.length} 张)</span>
+                <h3 className="font-medium text-gray-900">Image List</h3>
+                <span className="text-xs text-gray-500">({images.length} images)</span>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={clearAll}
                   className="text-sm text-red-600 hover:text-red-700"
                 >
-                  清空全部
+                  Clear All
                 </button>
               </div>
             </div>
@@ -467,25 +469,25 @@ export default function ImageCompressor() {
                     key={img.id}
                     className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                   >
-                    {/* 缩略图 */}
+                    {/* Thumbnail */}
                     <img
                       src={img.originalPreview}
                       alt={img.file.name}
                       className="w-16 h-16 object-cover rounded"
                     />
 
-                    {/* 信息 */}
+                    {/* Info */}
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium text-gray-900 truncate">
                         {img.file.name}
                       </div>
                       <div className="text-xs text-gray-500 mt-1 space-x-3">
-                        <span>原始: {formatFileSize(img.originalSize)}</span>
+                        <span>Original: {formatFileSize(img.originalSize)}</span>
                         {img.compressedSize && (
                           <>
                             <span>→</span>
                             <span className="text-green-600 font-medium">
-                              压缩后: {formatFileSize(img.compressedSize)}
+                              Compressed: {formatFileSize(img.compressedSize)}
                             </span>
                             <span className="text-blue-600">
                               (-{img.compressionRatio?.toFixed(1)}%)
@@ -505,7 +507,7 @@ export default function ImageCompressor() {
                       )}
                     </div>
 
-                    {/* 状态图标 */}
+                    {/* Status icon */}
                     <div className="flex items-center gap-2">
                       {img.status === 'completed' && (
                         <CheckCircle className="h-5 w-5 text-green-600" />
@@ -514,20 +516,20 @@ export default function ImageCompressor() {
                         <Loader2 className="h-5 w-5 text-blue-600 animate-spin" />
                       )}
                       
-                      {/* 操作按钮 */}
+                      {/* Action buttons */}
                       {img.status === 'completed' && (
                         <>
                           <button
                             onClick={() => setSelectedImage(img)}
                             className="p-1 text-blue-600 hover:bg-blue-50 rounded"
-                            title="预览对比"
+                            title="Preview Comparison"
                           >
                             <ZoomIn size={16} />
                           </button>
                           <button
                             onClick={() => downloadSingle(img)}
                             className="p-1 text-green-600 hover:bg-green-50 rounded"
-                            title="下载"
+                            title="Download"
                           >
                             <Download size={16} />
                           </button>
@@ -536,7 +538,7 @@ export default function ImageCompressor() {
                       <button
                         onClick={() => removeImage(img.id)}
                         className="p-1 text-red-600 hover:bg-red-50 rounded"
-                        title="删除"
+                        title="Delete"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -551,7 +553,7 @@ export default function ImageCompressor() {
           {progress && (
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
               <div className="flex justify-between text-sm text-blue-900 mb-2">
-                <span>正在压缩: {progress.currentFileName}</span>
+                <span>Compressing: {progress.currentFileName}</span>
                 <span>{progress.current} / {progress.total}</span>
               </div>
               <div className="w-full bg-blue-200 rounded-full h-2">
@@ -573,12 +575,12 @@ export default function ImageCompressor() {
               {isProcessing ? (
                 <>
                   <Loader2 className="h-5 w-5 animate-spin" />
-                  压缩中...
+                  {t('ui.common.processing')}
                 </>
               ) : (
                 <>
                   <TrendingDown className="h-5 w-5" />
-                  开始压缩
+                  Start Compress
                 </>
               )}
             </button>
@@ -590,7 +592,7 @@ export default function ImageCompressor() {
                 className="flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300 transition-colors font-medium"
               >
                 <Download className="h-5 w-5" />
-                下载全部
+                {t('ui.common.downloadAll')}
               </button>
             )}
           </div>
@@ -608,7 +610,7 @@ export default function ImageCompressor() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-medium text-gray-900">压缩对比</h3>
+              <h3 className="font-medium text-gray-900">Compression Comparison</h3>
               <button
                 onClick={() => setSelectedImage(null)}
                 className="text-gray-500 hover:text-gray-700"
@@ -618,29 +620,29 @@ export default function ImageCompressor() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* 原图 */}
+              {/* Original image */}
               <div>
                 <div className="text-sm font-medium text-gray-700 mb-2">
-                  原图 ({formatFileSize(selectedImage.originalSize)})
+                  Original ({formatFileSize(selectedImage.originalSize)})
                 </div>
                 <img
                   src={selectedImage.originalPreview}
-                  alt="原图"
+                  alt="Original"
                   className="w-full rounded border border-gray-200"
                 />
               </div>
 
-              {/* 压缩后 */}
+              {/* Compressed */}
               <div>
                 <div className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                  <span>压缩后 ({formatFileSize(selectedImage.compressedSize || 0)})</span>
+                  <span>Compressed ({formatFileSize(selectedImage.compressedSize || 0)})</span>
                   <span className="text-green-600">
                     -{selectedImage.compressionRatio?.toFixed(1)}%
                   </span>
                 </div>
                 <img
                   src={selectedImage.compressedPreview}
-                  alt="压缩后"
+                  alt="Compressed"
                   className="w-full rounded border border-gray-200"
                 />
               </div>
@@ -652,14 +654,14 @@ export default function ImageCompressor() {
       {/* Usage Tips */}
       {images.length === 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="font-medium text-blue-900 mb-2">使用说明</h3>
+          <h3 className="font-medium text-blue-900 mb-2">{t('ui.common.instructionsTitle')}</h3>
           <ul className="space-y-1 text-sm text-blue-800">
-            <li>• 支持批量压缩多张图片</li>
-            <li>• 可选择不同压缩质量（高/中/低/自定义）</li>
-            <li>• 支持限制最大宽高，自动等比缩放</li>
-            <li>• 可转换图片格式（JPEG、PNG、WebP）</li>
-            <li>• 实时预览压缩前后对比</li>
-            <li>• 所有处理均在浏览器本地完成，不会上传到服务器</li>
+            <li>• Support batch compression of multiple images</li>
+            <li>• Choose different compression quality (high/medium/low/custom)</li>
+            <li>• Support max width/height limits with automatic proportional scaling</li>
+            <li>• Convert image formats (JPEG, PNG, WebP)</li>
+            <li>• Real-time preview of before/after compression</li>
+            <li>• {t('ui.common.allProcessingDoneLocally')}</li>
           </ul>
         </div>
       )}

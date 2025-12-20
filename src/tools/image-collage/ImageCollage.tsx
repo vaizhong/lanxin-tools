@@ -6,11 +6,13 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { Upload, Grid3x3, Trash2, Download, GripVertical } from 'lucide-react'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import type { ImageFile, CollageSettings, CollageResult } from './types'
 import { COLLAGE_LAYOUTS, OUTPUT_FORMATS, IMAGE_FIT_OPTIONS } from './types'
 
 export default function ImageCollage() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const draggedIndex = useRef<number | null>(null)
 
@@ -291,9 +293,9 @@ export default function ImageCollage() {
         />
         <label htmlFor="image-upload" className="cursor-pointer">
           <Upload className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-          <p className="text-lg font-medium mb-2">点击上传图片</p>
-          <p className="text-sm text-gray-500">支持 JPG、PNG、GIF、WebP 等格式</p>
-          <p className="text-sm text-gray-500">支持批量上传</p>
+          <p className="text-lg font-medium mb-2">{t('ui.common.clickToUploadImage')}</p>
+          <p className="text-sm text-gray-500">{t('ui.common.supportImageFormats')}</p>
+          <p className="text-sm text-gray-500">{t('ui.common.supportBatchUpload')}</p>
         </label>
       </div>
 
@@ -301,13 +303,13 @@ export default function ImageCollage() {
       {files.length > 0 && (
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-medium">图片顺序 ({files.length})</h3>
+            <h3 className="font-medium">{t('ui.common.imageOrder')} ({files.length})</h3>
             <button
               onClick={handleClear}
               className="text-sm text-red-600 hover:text-red-700 flex items-center gap-1"
             >
               <Trash2 className="w-4 h-4" />
-              清空
+              {t('ui.common.clearImages')}
             </button>
           </div>
           <div className="space-y-2">
@@ -342,19 +344,19 @@ export default function ImageCollage() {
               </div>
             ))}
           </div>
-          <p className="text-xs text-gray-500 mt-3">💡 提示：拖动图片可调整顺序</p>
+          <p className="text-xs text-gray-500 mt-3">{t('ui.common.dragToReorder')}</p>
         </div>
       )}
 
       {/* 拼图设置 */}
       {files.length > 0 && (
         <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h3 className="font-medium mb-4">拼图设置</h3>
+          <h3 className="font-medium mb-4">{t('ui.common.collageSettings')}</h3>
 
           <div className="space-y-6">
             {/* 布局选择 */}
             <div>
-              <label className="block text-sm font-medium mb-2">拼图布局</label>
+              <label className="block text-sm font-medium mb-2">{t('ui.common.collageLayout')}</label>
               <div className="grid grid-cols-3 gap-2">
                 {COLLAGE_LAYOUTS.map((layout) => (
                   <button
@@ -381,7 +383,7 @@ export default function ImageCollage() {
 
             {/* 间距 */}
             <div>
-              <label className="block text-sm font-medium mb-2">间距: {settings.spacing}px</label>
+              <label className="block text-sm font-medium mb-2">{t('ui.common.spacing')}: {settings.spacing}px</label>
               <input
                 type="range"
                 min="0"
@@ -394,7 +396,7 @@ export default function ImageCollage() {
 
             {/* 内边距 */}
             <div>
-              <label className="block text-sm font-medium mb-2">内边距: {settings.padding}px</label>
+              <label className="block text-sm font-medium mb-2">{t('ui.common.padding')}: {settings.padding}px</label>
               <input
                 type="range"
                 min="0"
@@ -407,7 +409,7 @@ export default function ImageCollage() {
 
             {/* 背景颜色 */}
             <div>
-              <label className="block text-sm font-medium mb-2">背景颜色</label>
+              <label className="block text-sm font-medium mb-2">{t('ui.common.backgroundColor')}</label>
               <div className="flex items-center gap-3">
                 <input
                   type="color"
@@ -431,7 +433,7 @@ export default function ImageCollage() {
             {/* 边框 */}
             <div>
               <label className="block text-sm font-medium mb-2">
-                边框宽度: {settings.borderWidth}px
+                {t('ui.common.borderWidth')}: {settings.borderWidth}px
               </label>
               <input
                 type="range"
@@ -445,7 +447,7 @@ export default function ImageCollage() {
               />
               {settings.borderWidth > 0 && (
                 <div className="mt-2">
-                  <label className="block text-xs mb-1">边框颜色</label>
+                  <label className="block text-xs mb-1">{t('ui.common.borderColor')}</label>
                   <input
                     type="color"
                     value={settings.borderColor}
@@ -461,7 +463,7 @@ export default function ImageCollage() {
             {/* 圆角 */}
             <div>
               <label className="block text-sm font-medium mb-2">
-                圆角: {settings.borderRadius}px
+                {t('ui.common.borderRadius')}: {settings.borderRadius}px
               </label>
               <input
                 type="range"
@@ -477,7 +479,7 @@ export default function ImageCollage() {
 
             {/* 图片填充方式 */}
             <div>
-              <label className="block text-sm font-medium mb-2">图片填充方式</label>
+              <label className="block text-sm font-medium mb-2">{t('ui.common.imageFillMode')}</label>
               <div className="grid grid-cols-3 gap-2">
                 {IMAGE_FIT_OPTIONS.map((option) => (
                   <button
@@ -497,10 +499,10 @@ export default function ImageCollage() {
 
             {/* 输出尺寸 */}
             <div>
-              <label className="block text-sm font-medium mb-2">输出尺寸</label>
+              <label className="block text-sm font-medium mb-2">{t('ui.common.outputSize')}</label>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs mb-1">宽度 (px)</label>
+                  <label className="block text-xs mb-1">{t('ui.common.width')} (px)</label>
                   <input
                     type="number"
                     min="100"
@@ -513,7 +515,7 @@ export default function ImageCollage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs mb-1">高度 (px)</label>
+                  <label className="block text-xs mb-1">{t('ui.common.height')} (px)</label>
                   <input
                     type="number"
                     min="100"
@@ -530,7 +532,7 @@ export default function ImageCollage() {
 
             {/* 输出格式 */}
             <div>
-              <label className="block text-sm font-medium mb-2">输出格式</label>
+              <label className="block text-sm font-medium mb-2">{t('ui.common.outputFormat')}</label>
               <div className="grid grid-cols-3 gap-2">
                 {OUTPUT_FORMATS.map((format) => (
                   <button
@@ -556,11 +558,11 @@ export default function ImageCollage() {
             className="mt-6 w-full bg-blue-500 text-white px-6 py-3 rounded hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2 font-medium"
           >
             {processing ? (
-              <>生成中...</>
+              <>{t('ui.common.generating')}</>
             ) : (
               <>
                 <Grid3x3 className="w-5 h-5" />
-                生成拼图
+                {t('ui.common.generateCollage')}
               </>
             )}
           </button>
@@ -571,7 +573,7 @@ export default function ImageCollage() {
       {result && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-medium text-green-900">拼图生成完成</h3>
+            <h3 className="font-medium text-green-900">{t('ui.common.collageGenerated')}</h3>
             <button
               onClick={handleDownload}
               className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 flex items-center gap-2"
@@ -584,7 +586,7 @@ export default function ImageCollage() {
           <div className="bg-white border border-gray-200 rounded p-4">
             <img
               src={result.blobUrl}
-              alt="拼图"
+              alt={t('ui.common.collagePreview')}
               className="max-w-full h-auto rounded mx-auto"
             />
             <div className="mt-4 text-center text-sm text-gray-600">

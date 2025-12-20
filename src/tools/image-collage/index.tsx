@@ -8,8 +8,7 @@ import ImageCollage from './ImageCollage'
 export default function ImageCollagePage() {
   return (
     <ToolLayout
-      title="照片拼图"
-      description="多种拼图模板、自由布局、自定义间距、边框、圆角，适合社交分享"
+      toolId="image-collage"
     >
       <ImageCollage />
     </ToolLayout>

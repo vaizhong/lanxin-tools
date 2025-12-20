@@ -4,6 +4,7 @@ import { PDFDocument } from 'pdf-lib'
 import * as pdfjsLib from 'pdfjs-dist'
 import type { PdfFile, MergeProgress, MergedPdfResult } from './types'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 
 // 配置 PDF.js worker - 使用本地文件
 pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs'
@@ -21,6 +22,7 @@ export default function PdfMerger() {
   const [mergedResult, setMergedResult] = useState<MergedPdfResult | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   // 生成唯一ID
   const generateId = () => `pdf_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
@@ -33,7 +35,7 @@ export default function PdfMerger() {
       return pdf.numPages
     } catch (err) {
       console.error('获取PDF页数失败:', err)
-      throw new Error('无法读取PDF文件')
+      throw new Error(t('ui.common.fileReadFailed'))
     }
   }
 
@@ -48,7 +50,7 @@ export default function PdfMerger() {
       const canvas = document.createElement('canvas')
       const context = canvas.getContext('2d')
       
-      if (!context) throw new Error('无法创建Canvas上下文')
+      if (!context) throw new Error('Canvas context creation failed')
       
       canvas.height = viewport.height
       canvas.width = viewport.width
@@ -75,14 +77,14 @@ export default function PdfMerger() {
     // 检查文件类型
     const pdfFiles = selectedFiles.filter(file => file.type === 'application/pdf')
     if (pdfFiles.length !== selectedFiles.length) {
-      showError('文件类型错误', '只能上传PDF文件')
+      showError(t('ui.common.fileTypeError'), 'Only PDF files are allowed')
       return
     }
 
     // 检查文件大小
     const oversizedFiles = pdfFiles.filter(file => file.size > 100 * 1024 * 1024) // 100MB
     if (oversizedFiles.length > 0) {
-      showError('文件过大', `以下文件超过100MB：${oversizedFiles.map(f => f.name).join(', ')}`)
+      showError(t('ui.common.fileTooLarge'), `The following files exceed 100MB: ${oversizedFiles.map(f => f.name).join(', ')}`)
     }
 
     // 处理每个文件
@@ -174,18 +176,18 @@ export default function PdfMerger() {
   // 合并PDF
   const handleMerge = async () => {
     if (files.length === 0) {
-      showError('没有文件', '请先上传PDF文件')
+      showError(t('ui.common.noFiles'), t('ui.common.pleaseUploadFiles'))
       return
     }
 
     const readyFiles = files.filter(f => f.status === 'ready')
     if (readyFiles.length === 0) {
-      showError('文件未就绪', '请等待所有文件加载完成')
+      showError(t('ui.common.filesNotReady'), t('ui.common.waitForFilesToLoad'))
       return
     }
 
     if (readyFiles.length < files.length) {
-      showError('部分文件加载失败', '请移除加载失败的文件后再试')
+      showError(t('ui.common.someFilesFailed'), t('ui.common.removeFailedFiles'))
       return
     }
 
@@ -244,13 +246,13 @@ export default function PdfMerger() {
       setProgress(prev => ({ ...prev, status: 'completed' }))
       
       success(
-        '合并成功',
+        t('ui.common.mergeSuccess'),
         [
-          { label: '文件数量', value: readyFiles.length },
-          { label: '总页数', value: totalPages },
-          { label: '文件大小', value: formatFileSize(blob.size) }
+          { label: t('ui.common.fileCount'), value: readyFiles.length },
+          { label: t('ui.common.totalPages'), value: totalPages },
+          { label: t('ui.common.fileSize'), value: formatFileSize(blob.size) }
         ],
-        `已将 ${readyFiles.length} 个PDF文件（共 ${totalPages} 页）合并为一个文件，点击下载按钮保存`
+        t('ui.common.mergedFiles').replace('{count}', readyFiles.length.toString()).replace('{pages}', totalPages.toString())
       )
 
     } catch (err) {
@@ -261,7 +263,7 @@ export default function PdfMerger() {
         error: (err as Error).message 
       }))
       
-      showError('合并失败', (err as Error).message || '未知错误')
+      showError(t('ui.common.mergeFailed'), (err as Error).message || t('ui.common.unknownError'))
     }
   }
 
@@ -291,10 +293,10 @@ export default function PdfMerger() {
         <label htmlFor="pdf-upload" className="cursor-pointer">
           <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
           <p className="text-lg font-medium text-gray-900 mb-2">
-            点击上传或拖拽PDF文件到此处
+            {t('ui.common.clickToUpload')}
           </p>
           <p className="text-sm text-gray-500">
-            支持多个PDF文件，单个文件不超过100MB
+            {t('ui.common.supportMultipleFiles')}, {t('ui.common.maxFileSize')} 100MB
           </p>
         </label>
       </div>
@@ -304,10 +306,10 @@ export default function PdfMerger() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-medium text-gray-900">
-              已添加文件 ({files.length})
+              {t('ui.common.fileCount')}: {files.length}
             </h3>
             <div className="text-sm text-gray-500">
-              共 {totalPages} 页 · {formatFileSize(totalSize)}
+              {t('ui.common.totalPages')}: {totalPages} · {formatFileSize(totalSize)}
             </div>
           </div>
 
@@ -357,16 +359,16 @@ export default function PdfMerger() {
                   <div className="flex items-center gap-3 mt-1 text-sm text-gray-500">
                     {file.status === 'ready' && (
                       <>
-                        <span>{file.pageCount} 页</span>
+                        <span>{file.pageCount} {t('ui.common.page')}</span>
                         <span>·</span>
                         <span>{formatFileSize(file.size)}</span>
                       </>
                     )}
                     {file.status === 'loading' && (
-                      <span className="text-blue-600">加载中...</span>
+                      <span className="text-blue-600">{t('ui.common.loading')}</span>
                     )}
                     {file.status === 'error' && (
-                      <span className="text-red-600">{file.error || '加载失败'}</span>
+                      <span className="text-red-600">{file.error || t('ui.common.processingFailed')}</span>
                     )}
                   </div>
                 </div>
@@ -392,11 +394,11 @@ export default function PdfMerger() {
       {/* 输出设置 */}
       {files.length > 0 && (
         <div className="bg-gray-50 rounded-lg p-6 space-y-4">
-          <h3 className="font-medium text-gray-900">输出设置</h3>
+          <h3 className="font-medium text-gray-900">{t('ui.common.settings')}</h3>
           
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              输出文件名
+              {t('ui.common.outputFileName')}
             </label>
             <input
               type="text"
@@ -413,7 +415,7 @@ export default function PdfMerger() {
               placeholder="merged.pdf"
             />
             <p className="mt-1 text-sm text-gray-500">
-              {!outputFileName.endsWith('.pdf') && '将自动添加 .pdf 后缀'}
+              {!outputFileName.endsWith('.pdf') && '.pdf extension will be added automatically'}
             </p>
           </div>
 
@@ -421,7 +423,7 @@ export default function PdfMerger() {
           {progress.status === 'processing' && (
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-700">正在合并...</span>
+                <span className="text-gray-700">{t('ui.common.processing')}</span>
                 <span className="text-gray-500">
                   {progress.current} / {progress.total}
                 </span>
@@ -433,7 +435,7 @@ export default function PdfMerger() {
                 />
               </div>
               <p className="text-sm text-gray-600">
-                当前: {progress.currentFileName}
+                {t('ui.common.processing')}: {progress.currentFileName}
               </p>
             </div>
           )}
@@ -443,12 +445,12 @@ export default function PdfMerger() {
             <div className="bg-green-50 border border-green-200 rounded-lg p-4">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <h4 className="font-medium text-green-900 mb-2">✓ 合并完成</h4>
+                  <h4 className="font-medium text-green-900 mb-2">✓ {t('ui.common.processingComplete')}</h4>
                   <div className="grid grid-cols-2 gap-2 text-sm text-green-800">
-                    <div>文件数量: {mergedResult.fileCount} 个</div>
-                    <div>总页数: {mergedResult.totalPages} 页</div>
-                    <div className="col-span-2">文件大小: {formatFileSize(mergedResult.fileSize)}</div>
-                    <div className="col-span-2 font-medium">文件名: {mergedResult.fileName}</div>
+                    <div>{t('ui.common.fileCount')}: {mergedResult.fileCount}</div>
+                    <div>{t('ui.common.totalPages')}: {mergedResult.totalPages}</div>
+                    <div className="col-span-2">{t('ui.common.fileSize')}: {formatFileSize(mergedResult.fileSize)}</div>
+                    <div className="col-span-2 font-medium">{t('ui.common.outputFileName')}: {mergedResult.fileName}</div>
                   </div>
                 </div>
               </div>
@@ -463,7 +465,7 @@ export default function PdfMerger() {
                 className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
               >
                 <Download className="h-5 w-5" />
-                下载合并后的PDF
+                {t('ui.common.download')}
               </button>
             ) : (
               <button
@@ -478,12 +480,12 @@ export default function PdfMerger() {
                 {progress.status === 'processing' ? (
                   <>
                     <Loader2 className="h-5 w-5 animate-spin" />
-                    合并中...
+                    {t('ui.common.processing')}
                   </>
                 ) : (
                   <>
                     <Download className="h-5 w-5" />
-                    开始合并
+                    {t('ui.common.start')}
                   </>
                 )}
               </button>
@@ -494,7 +496,7 @@ export default function PdfMerger() {
               className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium flex items-center gap-2"
             >
               <Plus className="h-5 w-5" />
-              添加更多
+              {t('ui.common.add')}
             </button>
           </div>
         </div>
@@ -503,12 +505,12 @@ export default function PdfMerger() {
       {/* 使用提示 */}
       {files.length === 0 && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="font-medium text-blue-900 mb-2">使用说明</h3>
+          <h3 className="font-medium text-blue-900 mb-2">{t('ui.common.instructionsTitle')}</h3>
           <ul className="space-y-1 text-sm text-blue-800">
-            <li>• 支持一次性上传多个PDF文件</li>
-            <li>• 拖拽文件卡片可调整合并顺序</li>
-            <li>• 单个文件大小建议不超过100MB</li>
-            <li>• 所有处理均在浏览器本地完成，不会上传到服务器</li>
+            <li>• {t('ui.common.supportMultipleFiles')}</li>
+            <li>• Drag file cards to adjust merge order</li>
+            <li>• {t('ui.common.maxFileSize')} 100MB recommended</li>
+            <li>• {t('ui.common.allProcessingDoneLocally')}</li>
           </ul>
         </div>
       )}

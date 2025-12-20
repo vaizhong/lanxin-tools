@@ -13,6 +13,7 @@ import * as turf from '@turf/turf'
 import { useNotification } from '../../components/common/Notification'
 import { AutoFallbackTileLayer } from '../../utils/mapTiles'
 import type { MeasurementPoint, MeasurementMode } from './types'
+import { useTranslation } from '../../i18n'
 
 export type InputMode = 'map' | 'manual' | 'file'
 
@@ -40,6 +41,7 @@ function MapClickHandler({
 
 export default function DistanceMeasurement() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   const [inputMode, setInputMode] = useState<InputMode>('map')
   const [mode, setMode] = useState<MeasurementMode>('distance')
@@ -162,23 +164,23 @@ export default function DistanceMeasurement() {
   const handleClearAll = useCallback(() => {
     setPoints([])
     setResult(null)
-    success('已清除所有测量点')
+    success('All measurement points cleared')
   }, [success])
 
   // 格式化距离
   const formatDistance = useCallback((meters: number): string => {
     if (meters < 1000) {
-      return `${meters.toFixed(2)} 米`
+      return `${meters.toFixed(2)} m`
     }
-    return `${(meters / 1000).toFixed(2)} 公里`
+    return `${(meters / 1000).toFixed(2)} km`
   }, [])
 
   // 格式化面积
   const formatArea = useCallback((squareMeters: number): string => {
     if (squareMeters < 10000) {
-      return `${squareMeters.toFixed(2)} 平方米`
+      return `${squareMeters.toFixed(2)} m²`
     }
-    return `${(squareMeters / 10000).toFixed(2)} 公顷`
+    return `${(squareMeters / 10000).toFixed(2)} ha`
   }, [])
 
   // 导出结果
@@ -207,7 +209,7 @@ export default function DistanceMeasurement() {
     link.click()
     URL.revokeObjectURL(url)
 
-    success('导出成功')
+    success('Export successful')
   }, [result, points, mode, success])
 
   // 获取路径坐标（用于绘制）
@@ -223,17 +225,17 @@ export default function DistanceMeasurement() {
     const lng2 = parseFloat(manualInput.point2.lng)
 
     if (isNaN(lat1) || isNaN(lng1) || isNaN(lat2) || isNaN(lng2)) {
-      showError('请输入有效的坐标值')
+      showError('Please enter valid coordinate values')
       return
     }
 
     if (lat1 < -90 || lat1 > 90 || lat2 < -90 || lat2 > 90) {
-      showError('纬度必须在-90到90之间')
+      showError('Latitude must be between -90 and 90')
       return
     }
 
     if (lng1 < -180 || lng1 > 180 || lng2 < -180 || lng2 > 180) {
-      showError('经度必须在-180到180之间')
+      showError('Longitude must be between -180 and 180')
       return
     }
 
@@ -244,8 +246,8 @@ export default function DistanceMeasurement() {
     ) * 1000 // 转换为米
 
     setPoints([
-      { id: 'point1', lat: lat1, lng: lng1, label: '起点' },
-      { id: 'point2', lat: lat2, lng: lng2, label: '终点' },
+      { id: 'point1', lat: lat1, lng: lng1, label: 'Start Point' },
+      { id: 'point2', lat: lat2, lng: lng2, label: 'End Point' },
     ])
 
     setResult({
@@ -375,7 +377,7 @@ export default function DistanceMeasurement() {
   const handleFileCalculate = useCallback(async () => {
     if (!fileData || fileData.lat1ColumnIndex === null || fileData.lng1ColumnIndex === null ||
         fileData.lat2ColumnIndex === null || fileData.lng2ColumnIndex === null) {
-      showError('请选择所有坐标列')
+      showError('Please select all coordinate columns')
       return
     }
 
@@ -458,7 +460,7 @@ export default function DistanceMeasurement() {
       if (fileData.fileType === 'excel') {
         const wb = XLSX.utils.book_new()
         const ws = XLSX.utils.aoa_to_sheet([newHeaders, ...convertedRows])
-        XLSX.utils.book_append_sheet(wb, ws, '距离计算结果')
+        XLSX.utils.book_append_sheet(wb, ws, 'Distance Calculation Results')
         XLSX.writeFile(wb, `distance_calculation_${Date.now()}.xlsx`)
       } else {
         const csv = [

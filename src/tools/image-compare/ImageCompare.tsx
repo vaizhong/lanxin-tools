@@ -6,10 +6,12 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { Upload, GitCompare, Trash2, Download, ZoomIn, ZoomOut } from 'lucide-react'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import type { ImageFile, CompareMode, CompareSettings, CompareResult } from './types'
 
 export default function ImageCompare() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
   const fileInputRef1 = useRef<HTMLInputElement>(null)
   const fileInputRef2 = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -359,12 +361,12 @@ export default function ImageCompare() {
               <div className="flex gap-2 p-2" style={{ transform: `scale(${zoom})` }}>
                 <img
                   src={image1.preview}
-                  alt="图片1"
+                  alt={t('ui.common.image1')}
                   className="flex-1 rounded border border-gray-300"
                 />
                 <img
                   src={image2.preview}
-                  alt="图片2"
+                  alt={t('ui.common.image2')}
                   className="flex-1 rounded border border-gray-300"
                 />
               </div>
@@ -375,7 +377,7 @@ export default function ImageCompare() {
                 <div className="relative">
                   <img
                     src={image1.preview}
-                    alt="图片1"
+                    alt={t('ui.common.image1')}
                     className="w-full h-auto rounded"
                   />
                   <div
@@ -387,7 +389,7 @@ export default function ImageCompare() {
                   >
                     <img
                       src={image2.preview}
-                      alt="图片2"
+                      alt={t('ui.common.image2')}
                       className="w-full h-auto rounded"
                     />
                   </div>
@@ -409,12 +411,12 @@ export default function ImageCompare() {
               <div className="relative" style={{ transform: `scale(${zoom})` }}>
                 <img
                   src={image1.preview}
-                  alt="图片1"
+                  alt={t('ui.common.image1')}
                   className="w-full h-auto rounded"
                 />
                 <img
                   src={image2.preview}
-                  alt="图片2"
+                  alt={t('ui.common.image2')}
                   className="absolute top-0 left-0 w-full h-auto rounded"
                   style={{ opacity: settings.opacity }}
                 />
@@ -425,7 +427,7 @@ export default function ImageCompare() {
               <div style={{ transform: `scale(${zoom})` }}>
                 <img
                   src={result.diffBlobUrl}
-                  alt="差异图"
+                  alt={t('ui.common.diffImage')}
                   className="w-full h-auto rounded"
                 />
               </div>
@@ -442,10 +444,10 @@ export default function ImageCompare() {
             className="bg-blue-500 text-white px-6 py-3 rounded hover:bg-blue-600 flex items-center justify-center gap-2 font-medium mx-auto"
           >
             <GitCompare className="w-5 h-5" />
-            生成差异分析图
+            {t('ui.common.generateDiffImage')}
           </button>
           <p className="text-sm text-gray-600 mt-2">
-            红色区域表示差异，灰色区域表示相同
+            {t('ui.common.diffImageDescription')}
           </p>
         </div>
       )}
@@ -454,13 +456,13 @@ export default function ImageCompare() {
       {result && (
         <div className="bg-green-50 border border-green-200 rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-medium text-green-900">差异分析结果</h3>
+            <h3 className="font-medium text-green-900">{t('ui.common.diffAnalysisResult')}</h3>
             <button
               onClick={handleDownload}
               className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 flex items-center gap-2"
             >
               <Download className="w-4 h-4" />
-              下载差异图
+              {t('ui.common.downloadDiffImage')}
             </button>
           </div>
 
@@ -469,11 +471,11 @@ export default function ImageCompare() {
               <div className="text-2xl font-bold text-blue-600">
                 {result.diffPercentage.toFixed(2)}%
               </div>
-              <div className="text-sm text-gray-600">像素差异率</div>
+              <div className="text-sm text-gray-600">{t('ui.common.pixelDiffRate')}</div>
             </div>
             <img
               src={result.diffBlobUrl}
-              alt="差异图"
+              alt={t('ui.common.diffImage')}
               className="max-w-full h-auto rounded border border-gray-200 mx-auto"
             />
           </div>

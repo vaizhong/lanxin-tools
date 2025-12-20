@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { FileText, Code, Settings, GitCompare, Copy, Check } from 'lucide-react'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import { computeDiff, exportToHTML, exportToText, downloadFile } from './utils'
 import type { DiffConfig, DiffResult, ExportFormat } from './types'
 
 export default function TextDiff() {
   const { success, error } = useNotification()
+  const { t } = useTranslation()
   
   // 文本输入
   const [oldText, setOldText] = useState('')
@@ -31,21 +33,21 @@ export default function TextDiff() {
   // 执行对比
   const handleCompare = () => {
     if (!oldText && !newText) {
-      error('请输入要对比的文本')
+      error(t('ui.common.pleaseEnterText'))
       return
     }
     
     try {
       const result = computeDiff(oldText, newText, config)
       setDiffResult(result)
-      success('对比完成', [
-        { label: '总行数', value: result.statistics.totalLines.toString() },
-        { label: '新增', value: `${result.statistics.addedLines} 行` },
-        { label: '删除', value: `${result.statistics.deletedLines} 行` },
-        { label: '修改', value: `${result.statistics.modifiedLines} 行` },
+      success(t('ui.common.compareComplete'), [
+        { label: t('ui.common.totalLines'), value: result.statistics.totalLines.toString() },
+        { label: t('ui.common.addedLines'), value: `${result.statistics.addedLines} ${t('ui.common.lines')}` },
+        { label: t('ui.common.deletedLines'), value: `${result.statistics.deletedLines} ${t('ui.common.lines')}` },
+        { label: t('ui.common.modifiedLines'), value: `${result.statistics.modifiedLines} ${t('ui.common.lines')}` },
       ])
     } catch (err) {
-      error('对比失败', err instanceof Error ? err.message : '未知错误')
+      error(t('ui.common.compareFailed'), err instanceof Error ? err.message : t('ui.common.unknownError'))
     }
   }
   
@@ -54,9 +56,9 @@ export default function TextDiff() {
     navigator.clipboard.writeText(text).then(() => {
       setCopied(type)
       setTimeout(() => setCopied(null), 2000)
-      success('已复制到剪贴板')
+      success(t('ui.common.copiedToClipboard'))
     }).catch(() => {
-      error('复制失败')
+      error(t('ui.common.copyFailed'))
     })
   }
   
@@ -82,11 +84,11 @@ export default function TextDiff() {
           break
       }
       
-      success('导出成功', [
-        { label: '格式', value: format.toUpperCase() },
+      success('Export successful', [
+        { label: 'Format', value: format.toUpperCase() },
       ])
     } catch (err) {
-      error('导出失败', err instanceof Error ? err.message : '未知错误')
+      error('Export failed', err instanceof Error ? err.message : t('ui.common.unknownError'))
     }
   }
   
@@ -115,26 +117,26 @@ export default function TextDiff() {
       {/* 配置区域 */}
       <div className="border border-gray-200 p-4">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-bold">对比配置</h3>
+          <h3 className="text-sm font-bold">Diff Configuration</h3>
           <Settings size={16} className="text-gray-400" />
         </div>
         
         <div className="grid grid-cols-2 gap-4 text-xs">
           <div>
-            <label className="block mb-1 text-gray-600">对比模式</label>
+            <label className="block mb-1 text-gray-600">Diff Mode</label>
             <select
               value={config.mode}
               onChange={(e) => setConfig(prev => ({ ...prev, mode: e.target.value as any }))}
               className="w-full px-2 py-1 border border-gray-300"
             >
-              <option value="side-by-side">并排对比</option>
-              <option value="unified">统一视图</option>
-              <option value="inline">行内对比</option>
+              <option value="side-by-side">Side by Side</option>
+              <option value="unified">Unified View</option>
+              <option value="inline">Inline</option>
             </select>
           </div>
           
           <div className="space-y-2">
-            <label className="block text-gray-600">选项</label>
+            <label className="block text-gray-600">Options</label>
             <div className="flex items-center gap-2">
               <input
                 type="checkbox"
@@ -143,7 +145,7 @@ export default function TextDiff() {
                 onChange={(e) => setConfig(prev => ({ ...prev, ignoreWhitespace: e.target.checked }))}
                 className="w-4 h-4"
               />
-              <label htmlFor="ignoreWhitespace" className="text-gray-600">忽略空白</label>
+              <label htmlFor="ignoreWhitespace" className="text-gray-600">Ignore Whitespace</label>
             </div>
             <div className="flex items-center gap-2">
               <input
@@ -153,7 +155,7 @@ export default function TextDiff() {
                 onChange={(e) => setConfig(prev => ({ ...prev, ignoreCase: e.target.checked }))}
                 className="w-4 h-4"
               />
-              <label htmlFor="ignoreCase" className="text-gray-600">忽略大小写</label>
+              <label htmlFor="ignoreCase" className="text-gray-600">Ignore Case</label>
             </div>
             <div className="flex items-center gap-2">
               <input
@@ -174,7 +176,7 @@ export default function TextDiff() {
             className="flex items-center gap-2 px-4 py-2 bg-black text-white text-sm hover:bg-gray-800 transition-colors"
           >
             <GitCompare size={16} />
-            <span>开始对比</span>
+            <span>Start Compare</span>
           </button>
         </div>
       </div>
@@ -186,12 +188,12 @@ export default function TextDiff() {
           <div className="flex items-center justify-between px-4 py-2 border-b border-gray-200 bg-gray-50">
             <div className="flex items-center gap-2">
               <FileText size={14} />
-              <span className="text-xs font-medium">原始文本</span>
+              <span className="text-xs font-medium">Original Text</span>
             </div>
             <button
               onClick={() => handleCopy(oldText, 'old')}
               className="p-1 text-gray-400 hover:text-black"
-              title="复制"
+              title={t('ui.common.copy')}
             >
               {copied === 'old' ? <Check size={14} /> : <Copy size={14} />}
             </button>
@@ -202,12 +204,12 @@ export default function TextDiff() {
               setOldText(e.target.value)
               setDiffResult(null)
             }}
-            placeholder="输入或粘贴原始文本..."
+            placeholder="Enter or paste original text..."
             className="w-full h-96 p-4 text-xs font-mono border-0 resize-none focus:outline-none"
             style={{ fontFamily: 'monospace' }}
           />
           <div className="px-4 py-2 border-t border-gray-200 bg-gray-50 text-xs text-gray-500">
-            行数: {oldText.split('\n').length} | 字符数: {oldText.length}
+            Lines: {oldText.split('\n').length} | Characters: {oldText.length}
           </div>
         </div>
         
@@ -216,12 +218,12 @@ export default function TextDiff() {
           <div className="flex items-center justify-between px-4 py-2 border-b border-gray-200 bg-gray-50">
             <div className="flex items-center gap-2">
               <FileText size={14} />
-              <span className="text-xs font-medium">新文本</span>
+              <span className="text-xs font-medium">New Text</span>
             </div>
             <button
               onClick={() => handleCopy(newText, 'new')}
               className="p-1 text-gray-400 hover:text-black"
-              title="复制"
+              title={t('ui.common.copy')}
             >
               {copied === 'new' ? <Check size={14} /> : <Copy size={14} />}
             </button>
@@ -232,12 +234,12 @@ export default function TextDiff() {
               setNewText(e.target.value)
               setDiffResult(null)
             }}
-            placeholder="输入或粘贴新文本..."
+            placeholder="Enter or paste new text..."
             className="w-full h-96 p-4 text-xs font-mono border-0 resize-none focus:outline-none"
             style={{ fontFamily: 'monospace' }}
           />
           <div className="px-4 py-2 border-t border-gray-200 bg-gray-50 text-xs text-gray-500">
-            行数: {newText.split('\n').length} | 字符数: {newText.length}
+            Lines: {newText.split('\n').length} | Characters: {newText.length}
           </div>
         </div>
       </div>
@@ -249,23 +251,23 @@ export default function TextDiff() {
           <div className="border border-gray-200 p-4 bg-gray-50">
             <div className="grid grid-cols-5 gap-4 text-xs">
               <div>
-                <div className="text-gray-600">总行数</div>
+                <div className="text-gray-600">{t('ui.common.totalLines')}</div>
                 <div className="text-lg font-bold text-black">{diffResult.statistics.totalLines}</div>
               </div>
               <div>
-                <div className="text-gray-600">新增</div>
+                <div className="text-gray-600">{t('ui.common.addedLines')}</div>
                 <div className="text-lg font-bold text-green-600">{diffResult.statistics.addedLines}</div>
               </div>
               <div>
-                <div className="text-gray-600">删除</div>
+                <div className="text-gray-600">{t('ui.common.deletedLines')}</div>
                 <div className="text-lg font-bold text-red-600">{diffResult.statistics.deletedLines}</div>
               </div>
               <div>
-                <div className="text-gray-600">修改</div>
+                <div className="text-gray-600">{t('ui.common.modifiedLines')}</div>
                 <div className="text-lg font-bold text-yellow-600">{diffResult.statistics.modifiedLines}</div>
               </div>
               <div>
-                <div className="text-gray-600">未变更</div>
+                <div className="text-gray-600">Unchanged</div>
                 <div className="text-lg font-bold text-gray-600">{diffResult.statistics.unchangedLines}</div>
               </div>
             </div>
@@ -278,14 +280,14 @@ export default function TextDiff() {
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-gray-300 hover:border-black transition-colors"
             >
               <FileText size={14} />
-              <span>导出HTML</span>
+              <span>Export HTML</span>
             </button>
             <button
               onClick={() => handleExport('txt')}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs border border-gray-300 hover:border-black transition-colors"
             >
               <FileText size={14} />
-              <span>导出TXT</span>
+              <span>Export TXT</span>
             </button>
             <button
               onClick={() => handleExport('json')}

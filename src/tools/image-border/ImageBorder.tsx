@@ -7,6 +7,7 @@ import { useState, useCallback, useRef, useEffect } from 'react'
 import { Upload, Square, Trash2, Download } from 'lucide-react'
 import JSZip from 'jszip'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import type {
   ImageFile,
   BorderSettings,
@@ -17,6 +18,7 @@ import { BORDER_STYLES, BORDER_RADIUS_PRESETS, OUTPUT_FORMATS } from './types'
 
 export default function ImageBorder() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // 状态管理
@@ -78,7 +80,7 @@ export default function ImageBorder() {
       }
 
       setFiles(imageFiles)
-      success('图片加载成功', [{ label: '数量', value: `${imageFiles.length} 张` }])
+      success(t('ui.common.imagesLoadedSuccess'), [{ label: t('ui.common.quantity'), value: `${imageFiles.length} ${t('ui.common.sheets')}` }])
     },
     [success, showError]
   )
@@ -124,7 +126,7 @@ export default function ImageBorder() {
     setProgress(null)
     setProcessing(false)
 
-    success('处理完成', [
+    success(t('ui.common.processingComplete'), [
       { label: '成功', value: `${newResults.length} 张` },
       { label: '失败', value: `${files.length - newResults.length} 张` },
     ])
@@ -297,7 +299,7 @@ export default function ImageBorder() {
     link.download = `bordered_images_${Date.now()}.zip`
     link.click()
 
-    success('下载成功', [{ label: '文件数', value: `${results.length} 张` }])
+    success(t('ui.common.downloadSuccess'), [{ label: t('ui.common.fileCount'), value: `${results.length} ${t('ui.common.sheets')}` }])
   }
 
   // 清空文件

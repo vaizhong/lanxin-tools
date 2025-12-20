@@ -14,8 +14,10 @@ import {
   Columns
 } from 'lucide-react'
 import type { FileInfo, JoinResult, JoinType, ProcessLog } from './types'
+import { useTranslation } from '../../i18n'
 
 export default function ExcelVlookup() {
+  const { t } = useTranslation()
   // 文件状态
   const [mainFile, setMainFile] = useState<FileInfo | null>(null)
   const [lookupFile, setLookupFile] = useState<FileInfo | null>(null)
@@ -63,7 +65,7 @@ export default function ExcelVlookup() {
     if (!file) return
 
     try {
-      addLog('info', `正在读取${isMainFile ? '主表' : '查找表'}: ${file.name}`)
+      addLog('info', `Reading ${isMainFile ? 'main table' : 'lookup table'}: ${file.name}`)
       
       const arrayBuffer = await file.arrayBuffer()
       const workbook = XLSX.read(arrayBuffer, { type: 'array' })
@@ -72,7 +74,7 @@ export default function ExcelVlookup() {
       const data = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
 
       if (data.length === 0) {
-        addLog('error', '文件为空')
+        addLog('error', 'File is empty')
         return
       }
 
@@ -92,14 +94,14 @@ export default function ExcelVlookup() {
       if (isMainFile) {
         setMainFile(fileInfo)
         setMainColumns(headers)
-        addLog('success', `主表加载成功: ${dataRows.length}行 × ${headers.length}列`)
+        addLog('success', `Main table loaded successfully: ${dataRows.length} rows × ${headers.length} columns`)
       } else {
         setLookupFile(fileInfo)
         setLookupColumns(headers)
-        addLog('success', `查找表加载成功: ${dataRows.length}行 × ${headers.length}列`)
+        addLog('success', `Lookup table loaded successfully: ${dataRows.length} rows × ${headers.length} columns`)
       }
     } catch (error) {
-      addLog('error', `文件读取失败: ${error}`)
+      addLog('error', `File read failed: ${error}`)
     }
   }
 
@@ -140,24 +142,24 @@ export default function ExcelVlookup() {
    */
   const performJoin = () => {
     if (!mainFile || !lookupFile) {
-      addLog('error', '请先上传主表和查找表')
+      addLog('error', 'Please upload main table and lookup table first')
       return
     }
 
     if (mainKeyColumns.length === 0 || lookupKeyColumns.length === 0) {
-      addLog('error', '请选择关键列')
+      addLog('error', 'Please select key columns')
       return
     }
 
     if (mainKeyColumns.length !== lookupKeyColumns.length) {
-      addLog('error', '主表和查找表的关键列数量必须相同')
+      addLog('error', 'Main table and lookup table must have the same number of key columns')
       return
     }
 
     setProcessing(true)
     setProgress(0)
     setResult(null)
-    addLog('info', `开始执行 ${joinType.toUpperCase()} JOIN...`)
+    addLog('info', `Starting ${joinType.toUpperCase()} JOIN...`)
 
     const startTime = Date.now()
 
@@ -168,7 +170,7 @@ export default function ExcelVlookup() {
       const lookupData = lookupFile.data.slice(1)
 
       // 构建查找表索引
-      addLog('info', '构建查找索引...')
+      addLog('info', 'Building lookup index...')
       const lookupIndex = buildLookupIndex(lookupData, lookupKeyColumns, lookupHeaders)
 
       // 准备结果数据
@@ -189,7 +191,7 @@ export default function ExcelVlookup() {
         })
       ]
 
-      addLog('info', '执行数据关联...')
+      addLog('info', 'Performing data join...')
 
       // 执行关联
       mainData.forEach((mainRow, index) => {
@@ -241,7 +243,7 @@ export default function ExcelVlookup() {
 
       // Right Join: 添加查找表中未匹配的行
       if (joinType === 'right' || joinType === 'outer') {
-        addLog('info', '处理查找表未匹配数据...')
+        addLog('info', 'Processing unmatched lookup table data...')
         const mainIndex = buildLookupIndex(mainData, mainKeyColumns, mainHeaders)
         
         lookupData.forEach(lookupRow => {
@@ -286,10 +288,10 @@ export default function ExcelVlookup() {
 
       setResult(joinResult)
       setProgress(100)
-      addLog('success', `关联完成! 总行数: ${resultData.length}, 匹配率: ${matchRate.toFixed(2)}%`)
-      addLog('info', `耗时: ${timeElapsed}ms`)
+      addLog('success', `Join completed! Total rows: ${resultData.length}, Match rate: ${matchRate.toFixed(2)}%`)
+      addLog('info', `Time elapsed: ${timeElapsed}ms`)
     } catch (error) {
-      addLog('error', `关联失败: ${error}`)
+      addLog('error', `Join failed: ${error}`)
     } finally {
       setProcessing(false)
     }
@@ -302,7 +304,7 @@ export default function ExcelVlookup() {
     if (!result || !mainFile) return
 
     try {
-      addLog('info', '正在生成文件...')
+      addLog('info', 'Generating files...')
 
       const zip = new JSZip()
 
@@ -312,9 +314,9 @@ export default function ExcelVlookup() {
         result.resultHeaders,
         ...result.resultData
       ])
-      XLSX.utils.book_append_sheet(resultWorkbook, resultSheet, '关联结果')
+      XLSX.utils.book_append_sheet(resultWorkbook, resultSheet, 'Join Results')
       const resultBuffer = XLSX.write(resultWorkbook, { type: 'array', bookType: 'xlsx' })
-      zip.file('关联结果.xlsx', resultBuffer)
+      zip.file('join_results.xlsx', resultBuffer)
 
       // 2. 未匹配数据
       if (result.unmatchedData.length > 0) {
@@ -323,44 +325,44 @@ export default function ExcelVlookup() {
           result.unmatchedHeaders,
           ...result.unmatchedData
         ])
-        XLSX.utils.book_append_sheet(unmatchedWorkbook, unmatchedSheet, '未匹配数据')
+        XLSX.utils.book_append_sheet(unmatchedWorkbook, unmatchedSheet, 'Unmatched Data')
         const unmatchedBuffer = XLSX.write(unmatchedWorkbook, { type: 'array', bookType: 'xlsx' })
-        zip.file('未匹配数据.xlsx', unmatchedBuffer)
+        zip.file('unmatched_data.xlsx', unmatchedBuffer)
       }
 
       // 3. 统计报告
       const reportData = [
-        ['数据关联统计报告'],
+        ['Data Join Statistics Report'],
         [''],
-        ['主表文件', mainFile.name],
-        ['查找表文件', lookupFile?.name || ''],
-        ['连接类型', joinType.toUpperCase()],
+        ['Main Table File', mainFile.name],
+        ['Lookup Table File', lookupFile?.name || ''],
+        ['Join Type', joinType.toUpperCase()],
         [''],
-        ['结果统计'],
-        ['总行数', result.totalRows],
-        ['匹配行数', result.matchedRows],
-        ['未匹配行数', result.unmatchedRows],
+        ['Result Statistics'],
+        ['Total Rows', result.totalRows],
+        ['Matched Rows', result.matchedRows],
+        ['Unmatched Rows', result.unmatchedRows],
         ['匹配率', `${result.matchRate.toFixed(2)}%`],
         ['处理时间', `${result.timeElapsed}ms`]
       ]
       const reportWorkbook = XLSX.utils.book_new()
       const reportSheet = XLSX.utils.aoa_to_sheet(reportData)
-      XLSX.utils.book_append_sheet(reportWorkbook, reportSheet, '统计报告')
+      XLSX.utils.book_append_sheet(reportWorkbook, reportSheet, 'Statistics Report')
       const reportBuffer = XLSX.write(reportWorkbook, { type: 'array', bookType: 'xlsx' })
-      zip.file('统计报告.xlsx', reportBuffer)
+      zip.file('statistics_report.xlsx', reportBuffer)
 
       // 生成ZIP
       const blob = await zip.generateAsync({ type: 'blob' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `数据关联结果_${Date.now()}.zip`
+      a.download = `data_join_results_${Date.now()}.zip`
       a.click()
       URL.revokeObjectURL(url)
 
-      addLog('success', 'ZIP文件下载成功')
+      addLog('success', 'ZIP file downloaded successfully')
     } catch (error) {
-      addLog('error', `下载失败: ${error}`)
+      addLog('error', `Download failed: ${error}`)
     }
   }
 
@@ -369,8 +371,8 @@ export default function ExcelVlookup() {
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* 标题 */}
         <div className="mb-8">
-          <h1 className="text-3xl font-light text-gray-900 mb-2">数据关联工具</h1>
-          <p className="text-gray-500">类似Excel VLOOKUP或SQL JOIN功能，支持多种连接方式</p>
+          <h1 className="text-3xl font-light text-gray-900 mb-2">Data Join Tool</h1>
+          <p className="text-gray-500">Similar to Excel VLOOKUP or SQL JOIN, supports multiple join types</p>
         </div>
 
         {/* 文件上传区 */}
@@ -390,15 +392,15 @@ export default function ExcelVlookup() {
             >
               <Upload className="w-12 h-12 text-gray-400" />
               <div className="text-center">
-                <p className="font-medium text-gray-900">主表 (Left Table)</p>
-                <p className="text-sm text-gray-500">点击上传Excel文件</p>
+                <p className="font-medium text-gray-900">Main Table (Left Table)</p>
+                <p className="text-sm text-gray-500">Click to upload Excel file</p>
               </div>
             </button>
             {mainFile && (
               <div className="mt-4 pt-4 border-t border-gray-200 text-sm">
                 <p className="font-medium text-gray-900">{mainFile.name}</p>
                 <p className="text-gray-500 mt-1">
-                  {mainFile.rows} 行 × {mainFile.columns} 列
+                  {mainFile.rows} rows × {mainFile.columns} columns
                 </p>
               </div>
             )}
@@ -419,15 +421,15 @@ export default function ExcelVlookup() {
             >
               <Upload className="w-12 h-12 text-gray-400" />
               <div className="text-center">
-                <p className="font-medium text-gray-900">查找表 (Right Table)</p>
-                <p className="text-sm text-gray-500">点击上传Excel文件</p>
+                <p className="font-medium text-gray-900">Lookup Table (Right Table)</p>
+                <p className="text-sm text-gray-500">Click to upload Excel file</p>
               </div>
             </button>
             {lookupFile && (
               <div className="mt-4 pt-4 border-t border-gray-200 text-sm">
                 <p className="font-medium text-gray-900">{lookupFile.name}</p>
                 <p className="text-gray-500 mt-1">
-                  {lookupFile.rows} 行 × {lookupFile.columns} 列
+                  {lookupFile.rows} rows × {lookupFile.columns} columns
                 </p>
               </div>
             )}
@@ -441,14 +443,14 @@ export default function ExcelVlookup() {
             <div className="border border-gray-200 rounded p-6">
               <div className="flex items-center space-x-2 mb-4">
                 <Link2 className="w-5 h-5 text-gray-700" />
-                <h3 className="font-medium text-gray-900">连接类型</h3>
+                <h3 className="font-medium text-gray-900">Join Type</h3>
               </div>
               <div className="grid grid-cols-4 gap-3">
                 {[
-                  { value: 'left' as JoinType, label: 'Left Join', icon: ArrowLeft, desc: '保留主表所有行' },
-                  { value: 'right' as JoinType, label: 'Right Join', icon: ArrowRight, desc: '保留查找表所有行' },
-                  { value: 'inner' as JoinType, label: 'Inner Join', icon: Link2, desc: '只保留匹配行' },
-                  { value: 'outer' as JoinType, label: 'Outer Join', icon: Columns, desc: '保留所有行' }
+                  { value: 'left' as JoinType, label: 'Left Join', icon: ArrowLeft, desc: 'Keep all rows from main table' },
+                  { value: 'right' as JoinType, label: 'Right Join', icon: ArrowRight, desc: 'Keep all rows from lookup table' },
+                  { value: 'inner' as JoinType, label: 'Inner Join', icon: Link2, desc: 'Keep only matched rows' },
+                  { value: 'outer' as JoinType, label: 'Outer Join', icon: Columns, desc: 'Keep all rows' }
                 ].map(({ value, label, icon: Icon, desc }) => (
                   <button
                     key={value}
@@ -474,7 +476,7 @@ export default function ExcelVlookup() {
             {/* 关键列选择 */}
             <div className="grid grid-cols-2 gap-6">
               <div className="border border-gray-200 rounded p-6">
-                <h3 className="font-medium text-gray-900 mb-4">主表关键列</h3>
+                <h3 className="font-medium text-gray-900 mb-4">Main Table Key Column</h3>
                 <select
                   value={mainKeyColumns[0] || ''}
                   onChange={(e) => {
@@ -492,7 +494,7 @@ export default function ExcelVlookup() {
               </div>
 
               <div className="border border-gray-200 rounded p-6">
-                <h3 className="font-medium text-gray-900 mb-4">查找表关键列</h3>
+                <h3 className="font-medium text-gray-900 mb-4">Lookup Table Key Columns</h3>
                 <select
                   value={lookupKeyColumns[0] || ''}
                   onChange={(e) => {
@@ -550,7 +552,7 @@ export default function ExcelVlookup() {
                     type="text"
                     value={unmatchedValue}
                     onChange={(e) => setUnmatchedValue(e.target.value)}
-                    placeholder="留空或输入默认值"
+                    placeholder={t('ui.common.defaultValue')}
                     className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
                   />
                 </div>

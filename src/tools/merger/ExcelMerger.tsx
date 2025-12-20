@@ -2,8 +2,10 @@ import { useState, useRef } from 'react'
 import * as XLSX from 'xlsx'
 import { Upload, Download, AlertCircle, CheckCircle, XCircle, Trash2 } from 'lucide-react'
 import type { FileInfo, MergeMode, MergeProgress } from './types'
+import { useTranslation } from '../../i18n'
 
 export default function ExcelMerger() {
+  const { t } = useTranslation()
   // 状态管理
   const [files, setFiles] = useState<FileInfo[]>([])
   const [mergeMode, setMergeMode] = useState<MergeMode>('vertical')
@@ -38,7 +40,7 @@ export default function ExcelMerger() {
     if (!uploadedFiles || uploadedFiles.length === 0) return
 
     setLogMessages([])
-    addLog(`开始读取 ${uploadedFiles.length} 个文件...`, 'info')
+    addLog(`Reading ${uploadedFiles.length} files...`, 'info')
 
     const newFiles: FileInfo[] = []
 
@@ -68,14 +70,14 @@ export default function ExcelMerger() {
           sheetToMerge: workbook.SheetNames[0]
         })
 
-        addLog(`✓ ${file.name} - ${rowCount} 行 × ${colCount} 列，${workbook.SheetNames.length} 个工作表`, 'success')
+        addLog(`✓ ${file.name} - ${rowCount} rows × ${colCount} cols, ${workbook.SheetNames.length} sheets`, 'success')
       } catch (error) {
-        addLog(`✗ ${file.name} 读取失败: ${error}`, 'error')
+        addLog(`✗ ${file.name} read failed: ${error}`, 'error')
       }
     }
 
     setFiles(prev => [...prev, ...newFiles])
-    addLog(`成功读取 ${newFiles.length} 个文件`, 'success')
+    addLog(`Successfully read ${newFiles.length} files`, 'success')
 
     // 清空input，允许重复上传相同文件
     if (fileInputRef.current) {
@@ -86,7 +88,7 @@ export default function ExcelMerger() {
   // 删除文件
   const removeFile = (index: number) => {
     setFiles(prev => prev.filter((_, i) => i !== index))
-    addLog(`已移除文件: ${files[index].name}`, 'info')
+    addLog(`Removed file: ${files[index].name}`, 'info')
   }
 
   // 切换文件选中状态
@@ -108,7 +110,7 @@ export default function ExcelMerger() {
     const selectedFiles = files.filter(f => f.selected)
     
     if (selectedFiles.length < 2) {
-      addLog('请至少选择 2 个文件进行合并', 'warning')
+      addLog('Please select at least 2 files to merge', 'warning')
       return
     }
 
@@ -117,12 +119,12 @@ export default function ExcelMerger() {
       total: selectedFiles.length,
       currentFileName: '',
       status: 'processing',
-      message: '开始合并...'
+      message: 'Starting merge...'
     })
 
     abortControllerRef.current = new AbortController()
     setLogMessages([])
-    addLog(`开始合并 ${selectedFiles.length} 个文件，模式: ${getModeLabel(mergeMode)}`, 'info')
+    addLog(`Starting merge of ${selectedFiles.length} files, mode: ${getModeLabel(mergeMode)}`, 'info')
 
     try {
       let mergedWorkbook: XLSX.WorkBook
@@ -141,18 +143,18 @@ export default function ExcelMerger() {
           mergedWorkbook = await mergePreserveSheets(selectedFiles)
           break
         default:
-          throw new Error('未知的合并模式')
+          throw new Error('Unknown merge mode')
       }
 
       // 检查是否取消
       if (abortControllerRef.current?.signal.aborted) {
-        addLog('合并已取消', 'warning')
-        setProgress(prev => ({ ...prev, status: 'idle', message: '已取消' }))
+        addLog('Merge cancelled', 'warning')
+        setProgress(prev => ({ ...prev, status: 'idle', message: 'Cancelled' }))
         return
       }
 
       // 生成文件
-      addLog('正在生成Excel文件...', 'info')
+      addLog('Generating Excel file...', 'info')
       const wbout = XLSX.write(mergedWorkbook, {
         bookType: 'xlsx',
         type: 'array',
@@ -174,13 +176,13 @@ export default function ExcelMerger() {
         total: selectedFiles.length,
         currentFileName: '',
         status: 'completed',
-        message: '合并完成！'
+        message: 'Merge completed!'
       })
 
-      addLog(`✓ 合并完成！文件已下载: ${outputFileName}.xlsx`, 'success')
+      addLog(`✓ Merge completed! File downloaded: ${outputFileName}.xlsx`, 'success')
     } catch (error) {
-      setProgress(prev => ({ ...prev, status: 'error', message: '合并失败' }))
-      addLog(`✗ 合并失败: ${error}`, 'error')
+      setProgress(prev => ({ ...prev, status: 'error', message: 'Merge failed' }))
+      addLog(`✗ Merge failed: ${error}`, 'error')
     }
   }
 
@@ -193,7 +195,7 @@ export default function ExcelMerger() {
       const fileInfo = selectedFiles[i]
       
       if (abortControllerRef.current?.signal.aborted) {
-        throw new Error('操作已取消')
+        throw new Error('Operation cancelled')
       }
 
       setProgress(prev => ({
@@ -203,7 +205,7 @@ export default function ExcelMerger() {
         message: `正在处理 ${fileInfo.name}...`
       }))
 
-      addLog(`处理文件 ${i + 1}/${selectedFiles.length}: ${fileInfo.name}`, 'info')
+      addLog(`Processing file ${i + 1}/${selectedFiles.length}: ${fileInfo.name}`, 'info')
 
       const data = await fileInfo.file.arrayBuffer()
       const workbook = XLSX.read(data, {
@@ -217,7 +219,7 @@ export default function ExcelMerger() {
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
 
       if (jsonData.length === 0) {
-        addLog(`⚠️ ${fileInfo.name} 的工作表 ${sheetName} 为空，已跳过`, 'warning')
+        addLog(`⚠️ Sheet ${sheetName} in ${fileInfo.name} is empty, skipped`, 'warning')
         continue
       }
 
@@ -242,7 +244,7 @@ export default function ExcelMerger() {
     }
 
     const totalRows = mergedData.length
-    addLog(`纵向合并完成，共 ${totalRows} 行数据`, 'success')
+    addLog(`Vertical merge completed, ${totalRows} rows of data`, 'success')
 
     const newWorkbook = XLSX.utils.book_new()
     const newWorksheet = XLSX.utils.aoa_to_sheet(mergedData)
@@ -261,14 +263,14 @@ export default function ExcelMerger() {
       const fileInfo = selectedFiles[i]
       
       if (abortControllerRef.current?.signal.aborted) {
-        throw new Error('操作已取消')
+        throw new Error('Operation cancelled')
       }
 
       setProgress(prev => ({
         ...prev,
         current: i + 1,
         currentFileName: fileInfo.name,
-        message: `正在读取 ${fileInfo.name}...`
+        message: `Reading ${fileInfo.name}...`
       }))
 
       const data = await fileInfo.file.arrayBuffer()
@@ -294,7 +296,7 @@ export default function ExcelMerger() {
       mergedData.push(mergedRow)
     }
 
-    addLog(`横向合并完成，共 ${mergedData.length} 行，${mergedData[0]?.length || 0} 列`, 'success')
+    addLog(`Horizontal merge completed, ${mergedData.length} rows, ${mergedData[0]?.length || 0} columns`, 'success')
 
     const newWorkbook = XLSX.utils.book_new()
     const newWorksheet = XLSX.utils.aoa_to_sheet(mergedData)
@@ -316,7 +318,7 @@ export default function ExcelMerger() {
       const fileInfo = selectedFiles[i]
       
       if (abortControllerRef.current?.signal.aborted) {
-        throw new Error('操作已取消')
+        throw new Error('Operation cancelled')
       }
 
       setProgress(prev => ({
@@ -340,12 +342,12 @@ export default function ExcelMerger() {
       const uniqueSheetName = `${fileInfo.name.replace(/\.[^.]+$/, '')}_${sheetName}`.substring(0, 31)
       
       XLSX.utils.book_append_sheet(newWorkbook, worksheet, uniqueSheetName)
-      addLog(`添加工作表: ${uniqueSheetName}`, 'info')
+      addLog(`Added sheet: ${uniqueSheetName}`, 'info')
 
       await new Promise(resolve => setTimeout(resolve, 10))
     }
 
-    addLog(`保留Sheet合并完成，共 ${newWorkbook.SheetNames.length} 个工作表`, 'success')
+    addLog(`Preserve sheets merge completed, ${newWorkbook.SheetNames.length} sheets`, 'success')
 
     return newWorkbook
   }
@@ -354,17 +356,17 @@ export default function ExcelMerger() {
   const handleCancel = () => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort()
-      addLog('正在取消操作...', 'warning')
+      addLog('Cancelling operation...', 'warning')
     }
   }
 
   // 获取模式标签
   const getModeLabel = (mode: MergeMode): string => {
     const labels = {
-      vertical: '纵向合并（追加行）',
-      horizontal: '横向合并（追加列）',
-      sheets: '多Sheet合并为一个',
-      preserve: '保留各自Sheet'
+      vertical: 'Vertical Merge (Append Rows)',
+      horizontal: 'Horizontal Merge (Append Columns)',
+      sheets: 'Merge Multiple Sheets into One',
+      preserve: 'Preserve Individual Sheets'
     }
     return labels[mode]
   }
@@ -386,8 +388,8 @@ export default function ExcelMerger() {
         />
         <label htmlFor="file-upload" className="cursor-pointer">
           <Upload className="mx-auto mb-4 text-gray-400" size={48} strokeWidth={1.5} />
-          <p className="text-lg font-medium mb-2">点击上传或拖拽Excel文件</p>
-          <p className="text-sm text-gray-500">支持 .xlsx 和 .xls 格式，可同时上传多个文件</p>
+          <p className="text-lg font-medium mb-2">{t('ui.common.clickToUpload')} Excel files</p>
+          <p className="text-sm text-gray-500">Support .xlsx and .xls formats, can upload multiple files</p>
         </label>
       </div>
 
@@ -395,7 +397,7 @@ export default function ExcelMerger() {
       {files.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold">已上传文件 ({files.length})</h3>
+            <h3 className="text-lg font-bold">Uploaded Files ({files.length})</h3>
             <button
               onClick={() => {
                 setFiles([])
@@ -404,7 +406,7 @@ export default function ExcelMerger() {
               className="text-sm text-gray-500 hover:text-black transition-colors flex items-center space-x-1"
             >
               <Trash2 size={14} />
-              <span>清空全部</span>
+              <span>Clear All</span>
             </button>
           </div>
 
@@ -427,11 +429,11 @@ export default function ExcelMerger() {
                     <div className="flex-1">
                       <p className="font-medium">{fileInfo.name}</p>
                       <p className="text-sm text-gray-600 mt-1">
-                        {fileInfo.rowCount} 行 × {fileInfo.colCount} 列 | {fileInfo.sheets.length} 个工作表
+                        {fileInfo.rowCount} rows × {fileInfo.colCount} cols | {fileInfo.sheets.length} sheets
                       </p>
                       {fileInfo.sheets.length > 1 && (
                         <div className="mt-2">
-                          <label className="text-xs text-gray-600 block mb-1">选择工作表:</label>
+                          <label className="text-xs text-gray-600 block mb-1">Select Sheet:</label>
                           <select
                             value={fileInfo.sheetToMerge}
                             onChange={(e) => updateSelectedSheet(index, e.target.value)}
@@ -461,11 +463,11 @@ export default function ExcelMerger() {
       {/* 合并配置 */}
       {files.length >= 2 && (
         <div className="border border-gray-200 rounded-lg p-6 space-y-4">
-          <h3 className="text-lg font-bold">合并设置</h3>
+          <h3 className="text-lg font-bold">Merge Settings</h3>
 
           {/* 合并模式 */}
           <div>
-            <label className="block text-sm font-medium mb-2">合并模式</label>
+            <label className="block text-sm font-medium mb-2">Merge Mode</label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {(['vertical', 'horizontal', 'sheets', 'preserve'] as MergeMode[]).map(mode => (
                 <label
@@ -501,7 +503,7 @@ export default function ExcelMerger() {
                 className="rounded"
               />
               <label htmlFor="keepHeader" className="text-sm">
-                保留标题行（仅保留第一个文件的标题行）
+                Keep Header Row (only keep first file's header row)
               </label>
             </div>
           )}
@@ -509,7 +511,7 @@ export default function ExcelMerger() {
           {/* 输出文件名 */}
           <div>
             <label htmlFor="outputFileName" className="block text-sm font-medium mb-2">
-              输出文件名
+              {t('ui.common.outputFileName')}
             </label>
             <input
               type="text"
@@ -519,7 +521,7 @@ export default function ExcelMerger() {
               placeholder="merged"
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent"
             />
-            <p className="text-xs text-gray-500 mt-1">不需要添加 .xlsx 后缀</p>
+            <p className="text-xs text-gray-500 mt-1">{t('ui.common.noNeedExtension')}</p>
           </div>
 
           {/* 操作按钮 */}
@@ -530,7 +532,7 @@ export default function ExcelMerger() {
               className="flex-1 flex items-center justify-center space-x-2 bg-black text-white px-6 py-3 rounded-lg hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <Download size={20} strokeWidth={1.5} />
-              <span>开始合并 ({selectedCount} 个文件)</span>
+              <span>{t('ui.common.startMerge')} ({selectedCount}{t('ui.common.files')})</span>
             </button>
 
             {progress.status === 'processing' && (
@@ -538,7 +540,7 @@ export default function ExcelMerger() {
                 onClick={handleCancel}
                 className="px-6 py-3 border border-gray-300 rounded-lg hover:border-red-600 hover:text-red-600 transition-colors"
               >
-                取消
+                {t('ui.common.cancel')}
               </button>
             )}
           </div>
@@ -549,7 +551,7 @@ export default function ExcelMerger() {
       {progress.status !== 'idle' && (
         <div className="border border-gray-200 rounded-lg p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold">处理进度</h3>
+            <h3 className="text-lg font-bold">Processing Progress</h3>
             <div className="flex items-center space-x-2">
               {progress.status === 'processing' && (
                 <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
@@ -571,7 +573,7 @@ export default function ExcelMerger() {
               />
             </div>
             {progress.currentFileName && (
-              <p className="text-xs text-gray-600">正在处理: {progress.currentFileName}</p>
+              <p className="text-xs text-gray-600">Processing: {progress.currentFileName}</p>
             )}
           </div>
         </div>
@@ -580,7 +582,7 @@ export default function ExcelMerger() {
       {/* 处理日志 */}
       {logMessages.length > 0 && (
         <div className="border border-gray-200 rounded-lg p-6 space-y-3">
-          <h3 className="text-lg font-bold">处理日志</h3>
+          <h3 className="text-lg font-bold">Processing Log</h3>
           <div className="bg-gray-50 rounded-lg p-4 max-h-64 overflow-y-auto font-mono text-xs space-y-1">
             {logMessages.map((msg, index) => (
               <div key={index} className="text-gray-700">{msg}</div>
@@ -591,14 +593,14 @@ export default function ExcelMerger() {
 
       {/* 使用说明 */}
       <div className="border border-gray-200 rounded-lg p-6 space-y-3">
-        <h3 className="text-lg font-bold">使用说明</h3>
+        <h3 className="text-lg font-bold">{t('ui.common.instructionsTitle')}</h3>
         <div className="text-sm text-gray-700 space-y-2">
-          <p><strong>纵向合并：</strong>将多个文件的数据行依次追加，生成一个包含所有行的文件</p>
-          <p><strong>横向合并：</strong>将多个文件的列依次拼接，生成一个包含所有列的文件</p>
-          <p><strong>多Sheet合并：</strong>将选中的多个Sheet合并成一个Sheet</p>
-          <p><strong>保留Sheet：</strong>将多个文件的Sheet都保留到一个文件中</p>
+          <p><strong>Vertical Merge:</strong> Append rows from multiple files sequentially to generate one file with all rows</p>
+          <p><strong>Horizontal Merge:</strong> Concatenate columns from multiple files sequentially to generate one file with all columns</p>
+          <p><strong>Merge Multiple Sheets:</strong> Merge selected multiple sheets into one sheet</p>
+          <p><strong>Preserve Sheets:</strong> Keep all sheets from multiple files in one file</p>
           <p className="text-xs text-gray-500 mt-3">
-            ⚠️ 数据仅在浏览器本地处理，不会上传至服务器
+            ⚠️ {t('ui.common.allProcessingDoneLocally')}
           </p>
         </div>
       </div>
