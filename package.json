@@ -8,7 +8,7 @@
     "build": "tsc && vite build && node scripts/generate-sitemap.js",
     "preview": "vite preview",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "postinstall": "mkdir -p public && cp node_modules/pdfjs-dist/build/pdf.worker.min.mjs public/pdf.worker.min.mjs"
+    "postinstall": "node scripts/copy-pdf-worker.js"
   },
   "dependencies": {
     "@turf/turf": "^7.3.1",

@@ -261,7 +261,7 @@ export default function ExcelConverter() {
     if (csvConfig.encoding === 'GBK') {
       // Note: Browser doesn't natively support GBK encoding, using UTF-8 as alternative
       // For true GBK encoding, additional library is needed
-      addLog('⚠️ Browser doesn't natively support GBK encoding, using UTF-8 as alternative', 'warning')
+      addLog('⚠️ Browser doesn\'t natively support GBK encoding, using UTF-8 as alternative', 'warning')
     }
     
     const encoder = new TextEncoder()

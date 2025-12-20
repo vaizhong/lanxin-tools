@@ -3,10 +3,7 @@ import * as XLSX from 'xlsx'
 import JSZip from 'jszip'
 import { Upload, CheckCircle, Filter as FilterIcon } from 'lucide-react'
 import type { DedupMode, DedupConfig, DedupResult, DuplicateGroup } from './types'
-import { useTranslation } from '../../i18n'
-
 export default function ExcelDedup() {
-  const { t } = useTranslation()
   // 状态管理
   const [file, setFile] = useState<File | null>(null)
   const [fileData, setFileData] = useState<any[][] | null>(null)

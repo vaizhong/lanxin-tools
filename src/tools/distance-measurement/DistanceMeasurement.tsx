@@ -13,8 +13,6 @@ import * as turf from '@turf/turf'
 import { useNotification } from '../../components/common/Notification'
 import { AutoFallbackTileLayer } from '../../utils/mapTiles'
 import type { MeasurementPoint, MeasurementMode } from './types'
-import { useTranslation } from '../../i18n'
-
 export type InputMode = 'map' | 'manual' | 'file'
 
 // 修复Leaflet默认图标问题
@@ -41,7 +39,6 @@ function MapClickHandler({
 
 export default function DistanceMeasurement() {
   const { success, error: showError } = useNotification()
-  const { t } = useTranslation()
 
   const [inputMode, setInputMode] = useState<InputMode>('map')
   const [mode, setMode] = useState<MeasurementMode>('distance')

@@ -7,6 +7,7 @@ import { useState, useCallback, useRef, useEffect } from 'react'
 import { Upload, Wand2, Trash2, Download } from 'lucide-react'
 import JSZip from 'jszip'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import type {
   ImageFile,
   FilterSettings,
@@ -17,6 +18,7 @@ import { FILTER_PRESETS, OUTPUT_FORMATS } from './types'
 
 export default function ImageFilter() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // 状态管理
