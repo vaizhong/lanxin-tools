@@ -50,7 +50,7 @@ export default function ImageCollage() {
 
       for (const file of selectedFiles) {
         if (!file.type.startsWith('image/')) {
-          showError('文件格式错误')
+          showError(t('ui.common.fileTypeError'))
           continue
         }
 
@@ -63,7 +63,7 @@ export default function ImageCollage() {
             height: img.height,
           })
         } catch (err) {
-          showError('图片加载失败')
+          showError(t('ui.common.imageLoadFailed'))
         }
       }
 
@@ -86,7 +86,7 @@ export default function ImageCollage() {
   // 生成拼图
   const handleGenerate = useCallback(async () => {
     if (files.length === 0) {
-      showError('请先上传图片')
+      showError(t('ui.common.pleaseUploadImageFirst'))
       return
     }
 
@@ -95,9 +95,9 @@ export default function ImageCollage() {
     try {
       const result = await createCollage()
       setResult(result)
-      success('拼图生成成功')
+      success(t('ui.common.collageGeneratedSuccess'))
     } catch (err) {
-      showError('拼图生成失败')
+      showError(t('ui.common.collageGeneratedFailed'))
     } finally {
       setProcessing(false)
     }
@@ -259,7 +259,7 @@ export default function ImageCollage() {
     link.download = `collage_${Date.now()}.${ext}`
     link.click()
 
-    success('下载成功')
+    success(t('ui.common.downloadSuccess'))
   }
 
   // 清空

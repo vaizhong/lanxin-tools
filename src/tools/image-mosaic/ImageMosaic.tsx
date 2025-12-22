@@ -60,7 +60,7 @@ export default function ImageMosaic() {
 
       for (const file of selectedFiles) {
         if (!file.type.startsWith('image/')) {
-          showError('文件格式错误')
+          showError(t('ui.common.fileTypeError'))
           continue
         }
 
@@ -73,7 +73,7 @@ export default function ImageMosaic() {
             originalHeight: img.height,
           })
         } catch (err) {
-          showError('图片加载失败')
+          showError(t('ui.common.imageLoadFailed'))
         }
       }
 
@@ -284,7 +284,7 @@ export default function ImageMosaic() {
   // 处理图片
   const handleProcess = useCallback(async () => {
     if (files.length === 0) {
-      showError('请先上传图片')
+      showError(t('ui.common.pleaseUploadImageFirst'))
       return
     }
 
@@ -305,7 +305,7 @@ export default function ImageMosaic() {
         const result = await processImage(img, imageFile.file.name, areas)
         newResults.push(result)
       } catch (err) {
-        showError('处理失败')
+        showError(t('ui.common.processingFailed'))
       }
     }
 

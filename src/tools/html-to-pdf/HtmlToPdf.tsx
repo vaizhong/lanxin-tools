@@ -290,7 +290,7 @@ export default function HtmlToPdf() {
     link.download = `document_${Date.now()}.pdf`
     link.click()
 
-    success('下载成功')
+    success(t('ui.common.downloadSuccess'))
   }
 
   // 格式化文件大小

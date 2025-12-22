@@ -453,7 +453,7 @@ export default function PdfWatermark() {
       ], 'Watermark added, click download button to save file')
 
     } catch (err) {
-      console.error('添加水印失败:', err)
+      console.error('Failed to add watermark:', err)
       setProgress(prev => ({
         ...prev,
         status: 'error',

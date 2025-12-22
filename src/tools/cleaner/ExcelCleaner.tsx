@@ -464,7 +464,7 @@ export default function ExcelCleaner() {
   const generateFile = async (cleanedData: any[][]) => {
     const baseName = file!.name.replace(/\.[^.]+$/, '')
 
-    addLog('正在生成Excel文件...', 'info')
+    addLog(t('ui.common.generatingExcelFile'), 'info')
     const workbook = XLSX.utils.book_new()
     const worksheet = XLSX.utils.aoa_to_sheet(cleanedData)
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Cleaned Data')

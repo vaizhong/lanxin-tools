@@ -112,7 +112,7 @@ const ExcelSplitter = () => {
         
         setFileInfo({ totalRows, fileSizeMB, sheetNames })
       } catch (err) {
-        console.error('读取文件信息失败:', err)
+        console.error(t('ui.common.readingFileInfoFailed'), err)
         error(t('ui.common.fileReadFailed'), 'Please ensure the file format is correct and not corrupted')
         setFile(null)
         setFileInfo(null)
@@ -133,7 +133,7 @@ const ExcelSplitter = () => {
         
         if (fileSizeMB > 50) {
           const confirm = window.confirm(
-            `文件大小为 ${fileSizeMB.toFixed(2)} MB，处理可能需要较长时间。\n\n是否继续？`
+            t('ui.common.fileSizeWarning').replace('{size}', fileSizeMB.toFixed(2))
           )
           if (!confirm) {
             setFile(null)
@@ -157,7 +157,7 @@ const ExcelSplitter = () => {
         
         setFileInfo({ totalRows, fileSizeMB, sheetNames })
       } catch (err) {
-        console.error('读取文件信息失败:', err)
+        console.error(t('ui.common.readingFileInfoFailed'), err)
         error(t('ui.common.fileReadFailed'), 'Please ensure the file format is correct and not corrupted')
         setFile(null)
         setFileInfo(null)
@@ -433,10 +433,10 @@ const ExcelSplitter = () => {
       // 如果选择打包下载，创建ZIP对象
       const zip = config.downloadAsZip ? new JSZip() : null
       
-      console.log('下载模式:', config.downloadAsZip ? 'ZIP打包下载' : '单独下载')
-      console.log('文件数量:', filesCount)
+      console.log(t('ui.common.downloadMode'), config.downloadAsZip ? t('ui.common.zipPackageDownload') : t('ui.common.separateDownload'))
+      console.log(t('ui.common.fileCount'), filesCount)
       
-      setProgress({ current: 30, total: 100, message: `正在拆分数据... (0/${filesCount})` })
+      setProgress({ current: 30, total: 100, message: t('ui.common.splittingData').replace('{current}', '0').replace('{total}', String(filesCount)) })
 
       addLog(t('ui.common.preparingToGenerate').replace('{count}', String(filesCount)))
 
@@ -444,8 +444,8 @@ const ExcelSplitter = () => {
       for (let i = 0; i < filesCount; i++) {
         // 检查是否取消
         if (isCancelling || !processingRef.current) {
-          addLog('⚠️ 操作已取消')
-          warning('操作已取消', '拆分操作被用户终止')
+          addLog(`⚠️ ${t('ui.common.operationCancelled')}`)
+          warning(t('ui.common.operationCancelled'), t('ui.common.operationCancelledByUser'))
           return
         }
         
@@ -454,7 +454,7 @@ const ExcelSplitter = () => {
         setProgress({ 
           current: progressPercent, 
           total: 100, 
-          message: `正在处理第 ${i + 1}/${filesCount} 个文件...` 
+          message: t('ui.common.processingFileNumber').replace('{current}', String(i + 1)).replace('{total}', String(filesCount)) 
         })
         
         addLog(t('ui.common.processingFile')
@@ -538,7 +538,7 @@ const ExcelSplitter = () => {
             }
           }
         } catch (e) {
-          console.warn('部分格式信息无法保留:', e)
+          console.warn(t('ui.common.someFormatInfoCannotBePreserved'), e)
         }
         
         // 添加工作表到工作簿

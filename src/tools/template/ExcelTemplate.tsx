@@ -329,10 +329,10 @@ export default function ExcelTemplate() {
       }
 
       setResult(generateResult)
-      addLog(`Generation completed! Success: ${successCount}, Failed: ${failedCount}, Time: ${timeElapsed}ms`)
+      addLog(t('ui.common.generationCompleted').replace('{success}', String(successCount)).replace('{failed}', String(failedCount)).replace('{time}', String(timeElapsed)))
 
       // 下载ZIP
-      addLog('Packing ZIP...')
+      addLog(t('ui.common.packingZip'))
       const blob = await zip.generateAsync({ type: 'blob' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')

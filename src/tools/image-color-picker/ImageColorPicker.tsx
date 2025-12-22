@@ -30,7 +30,7 @@ export default function ImageColorPicker() {
       if (!file) return
 
       if (!file.type.startsWith('image/')) {
-        showError('请上传图片文件')
+        showError(t('ui.common.pleaseUploadImage'))
         return
       }
 
@@ -44,9 +44,9 @@ export default function ImageColorPicker() {
         })
         setColors([])
         setPalette([])
-        success('图片加载成功')
+        success(t('ui.common.imageLoadSuccess'))
       } catch (err) {
-        showError('图片加载失败')
+        showError(t('ui.common.imageLoadFailed'))
       }
     },
     [success, showError]
@@ -171,7 +171,7 @@ export default function ImageColorPicker() {
   // 生成调色板（提取主色调）
   const handleGeneratePalette = useCallback(() => {
     if (!canvasRef.current) {
-      showError('请先上传图片')
+      showError(t('ui.common.pleaseUploadImageFirst'))
       return
     }
 
@@ -248,7 +248,7 @@ export default function ImageColorPicker() {
   // 导出调色板
   const handleExportPalette = () => {
     if (palette.length === 0) {
-      showError('请先生成调色板')
+      showError(t('ui.common.generatePaletteFirst'))
       return
     }
 
@@ -268,7 +268,7 @@ export default function ImageColorPicker() {
     link.download = `palette_${Date.now()}.json`
     link.click()
 
-    success('调色板已导出')
+    success(t('ui.common.paletteExported'))
   }
 
   // 清空

@@ -10,6 +10,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import * as XLSX from 'xlsx'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import { AutoFallbackTileLayer } from '../../utils/mapTiles'
 import type { Route, RoutePoint } from './types'
 import {
@@ -69,6 +70,7 @@ function MapClickHandler({
 
 export default function RoutePlanner() {
   const { success } = useNotification()
+  const { t } = useTranslation()
 
   const [routes, setRoutes] = useState<Route[]>([])
   const [currentRoute, setCurrentRoute] = useState<Route | null>(null)
@@ -127,7 +129,7 @@ export default function RoutePlanner() {
       setRoutes(routes.map((r) => (r.id === updatedRoute.id ? updatedRoute : r)))
       setAddingPoint(false)
 
-      success('路径点已添加')
+      success(t('ui.common.routePointAdded'))
     },
     [currentRoute, routes, pointMode, success]
   )
@@ -154,7 +156,7 @@ export default function RoutePlanner() {
       if (currentRoute?.id === routeId) {
         setCurrentRoute(updatedRoute)
       }
-      success('路径点已删除')
+      success(t('ui.common.routePointDeleted'))
     },
     [routes, currentRoute, success]
   )
@@ -171,7 +173,7 @@ export default function RoutePlanner() {
     }
     setCurrentRoute(newRoute)
     setRoutes([...routes, newRoute])
-    success('新路径已创建')
+    success(t('ui.common.newRouteCreated'))
   }, [routes, success])
 
   // 导出路径
@@ -205,7 +207,7 @@ export default function RoutePlanner() {
       const ws = XLSX.utils.aoa_to_sheet(data)
       XLSX.utils.book_append_sheet(wb, ws, '路径规划')
       XLSX.writeFile(wb, `route_${Date.now()}.xlsx`)
-      success('路径已导出')
+      success(t('ui.common.routeExported'))
     },
     [success]
   )

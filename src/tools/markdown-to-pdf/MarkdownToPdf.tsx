@@ -275,7 +275,7 @@ function hello() {
   // 转换PDF
   const handleConvert = useCallback(async () => {
     if (!settings.markdown.trim()) {
-      showError('请输入Markdown内容')
+      showError(t('ui.common.pleaseEnterMarkdownContent'))
       return
     }
 
@@ -471,7 +471,7 @@ function hello() {
     link.download = `document_${Date.now()}.${extension}`
     link.click()
 
-    success('下载成功')
+    success(t('ui.common.downloadSuccess'))
   }
 
   // 格式化文件大小

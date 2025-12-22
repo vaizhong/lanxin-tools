@@ -369,7 +369,7 @@ export default function ImageCropper() {
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
 
-    success('下载成功', [{ label: '图片数量', value: completedImages.length }])
+    success(t('ui.common.downloadSuccess'), [{ label: t('ui.common.imageCount'), value: completedImages.length }])
   }
 
   // 删除图片

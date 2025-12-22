@@ -37,29 +37,29 @@ export default function PdfBookmarks() {
   const { success, error: showError, warning } = useNotification()
   const { t } = useTranslation()
 
-  // 生成唯一ID
+  // Generate unique ID
   const generateId = () => `bookmark_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
 
-  // 解析PDF书签（简化版 - pdf-lib不完全支持读取书签）
+  // Parse PDF bookmarks (simplified - pdf-lib has limited support for reading bookmarks)
   const parseBookmarks = async (): Promise<Bookmark[]> => {
-    // 注意：pdf-lib对书签的读取支持有限
-    // 这里返回空数组，用户可以手动添加
+    // Note: pdf-lib has limited support for reading bookmarks
+    // Returns empty array, users can manually add bookmarks
     return []
   }
 
-  // 处理文件上传
+  // Handle file upload
   const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0]
 
     if (!selectedFile) return
 
     if (selectedFile.type !== 'application/pdf') {
-      showError(t('ui.common.fileTypeError'), 'Only PDF files are allowed')
+      showError(t('ui.common.fileTypeError'), t('ui.common.onlyPdfFilesAllowed'))
       return
     }
 
     if (selectedFile.size > 100 * 1024 * 1024) {
-      showError(t('ui.common.fileTooLarge'), 'File size cannot exceed 100MB')
+      showError(t('ui.common.fileTooLarge'), t('ui.common.fileSizeCannotExceed100MB'))
       return
     }
 
@@ -74,7 +74,7 @@ export default function PdfBookmarks() {
       const pages = pdfDoc.getPageCount()
       setTotalPages(pages)
 
-      // 尝试读取书签
+      // Try to read bookmarks
       const existingBookmarks = await parseBookmarks()
       setBookmarks(existingBookmarks)
 
@@ -82,36 +82,37 @@ export default function PdfBookmarks() {
       
       if (existingBookmarks.length > 0) {
         success(
-          'PDF loaded successfully',
+          t('ui.common.pdfLoadedSuccessfully'),
           [
             { label: t('ui.common.totalPages'), value: pages },
-            { label: 'Existing Bookmarks', value: existingBookmarks.length }
+            { label: t('ui.common.existingBookmarks'), value: existingBookmarks.length }
           ]
         )
       } else {
         warning(
-          'No bookmarks detected',
-          `PDF has ${pages} pages but no existing bookmarks. You can manually add bookmarks.`
+          t('ui.common.noBookmarksDetected'),
+          t('ui.common.pdfWithPagesButNoBookmarks').replace('{pages}', String(pages))
         )
       }
 
     } catch (err) {
-      console.error('加载PDF失败:', err)
-      showError('Failed to load PDF', (err as Error).message || 'Failed to read PDF file')
+      console.error('Failed to load PDF:', err)
+      showError(t('ui.common.failedToLoadPdf'), (err as Error).message || t('ui.common.failedToReadPdf'))
       setFile(null)
-      setProgress({ status: 'error', message: 'Load failed', error: (err as Error).message })
+      setProgress({ status: 'error', message: t('ui.common.loadFailed'), error: (err as Error).message })
     }
 
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
-  }, [showError, success, warning])
+  }, [showError, success, warning, t])
 
-  // 添加书签
+  // Add bookmark
   const addBookmark = (parentId?: string, level: number = 0) => {
+    const defaultTitle = t('ui.common.newBookmark')
     const newBookmark: Bookmark = {
       id: generateId(),
-      title: 'New Bookmark',
+      title: defaultTitle,
       pageNumber: 1,
       level,
       children: [],
@@ -120,10 +121,10 @@ export default function PdfBookmarks() {
     }
 
     if (!parentId) {
-      // 添加到根级
+      // Add to root level
       setBookmarks([...bookmarks, newBookmark])
     } else {
-      // 添加到指定父书签下
+      // Add to specified parent bookmark
       const addToParent = (items: Bookmark[]): Bookmark[] => {
         return items.map(item => {
           if (item.id === parentId) {
@@ -145,18 +146,18 @@ export default function PdfBookmarks() {
     }
 
     setEditingId(newBookmark.id)
-    setEditTitle('New Bookmark')
+    setEditTitle(defaultTitle)
     setEditPage(1)
   }
 
-  // 开始编辑
+  // Start editing
   const startEdit = (bookmark: Bookmark) => {
     setEditingId(bookmark.id)
     setEditTitle(bookmark.title)
     setEditPage(bookmark.pageNumber)
   }
 
-  // 保存编辑
+  // Save edit
   const saveEdit = () => {
     if (!editingId) return
 
@@ -165,7 +166,7 @@ export default function PdfBookmarks() {
         if (item.id === editingId) {
           return {
             ...item,
-            title: editTitle || 'Untitled',
+            title: editTitle || t('ui.common.untitled'),
             pageNumber: Math.max(1, Math.min(editPage, totalPages)),
             isEditing: false
           }
@@ -185,12 +186,13 @@ export default function PdfBookmarks() {
     setEditPage(1)
   }
 
-  // 取消编辑
+  // Cancel edit
   const cancelEdit = (bookmarkId: string) => {
-    // If it's a new bookmark (title is "New Bookmark"), delete it
+    // If it's a new bookmark (title is default "New Bookmark"), delete it
+    const defaultTitle = t('ui.common.newBookmark')
     const removeIfNew = (items: Bookmark[]): Bookmark[] => {
       return items
-        .filter(item => !(item.id === bookmarkId && item.title === 'New Bookmark' && item.isEditing))
+        .filter(item => !(item.id === bookmarkId && item.title === defaultTitle && item.isEditing))
         .map(item => ({
           ...item,
           isEditing: false,
@@ -204,7 +206,7 @@ export default function PdfBookmarks() {
     setEditPage(1)
   }
 
-  // 删除书签
+  // Delete bookmark
   const deleteBookmark = (bookmarkId: string) => {
     const removeBookmark = (items: Bookmark[]): Bookmark[] => {
       return items
@@ -218,7 +220,7 @@ export default function PdfBookmarks() {
     setBookmarks(removeBookmark(bookmarks))
   }
 
-  // 切换展开/折叠
+  // Toggle expand/collapse
   const toggleExpand = (bookmarkId: string) => {
     const toggle = (items: Bookmark[]): Bookmark[] => {
       return items.map(item => {
@@ -234,14 +236,14 @@ export default function PdfBookmarks() {
     setBookmarks(toggle(bookmarks))
   }
 
-  // 统计书签总数
+  // Count total bookmarks
   const countBookmarks = (items: Bookmark[]): number => {
     return items.reduce((count, item) => {
       return count + 1 + countBookmarks(item.children)
     }, 0)
   }
 
-  // 将树形结构转换为扁平列表（用于pdf-lib）
+  // Convert tree structure to flat list (for pdf-lib)
   const flattenBookmarks = (items: Bookmark[], level: number = 0): Array<{title: string, pageNumber: number, level: number}> => {
     const result: Array<{title: string, pageNumber: number, level: number}> = []
     
@@ -260,18 +262,18 @@ export default function PdfBookmarks() {
     return result
   }
 
-  // 应用书签到PDF
+  // Apply bookmarks to PDF
   const handleApply = async () => {
     if (!file) return
 
     if (bookmarks.length === 0) {
-      showError('没有书签', '请至少添加一个书签')
+      showError(t('ui.common.noBookmarksError'), t('ui.common.pleaseAddAtLeastOneBookmark'))
       return
     }
 
     setProgress({
       status: 'processing',
-      message: '正在处理PDF...'
+      message: t('ui.common.processingPdf')
     })
     setResult(null)
 
@@ -279,16 +281,16 @@ export default function PdfBookmarks() {
       const arrayBuffer = await file.arrayBuffer()
       const pdfDoc = await PDFDocument.load(arrayBuffer)
 
-      // 注意：pdf-lib对书签的写入支持有限
-      // 这里我们将书签信息保存到PDF元数据中作为备注
-      // 真正的书签功能需要更底层的PDF库支持
+      // Note: pdf-lib has limited support for writing bookmarks
+      // We save bookmark information to PDF metadata as a workaround
+      // True bookmark functionality requires a lower-level PDF library
 
       const bookmarkData = flattenBookmarks(bookmarks)
       
-      // 将书签信息添加到PDF元数据
+      // Add bookmark information to PDF metadata
       pdfDoc.setSubject(`Bookmarks: ${JSON.stringify(bookmarkData)}`)
       
-      // 保存PDF
+      // Save PDF
       const pdfBytes = await pdfDoc.save()
 
       const fileName = file.name.replace(/\.pdf$/i, '_bookmarked.pdf')
@@ -302,25 +304,25 @@ export default function PdfBookmarks() {
         fileSize: blob.size
       })
 
-      setProgress({ status: 'completed', message: '处理完成' })
+      setProgress({ status: 'completed', message: t('ui.common.processingComplete') })
 
-      success('书签已添加', [
-        { label: '书签数量', value: countBookmarks(bookmarks) },
-        { label: '文件名', value: fileName }
+      success(t('ui.common.bookmarksAdded'), [
+        { label: t('ui.common.bookmarkCount'), value: countBookmarks(bookmarks) },
+        { label: t('ui.common.fileName'), value: fileName }
       ])
 
     } catch (err) {
-      console.error('处理失败:', err)
+      console.error('Failed to process:', err)
       setProgress({
         status: 'error',
-        message: '处理失败',
+        message: t('ui.common.processingFailed'),
         error: (err as Error).message
       })
-      showError('处理失败', (err as Error).message || '未知错误')
+      showError(t('ui.common.processingFailed'), (err as Error).message || t('ui.common.unknownError'))
     }
   }
 
-  // 处理下载
+  // Handle download
   const handleDownload = () => {
     if (!result) return
 
@@ -333,21 +335,21 @@ export default function PdfBookmarks() {
     URL.revokeObjectURL(result.blobUrl)
   }
 
-  // 格式化文件大小
+  // Format file size
   const formatFileSize = (bytes: number): string => {
     if (bytes < 1024) return `${bytes} B`
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
   }
 
-  // 渲染书签树
+  // Render bookmark tree
   const renderBookmark = (bookmark: Bookmark) => {
     const isEditing = editingId === bookmark.id
 
     return (
       <div key={bookmark.id} className="select-none">
         <div className="flex items-center gap-2 py-2 px-3 hover:bg-gray-50 rounded group">
-          {/* 展开/折叠按钮 */}
+          {/* Expand/collapse button */}
           {bookmark.children.length > 0 && (
             <button
               onClick={() => toggleExpand(bookmark.id)}
@@ -361,15 +363,15 @@ export default function PdfBookmarks() {
             </button>
           )}
 
-          {/* 占位符（没有子书签） */}
+          {/* Placeholder (no child bookmarks) */}
           {bookmark.children.length === 0 && (
             <div className="w-4" />
           )}
 
-          {/* 书签图标 */}
+          {/* Bookmark icon */}
           <BookOpen size={16} className="text-blue-600 flex-shrink-0" />
 
-          {/* 书签内容 */}
+          {/* Bookmark content */}
           {isEditing ? (
             <div className="flex-1 flex items-center gap-2">
               <input
@@ -417,7 +419,7 @@ export default function PdfBookmarks() {
                 <span className="text-xs text-gray-500">{t('ui.common.pageWithNumber').replace('{page}', String(bookmark.pageNumber))}</span>
               </div>
 
-              {/* 操作按钮 */}
+              {/* Action buttons */}
               <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 <button
                   onClick={() => addBookmark(bookmark.id, bookmark.level + 1)}
@@ -445,7 +447,7 @@ export default function PdfBookmarks() {
           )}
         </div>
 
-        {/* 子书签 */}
+        {/* Child bookmarks */}
         {bookmark.isExpanded && bookmark.children.length > 0 && (
           <div className="ml-6 border-l-2 border-gray-200 pl-2">
             {bookmark.children.map(child => renderBookmark(child))}
@@ -471,10 +473,10 @@ export default function PdfBookmarks() {
           <label htmlFor="pdf-upload" className="cursor-pointer">
             <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
             <p className="text-lg font-medium text-gray-900 mb-2">
-              {t('ui.common.clickToUpload')} PDF file
+              {t('ui.common.clickToUpload')} PDF
             </p>
             <p className="text-sm text-gray-500">
-              Support single PDF file, max 100MB
+              {t('ui.common.supportSinglePdf')}
             </p>
           </label>
         </div>
@@ -497,7 +499,7 @@ export default function PdfBookmarks() {
               <div>
                 <h3 className="font-medium text-gray-900">{file.name}</h3>
                 <p className="text-sm text-gray-500 mt-1">
-                  共 {totalPages} 页 · {countBookmarks(bookmarks)} 个书签
+                  {t('ui.common.totalPages')}: {totalPages} · {t('ui.common.bookmarkCount')}: {countBookmarks(bookmarks)}
                 </p>
               </div>
               <button
@@ -509,7 +511,7 @@ export default function PdfBookmarks() {
                 }}
                 className="text-sm text-gray-600 hover:text-black transition-colors"
               >
-                重新上传
+                {t('ui.common.reUpload')}
               </button>
             </div>
           </div>
@@ -520,9 +522,9 @@ export default function PdfBookmarks() {
             <div className="flex items-center justify-between p-4 border-b border-gray-200">
               <div className="flex items-center gap-2">
                 <List className="h-5 w-5 text-gray-700" />
-                <h3 className="font-medium text-gray-900">书签管理</h3>
+                <h3 className="font-medium text-gray-900">{t('ui.common.bookmarkManager')}</h3>
                 <span className="text-xs text-gray-500">
-                  {countBookmarks(bookmarks)} 个书签
+                  {t('ui.common.bookmarkCount')}: {countBookmarks(bookmarks)}
                 </span>
               </div>
               <button
@@ -530,7 +532,7 @@ export default function PdfBookmarks() {
                 className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
               >
                 <Plus size={16} />
-                添加书签
+                {t('ui.common.addBookmark')}
               </button>
             </div>
 
@@ -539,12 +541,12 @@ export default function PdfBookmarks() {
               {bookmarks.length === 0 ? (
                 <div className="text-center py-12">
                   <BookOpen className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-                  <p className="text-gray-500 mb-4">还没有书签</p>
+                  <p className="text-gray-500 mb-4">{t('ui.common.noBookmarks')}</p>
                   <button
                     onClick={() => addBookmark()}
                     className="px-4 py-2 border border-gray-300 rounded-lg hover:border-gray-400 transition-colors text-sm"
                   >
-                    添加第一个书签
+                    {t('ui.common.addFirstBookmark')}
                   </button>
                 </div>
               ) : (
@@ -560,11 +562,9 @@ export default function PdfBookmarks() {
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
               <div className="text-sm text-yellow-800">
-                <div className="font-medium mb-1">浏览器端书签限制</div>
+                <div className="font-medium mb-1">{t('ui.common.bookmarkBrowserLimitation')}</div>
                 <p className="text-xs">
-                  由于浏览器端PDF库的限制，书签信息将保存在PDF元数据中。
-                  部分PDF阅读器可能无法完整显示书签层级结构。
-                  建议使用Adobe Acrobat等专业软件查看完整书签。
+                  {t('ui.common.bookmarkBrowserLimitationDesc')}
                 </p>
               </div>
             </div>
@@ -587,19 +587,19 @@ export default function PdfBookmarks() {
             <div className="bg-green-50 border border-green-200 rounded-lg p-4 space-y-2">
               <div className="flex items-center gap-2 text-green-800 font-medium">
                 <CheckCircle className="h-5 w-5" />
-                <span>处理成功！</span>
+                <span>{t('ui.common.processingComplete')}</span>
               </div>
               <ul className="text-sm text-green-700 space-y-1">
-                <li>书签数量: {result.bookmarkCount} 个</li>
-                <li>文件大小: {formatFileSize(result.fileSize)}</li>
-                <li>输出文件: {result.fileName}</li>
+                <li>{t('ui.common.bookmarkCount')}: {result.bookmarkCount}</li>
+                <li>{t('ui.common.fileSize')}: {formatFileSize(result.fileSize)}</li>
+                <li>{t('ui.common.outputFileName')}: {result.fileName}</li>
               </ul>
               <button
                 onClick={handleDownload}
                 className="w-full flex items-center justify-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium mt-3"
               >
                 <Download className="h-5 w-5" />
-                {t('ui.common.download')} PDF with Bookmarks
+                {t('ui.common.download')} {t('ui.common.pdfWithBookmarks')}
               </button>
             </div>
           )}
@@ -623,7 +623,7 @@ export default function PdfBookmarks() {
               ) : (
                 <>
                   <CheckCircle className="h-5 w-5" />
-                  Apply Bookmarks & {t('ui.common.download')}
+                  {t('ui.common.applyBookmarksAndDownload')}
                 </>
               )}
             </button>
@@ -634,12 +634,12 @@ export default function PdfBookmarks() {
       {/* Usage Tips */}
       {!file && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="font-medium text-blue-900 mb-2">{t('ui.common.instructionsTitle')}</h3>
+          <h3 className="font-medium text-blue-900 mb-2">{t('ui.common.bookmarkInstructionsTitle')}</h3>
           <ul className="space-y-1 text-sm text-blue-800">
-            <li>• Add table of contents bookmarks to PDF documents for easy navigation</li>
-            <li>• Support multi-level bookmark hierarchy</li>
-            <li>• Click bookmarks to quickly jump to corresponding pages</li>
-            <li>• Suitable for e-books, papers, technical documents, etc.</li>
+            <li>{t('ui.common.bookmarkInstructions1')}</li>
+            <li>{t('ui.common.bookmarkInstructions2')}</li>
+            <li>{t('ui.common.bookmarkInstructions3')}</li>
+            <li>{t('ui.common.bookmarkInstructions4')}</li>
             <li>• {t('ui.common.allProcessingDoneLocally')}</li>
           </ul>
         </div>

@@ -34,7 +34,7 @@ export default function PdfMerger() {
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise
       return pdf.numPages
     } catch (err) {
-      console.error('获取PDF页数失败:', err)
+      console.error('Failed to get PDF page count:', err)
       throw new Error(t('ui.common.fileReadFailed'))
     }
   }
@@ -63,7 +63,7 @@ export default function PdfMerger() {
       
       return canvas.toDataURL('image/png')
     } catch (err) {
-      console.error('生成缩略图失败:', err)
+      console.error('Failed to generate thumbnail:', err)
       return ''
     }
   }

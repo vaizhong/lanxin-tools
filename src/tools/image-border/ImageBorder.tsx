@@ -62,7 +62,7 @@ export default function ImageBorder() {
 
       for (const file of selectedFiles) {
         if (!file.type.startsWith('image/')) {
-          showError('文件格式错误')
+          showError(t('ui.common.fileTypeError'))
           continue
         }
 

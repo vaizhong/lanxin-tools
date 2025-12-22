@@ -120,7 +120,7 @@ export default function PdfToImage() {
         { label: 'File Name', value: selectedFile.name }
       ])
     } catch (err) {
-      console.error('加载PDF失败:', err)
+      console.error(t('ui.common.fileReadFailed'), err)
       showError('Load failed', (err as Error).message || 'Failed to load PDF file')
     } finally {
       setLoading(false)
@@ -257,20 +257,20 @@ export default function PdfToImage() {
 
       setProgress(prev => ({ ...prev, status: 'completed' }))
 
-      success('转换成功', [
-        { label: '转换页数', value: selectedPages.length },
-        { label: 'ZIP大小', value: formatFileSize(zipBlob.size) },
+      success(t('ui.common.convertSuccess'), [
+        { label: t('ui.common.convertedPages'), value: selectedPages.length },
+        { label: t('ui.common.zipSize'), value: formatFileSize(zipBlob.size) },
         { label: '图片格式', value: format.toUpperCase() }
       ], '转换完成，点击下载按钮保存ZIP文件')
 
     } catch (err) {
-      console.error('转换失败:', err)
+      console.error(t('ui.common.convertFailed'), err)
       setProgress(prev => ({ 
         ...prev, 
         status: 'error',
         error: (err as Error).message 
       }))
-      showError('转换失败', (err as Error).message || '未知错误')
+      showError(t('ui.common.convertFailed'), (err as Error).message || t('ui.common.unknownError'))
     }
   }
 

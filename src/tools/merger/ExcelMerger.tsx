@@ -202,7 +202,7 @@ export default function ExcelMerger() {
         ...prev,
         current: i + 1,
         currentFileName: fileInfo.name,
-        message: `正在处理 ${fileInfo.name}...`
+        message: t('ui.common.processingFileWithName').replace('{name}', fileInfo.name)
       }))
 
       addLog(`Processing file ${i + 1}/${selectedFiles.length}: ${fileInfo.name}`, 'info')
@@ -325,7 +325,7 @@ export default function ExcelMerger() {
         ...prev,
         current: i + 1,
         currentFileName: fileInfo.name,
-        message: `正在处理 ${fileInfo.name}...`
+        message: t('ui.common.processingFileWithName').replace('{name}', fileInfo.name)
       }))
 
       const data = await fileInfo.file.arrayBuffer()

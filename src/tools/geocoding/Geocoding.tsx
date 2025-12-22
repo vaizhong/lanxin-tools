@@ -301,7 +301,7 @@ export default function Geocoding() {
       }
 
       if (convertedRows.length === 0) {
-        showError('没有有效的地址数据')
+        showError(t('ui.common.noValidAddressData'))
         return
       }
 
@@ -548,7 +548,7 @@ export default function Geocoding() {
                     link.download = `geocoding_batch_${Date.now()}.csv`
                     link.click()
                     URL.revokeObjectURL(url)
-                    success('导出成功')
+                    success(t('ui.common.exportSuccess'))
                   }}
                   className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50 flex items-center gap-2"
                 >

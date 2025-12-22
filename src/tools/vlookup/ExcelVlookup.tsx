@@ -342,8 +342,8 @@ export default function ExcelVlookup() {
         ['Total Rows', result.totalRows],
         ['Matched Rows', result.matchedRows],
         ['Unmatched Rows', result.unmatchedRows],
-        ['匹配率', `${result.matchRate.toFixed(2)}%`],
-        ['处理时间', `${result.timeElapsed}ms`]
+        [t('ui.common.matchRateReport'), `${result.matchRate.toFixed(2)}%`],
+        [t('ui.common.processingTimeLabel'), `${result.timeElapsed}ms`]
       ]
       const reportWorkbook = XLSX.utils.book_new()
       const reportSheet = XLSX.utils.aoa_to_sheet(reportData)
@@ -486,7 +486,7 @@ export default function ExcelVlookup() {
                   }}
                   className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
                 >
-                  <option value="">请选择</option>
+                  <option value="">{t('ui.common.pleaseSelect')}</option>
                   {mainFile.headers.map((header, idx) => (
                     <option key={idx} value={header}>{header}</option>
                   ))}
@@ -504,7 +504,7 @@ export default function ExcelVlookup() {
                   }}
                   className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
                 >
-                  <option value="">请选择</option>
+                  <option value="">{t('ui.common.pleaseSelect')}</option>
                   {lookupFile.headers.map((header, idx) => (
                     <option key={idx} value={header}>{header}</option>
                   ))}
@@ -516,7 +516,7 @@ export default function ExcelVlookup() {
             <div className="border border-gray-200 rounded p-6">
               <div className="flex items-center space-x-2 mb-4">
                 <Settings className="w-5 h-5 text-gray-700" />
-                <h3 className="font-medium text-gray-900">匹配选项</h3>
+                <h3 className="font-medium text-gray-900">{t('ui.common.matchOptions')}</h3>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <label className="flex items-center space-x-2 cursor-pointer">
@@ -526,7 +526,7 @@ export default function ExcelVlookup() {
                     onChange={(e) => setIgnoreCase(e.target.checked)}
                     className="w-4 h-4"
                   />
-                  <span className="text-gray-700">忽略大小写</span>
+                  <span className="text-gray-700">{t('ui.common.ignoreCaseLabel')}</span>
                 </label>
                 <label className="flex items-center space-x-2 cursor-pointer">
                   <input
@@ -535,7 +535,7 @@ export default function ExcelVlookup() {
                     onChange={(e) => setTrimSpaces(e.target.checked)}
                     className="w-4 h-4"
                   />
-                  <span className="text-gray-700">去除前后空格</span>
+                  <span className="text-gray-700">{t('ui.common.trimSpaces')}</span>
                 </label>
                 <label className="flex items-center space-x-2 cursor-pointer">
                   <input
@@ -544,10 +544,10 @@ export default function ExcelVlookup() {
                     onChange={(e) => setExportUnmatched(e.target.checked)}
                     className="w-4 h-4"
                   />
-                  <span className="text-gray-700">导出未匹配数据</span>
+                  <span className="text-gray-700">{t('ui.common.exportUnmatchedData')}</span>
                 </label>
                 <div>
-                  <label className="text-gray-700 text-sm mb-1 block">未匹配填充值</label>
+                  <label className="text-gray-700 text-sm mb-1 block">{t('ui.common.unmatchedFillValue')}</label>
                   <input
                     type="text"
                     value={unmatchedValue}
@@ -566,7 +566,7 @@ export default function ExcelVlookup() {
               className="w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded font-medium transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
             >
               <Play className="w-5 h-5" />
-              <span>{processing ? '关联中...' : '开始关联'}</span>
+              <span>{processing ? t('ui.common.joining') : t('ui.common.startJoin')}</span>
             </button>
 
             {/* 进度条 */}
@@ -584,22 +584,22 @@ export default function ExcelVlookup() {
         {/* 结果统计 */}
         {result && (
           <div className="mb-8">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">关联结果</h3>
+            <h3 className="text-lg font-medium text-gray-900 mb-4">{t('ui.common.joinResult')}</h3>
             <div className="grid grid-cols-4 gap-4 mb-6">
               <div className="border border-gray-200 rounded p-4">
-                <p className="text-gray-500 text-sm mb-1">总行数</p>
+                <p className="text-gray-500 text-sm mb-1">{t('ui.common.totalRowsLabel')}</p>
                 <p className="text-2xl font-light text-gray-900">{result.totalRows}</p>
               </div>
               <div className="border border-gray-200 rounded p-4">
-                <p className="text-gray-500 text-sm mb-1">匹配行数</p>
+                <p className="text-gray-500 text-sm mb-1">{t('ui.common.matchedRowsLabel')}</p>
                 <p className="text-2xl font-light text-green-600">{result.matchedRows}</p>
               </div>
               <div className="border border-gray-200 rounded p-4">
-                <p className="text-gray-500 text-sm mb-1">未匹配行数</p>
+                <p className="text-gray-500 text-sm mb-1">{t('ui.common.unmatchedRowsLabel')}</p>
                 <p className="text-2xl font-light text-orange-600">{result.unmatchedRows}</p>
               </div>
               <div className="border border-gray-200 rounded p-4">
-                <p className="text-gray-500 text-sm mb-1">匹配率</p>
+                <p className="text-gray-500 text-sm mb-1">{t('ui.common.matchRateLabel')}</p>
                 <p className="text-2xl font-light text-blue-600">{result.matchRate.toFixed(1)}%</p>
               </div>
             </div>
@@ -608,7 +608,7 @@ export default function ExcelVlookup() {
               onClick={downloadResults}
               className="w-full bg-gray-900 hover:bg-gray-800 text-white py-4 rounded font-medium transition-colors"
             >
-              下载关联结果 (ZIP)
+              {t('ui.common.downloadJoinResult')}
             </button>
           </div>
         )}
@@ -617,7 +617,7 @@ export default function ExcelVlookup() {
         {logs.length > 0 && (
           <div className="border border-gray-200 rounded">
             <div className="p-4 border-b border-gray-200">
-              <h3 className="font-medium text-gray-900">处理日志</h3>
+              <h3 className="font-medium text-gray-900">{t('ui.common.processingLogLabel')}</h3>
             </div>
             <div className="p-4 space-y-2 max-h-64 overflow-y-auto">
               {logs.map((log, idx) => (

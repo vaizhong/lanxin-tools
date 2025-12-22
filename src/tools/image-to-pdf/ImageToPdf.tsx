@@ -96,7 +96,7 @@ export default function ImageToPdf() {
           i.id === img.id ? { ...i, width, height, preview, status: 'ready' } : i
         ))
       } catch (err) {
-        console.error('加载图片失败:', err)
+        console.error(t('ui.common.loadImageFailed'), err)
         setImages(prev => prev.map(i =>
           i.id === img.id ? { ...i, status: 'error', error: 'Load failed' } : i
         ))
@@ -339,13 +339,13 @@ export default function ImageToPdf() {
       ], 'Conversion complete, click download button to save PDF')
 
     } catch (err) {
-      console.error('转换失败:', err)
+      console.error(t('ui.common.convertFailed'), err)
       setProgress(prev => ({
         ...prev,
         status: 'error',
         error: (err as Error).message
       }))
-      showError('转换失败', (err as Error).message || '未知错误')
+      showError(t('ui.common.convertFailed'), (err as Error).message || t('ui.common.unknownError'))
     }
   }
 

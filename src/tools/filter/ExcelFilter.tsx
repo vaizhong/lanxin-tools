@@ -220,7 +220,7 @@ export default function ExcelFilter() {
   // 开始筛选
   const handleFilter = async () => {
     if (!fileData || !file) {
-      addLog('请先上传文件', 'warning')
+      addLog(t('ui.common.pleaseUploadFileFirst'), 'warning')
       return
     }
 
@@ -244,7 +244,7 @@ export default function ExcelFilter() {
     setIsProcessing(true)
     setResult(null)
     setLogMessages([])
-    addLog(`开始筛选，逻辑: ${config.logic}，条件数: ${config.conditions.length}`, 'info')
+    addLog(t('ui.common.startFilteringWithLogic').replace('{logic}', config.logic).replace('{count}', String(config.conditions.length)), 'info')
 
     const startTime = performance.now()
 
@@ -274,12 +274,12 @@ export default function ExcelFilter() {
 
       setResult(filterResult)
 
-      addLog(`✓ 筛选完成！`, 'success')
-      addLog(`  - 原始行数: ${originalRows}`, 'info')
-      addLog(`  - 筛选结果: ${filteredCount} 行`, 'info')
-      addLog(`  - 过滤掉: ${removedRows} 行`, 'info')
-      addLog(`  - 保留率: ${filterRate}%`, 'info')
-      addLog(`  - 耗时: ${timeElapsed.toFixed(0)}ms`, 'info')
+      addLog(`✓ ${t('ui.common.filterComplete')}`, 'success')
+      addLog(`  - ${t('ui.common.originalRowCount').replace('{count}', String(originalRows))}`, 'info')
+      addLog(`  - ${t('ui.common.filteredResultRows').replace('{count}', String(filteredCount))}`, 'info')
+      addLog(`  - ${t('ui.common.removedRowsCount').replace('{count}', String(removedRows))}`, 'info')
+      addLog(`  - ${t('ui.common.retentionRatePercent').replace('{rate}', filterRate)}`, 'info')
+      addLog(`  - ${t('ui.common.timeElapsedMs').replace('{time}', timeElapsed.toFixed(0))}`, 'info')
 
       // 生成文件
       await generateFile([headerRow, ...filteredRows])
@@ -524,7 +524,7 @@ export default function ExcelFilter() {
           {/* 输出文件名 */}
           <div>
             <label htmlFor="outputFileName" className="block text-sm font-medium mb-2">
-              输出文件名
+              {t('ui.common.outputFileName')}
             </label>
             <input
               type="text"

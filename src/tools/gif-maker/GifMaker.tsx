@@ -6,6 +6,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { Upload, Play, Trash2, Download, GripVertical, Plus, Minus } from 'lucide-react'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import type { ImageFrame, GifSettings, GifResult, GifProgress } from './types'
 import {
   FPS_PRESETS,
@@ -17,6 +18,7 @@ import {
 
 export default function GifMaker() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const draggedIndex = useRef<number | null>(null)
 
@@ -50,7 +52,7 @@ export default function GifMaker() {
       if (selectedFiles.length === 0) return
 
       if (selectedFiles.length < 2) {
-        showError('至少需要2张图片')
+        showError(t('ui.common.atLeastTwoImages'))
         return
       }
 
@@ -59,7 +61,7 @@ export default function GifMaker() {
       for (let i = 0; i < selectedFiles.length; i++) {
         const file = selectedFiles[i]
         if (!file.type.startsWith('image/')) {
-          showError('文件格式错误')
+          showError(t('ui.common.fileTypeError'))
           continue
         }
 
@@ -191,7 +193,7 @@ export default function GifMaker() {
     link.download = `animated_${Date.now()}.webp`
     link.click()
 
-    success('下载成功')
+    success(t('ui.common.downloadSuccess'))
   }
 
   // 清空所有帧

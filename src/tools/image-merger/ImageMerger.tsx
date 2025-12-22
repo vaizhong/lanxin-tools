@@ -282,7 +282,7 @@ export default function ImageMerger() {
         { label: t('ui.common.fileSize'), value: formatFileSize(mergeResult.fileSize) }
       ])
     } catch (error) {
-      showError('拼接失败', (error as Error).message)
+      showError(t('ui.common.mergeFailed'), (error as Error).message)
     } finally {
       setIsProcessing(false)
     }

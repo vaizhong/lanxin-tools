@@ -23,12 +23,12 @@ L.Icon.Default.mergeOptions({
 
 // 颜色选项
 const COLORS = [
-  { name: '蓝色', value: '#3B82F6' },
-  { name: '红色', value: '#EF4444' },
-  { name: '绿色', value: '#10B981' },
-  { name: '黄色', value: '#F59E0B' },
-  { name: '紫色', value: '#8B5CF6' },
-  { name: '粉色', value: '#EC4899' },
+  { name: 'Blue', value: '#3B82F6' },
+  { name: 'Red', value: '#EF4444' },
+  { name: 'Green', value: '#10B981' },
+  { name: 'Yellow', value: '#F59E0B' },
+  { name: 'Purple', value: '#8B5CF6' },
+  { name: 'Pink', value: '#EC4899' },
 ]
 
 // 地图点击事件处理组件
@@ -115,7 +115,7 @@ export default function MapAnnotation() {
       setMarkers([...markers, newMarker])
       setEditingMarker(newMarker)
       setIsAdding(false)
-      success('标记已添加，请编辑信息')
+      success(t('ui.common.markerAddedPleaseEdit'))
     },
     [isAdding, markers, selectedGroup, groups, success]
   )
@@ -136,7 +136,7 @@ export default function MapAnnotation() {
     (updated: MapMarker) => {
       setMarkers(markers.map((m) => (m.id === updated.id ? updated : m)))
       setEditingMarker(null)
-      success('标记已更新')
+      success(t('ui.common.markerUpdated'))
     },
     [markers, success]
   )
@@ -148,7 +148,7 @@ export default function MapAnnotation() {
       if (editingMarker?.id === id) {
         setEditingMarker(null)
       }
-      success('标记已删除')
+      success(t('ui.common.markerDeleted'))
     },
     [markers, editingMarker, success]
   )
@@ -162,7 +162,7 @@ export default function MapAnnotation() {
     }
     setGroups([...groups, newGroup])
     setSelectedGroup(newGroup.id)
-    success('分组已添加')
+    success(t('ui.common.groupAdded'))
   }, [groups, success])
 
   // 导出数据
@@ -180,7 +180,7 @@ export default function MapAnnotation() {
     link.download = `map_annotations_${Date.now()}.json`
     link.click()
     URL.revokeObjectURL(url)
-    success('导出成功')
+    success(t('ui.common.exportSuccess'))
   }, [markers, groups, success])
 
   // 导入数据
@@ -199,9 +199,9 @@ export default function MapAnnotation() {
           if (data.groups && Array.isArray(data.groups)) {
             setGroups(data.groups)
           }
-          success('导入成功')
+          success(t('ui.common.importSuccess'))
         } catch (err) {
-          showError('导入失败：文件格式错误')
+          showError(t('ui.common.importFailed'), t('ui.common.fileTypeError'))
         }
       }
       reader.readAsText(file)
@@ -229,7 +229,7 @@ export default function MapAnnotation() {
       {/* 工具栏 */}
       <div className="bg-white border border-gray-200 rounded-lg p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-medium">工具栏</h3>
+          <h3 className="font-medium">{t('ui.common.toolbar')}</h3>
           <div className="flex gap-2">
             <button
               onClick={() => {
@@ -243,11 +243,11 @@ export default function MapAnnotation() {
               }`}
             >
               <Plus className="w-4 h-4" />
-              {isAdding ? '取消添加' : '添加标记'}
+              {isAdding ? t('ui.common.cancelAdd') : t('ui.common.addMarker')}
             </button>
             <label className="px-4 py-2 rounded border border-gray-300 hover:bg-gray-50 flex items-center gap-2 cursor-pointer">
               <Upload className="w-4 h-4" />
-              导入
+              {t('ui.common.import')}
               <input
                 type="file"
                 accept=".json"
@@ -261,14 +261,14 @@ export default function MapAnnotation() {
               className="px-4 py-2 rounded border border-gray-300 hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Download className="w-4 h-4" />
-              导出
+              {t('ui.common.export')}
             </button>
           </div>
         </div>
 
         {/* 分组选择 */}
         <div className="flex items-center gap-3 mb-4">
-          <label className="text-sm font-medium">当前分组：</label>
+          <label className="text-sm font-medium">{t('ui.common.currentGroup')}</label>
           <select
             value={selectedGroup}
             onChange={(e) => setSelectedGroup(e.target.value)}
@@ -286,7 +286,7 @@ export default function MapAnnotation() {
             className="px-3 py-2 text-sm border border-gray-300 rounded hover:bg-gray-50"
           >
             <Plus className="w-4 h-4 inline mr-1" />
-            新建分组
+            {t('ui.common.newGroup')}
           </button>
         </div>
 
@@ -315,7 +315,7 @@ export default function MapAnnotation() {
             onChange={(e) => setFilterGroup(e.target.value)}
             className="px-3 py-2 border border-gray-300 rounded"
           >
-            <option value="all">所有分组</option>
+            <option value="all">{t('ui.common.allGroups')}</option>
             {groups.map((group) => (
               <option key={group.id} value={group.id}>
                 {group.name}
@@ -328,9 +328,9 @@ export default function MapAnnotation() {
       {/* 地图 */}
       <div className="bg-white border border-gray-200 rounded-lg p-6">
         <div className="mb-4">
-          <h3 className="font-medium">地图</h3>
+          <h3 className="font-medium">{t('ui.common.map')}</h3>
           {isAdding && (
-            <p className="text-sm text-blue-600 mt-1">点击地图添加标记</p>
+            <p className="text-sm text-blue-600 mt-1">{t('ui.common.clickMapToAddMarker')}</p>
           )}
         </div>
         <div className="h-96 w-full rounded border border-gray-300 overflow-hidden">
@@ -386,7 +386,7 @@ export default function MapAnnotation() {
       {editingMarker && (
         <div className="bg-white border border-gray-200 rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-medium">编辑标记</h3>
+            <h3 className="font-medium">{t('ui.common.editMarker')}</h3>
             <button
               onClick={() => setEditingMarker(null)}
               className="text-gray-400 hover:text-gray-600"
@@ -397,7 +397,7 @@ export default function MapAnnotation() {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-2">标题</label>
+              <label className="block text-sm font-medium mb-2">{t('ui.common.title')}</label>
               <input
                 type="text"
                 value={editingMarker.title}
@@ -408,7 +408,7 @@ export default function MapAnnotation() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-2">描述</label>
+              <label className="block text-sm font-medium mb-2">{t('ui.common.description')}</label>
               <textarea
                 value={editingMarker.description}
                 onChange={(e) =>
@@ -420,7 +420,7 @@ export default function MapAnnotation() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-2">分组</label>
+                <label className="block text-sm font-medium mb-2">{t('ui.common.group')}</label>
                 <select
                   value={editingMarker.group}
                   onChange={(e) =>
@@ -436,7 +436,7 @@ export default function MapAnnotation() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">颜色</label>
+                <label className="block text-sm font-medium mb-2">{t('ui.common.color')}</label>
                 <div className="grid grid-cols-6 gap-2">
                   {COLORS.map((color) => (
                     <button
@@ -479,7 +479,7 @@ export default function MapAnnotation() {
       {/* 标记列表 */}
       {filteredMarkers.length > 0 && (
         <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h3 className="font-medium mb-4">标记列表 ({filteredMarkers.length})</h3>
+          <h3 className="font-medium mb-4">{t('ui.common.markerList')} ({filteredMarkers.length})</h3>
           <div className="space-y-2">
             {filteredMarkers.map((marker) => {
               const group = groups.find((g) => g.id === marker.group)

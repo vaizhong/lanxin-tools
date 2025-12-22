@@ -53,7 +53,7 @@ export default function ExcelColumns() {
       const data = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' }) as any[][]
 
       if (data.length === 0) {
-        error('文件错误', '文件为空')
+        error(t('ui.common.fileError'), t('ui.common.fileIsEmpty'))
         return
       }
 
@@ -78,7 +78,7 @@ export default function ExcelColumns() {
       
       addHistory('upload', t('ui.common.uploadFileLog').replace('{name}', uploadedFile.name))
     } catch (err) {
-      error('文件读取失败', String(err))
+      error(t('ui.common.fileReadFailed'), String(err))
     }
   }
 
@@ -270,8 +270,8 @@ export default function ExcelColumns() {
 
     const { columnIndices, newName, delimiter } = mergeDialog
     
-    if (columnIndices.length < 2) {
-      error('操作错误', '请至少选择2列进行合并')
+      if (columnIndices.length < 2) {
+      error(t('ui.common.operationError'), t('ui.common.atLeastTwoColumns'))
       return
     }
 
@@ -303,7 +303,7 @@ export default function ExcelColumns() {
     setColumns(newCols)
     updatePreview(newData, newCols)
     setMergeDialog(null)
-    addHistory('merge', `合并 ${columnIndices.length} 列 → ${newName}`)
+    addHistory('merge', t('ui.common.mergeColumnsWithCount').replace('{count}', String(columnIndices.length)).replace('{name}', newName))
   }
 
   /**
@@ -614,7 +614,7 @@ export default function ExcelColumns() {
                 onClick={() => setRenameDialog(null)}
                 className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50"
               >
-                取消
+                {t('ui.common.cancel')}
               </button>
               <button
                 onClick={() => renameColumn(renameDialog.index, renameDialog.name)}
@@ -696,13 +696,13 @@ export default function ExcelColumns() {
                 onClick={() => setMergeDialog(null)}
                 className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50"
               >
-                取消
+                {t('ui.common.cancel')}
               </button>
               <button
                 onClick={mergeColumns}
                 className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
               >
-                合并
+                {t('ui.common.merge')}
               </button>
             </div>
           </div>

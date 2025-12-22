@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx'
 import JSZip from 'jszip'
 import { Upload, CheckCircle, Filter as FilterIcon } from 'lucide-react'
 import type { DedupMode, DedupConfig, DedupResult, DuplicateGroup } from './types'
+import { useTranslation } from '../../i18n'
 export default function ExcelDedup() {
   // 状态管理
   const [file, setFile] = useState<File | null>(null)
@@ -27,6 +28,7 @@ export default function ExcelDedup() {
   })
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const { t } = useTranslation()
 
   // 添加日志
   const addLog = (message: string, type: 'info' | 'success' | 'warning' | 'error' = 'info') => {
@@ -173,7 +175,7 @@ export default function ExcelDedup() {
   // 开始去重
   const handleDedup = async () => {
     if (!fileData || !file) {
-      addLog('请先上传文件', 'warning')
+      addLog(t('ui.common.pleaseUploadFileFirst'), 'warning')
       return
     }
 
@@ -376,7 +378,7 @@ export default function ExcelDedup() {
       addLog(`✓ 文件已下载: ${files[0].name}`, 'success')
     } else {
       // 多个文件，打包成ZIP
-      addLog('正在打包文件...', 'info')
+      addLog(t('ui.common.packingFiles'), 'info')
       const zip = new JSZip()
       files.forEach(({ name, blob }) => {
         zip.file(name, blob)

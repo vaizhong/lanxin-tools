@@ -11,6 +11,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import * as turf from '@turf/turf'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import { AutoFallbackTileLayer } from '../../utils/mapTiles'
 import type { MeasurementPoint, MeasurementMode } from './types'
 export type InputMode = 'map' | 'manual' | 'file'
@@ -39,6 +40,7 @@ function MapClickHandler({
 
 export default function DistanceMeasurement() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   const [inputMode, setInputMode] = useState<InputMode>('map')
   const [mode, setMode] = useState<MeasurementMode>('distance')
@@ -251,7 +253,7 @@ export default function DistanceMeasurement() {
       totalDistance: distance,
     })
 
-    success('计算完成')
+    success(t('ui.common.calculationComplete'))
   }, [manualInput, success, showError])
 
   // 自动识别坐标列
@@ -433,7 +435,7 @@ export default function DistanceMeasurement() {
       })
 
       if (results.length === 0) {
-        showError('没有有效的坐标数据')
+        showError(t('ui.common.noValidCoordinateData'))
         return
       }
 

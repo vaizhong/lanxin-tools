@@ -10,6 +10,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import * as XLSX from 'xlsx'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import { AutoFallbackTileLayer } from '../../utils/mapTiles'
 import type { Geofence, GeofenceCheckResult } from './types'
 import { isPointInGeofence, batchCheckPoints, calculatePolygonArea, formatArea } from './utils'
@@ -42,6 +43,7 @@ function MapClickHandler({
 
 export default function Geofence() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   const [geofences, setGeofences] = useState<Geofence[]>([])
   const [drawingMode, setDrawingMode] = useState<'circle' | 'polygon' | null>(null)
@@ -62,7 +64,7 @@ export default function Geofence() {
     setDrawingMode('circle')
     setCurrentCircle(null)
     setCurrentPolygon([])
-    success('请在地图上点击设置圆心，然后拖动设置半径')
+    success(t('ui.common.clickToSetCenter'))
   }, [success])
 
   // 创建多边形围栏
@@ -70,7 +72,7 @@ export default function Geofence() {
     setDrawingMode('polygon')
     setCurrentCircle(null)
     setCurrentPolygon([])
-    success('请在地图上点击多个点绘制多边形，双击完成')
+    success(t('ui.common.clickToDrawPolygon'))
   }, [success])
 
   // 地图点击处理
@@ -103,7 +105,7 @@ export default function Geofence() {
       setGeofences([...geofences, newGeofence])
       setDrawingMode(null)
       setCurrentCircle(null)
-      success('圆形围栏创建成功')
+      success(t('ui.common.circleGeofenceCreated'))
     } else if (drawingMode === 'polygon' && currentPolygon.length >= 3) {
       const name = `多边形围栏 ${geofences.length + 1}`
       const newGeofence: Geofence = {
@@ -117,9 +119,9 @@ export default function Geofence() {
       setGeofences([...geofences, newGeofence])
       setDrawingMode(null)
       setCurrentPolygon([])
-      success('多边形围栏创建成功')
+      success(t('ui.common.polygonGeofenceCreated'))
     } else {
-      showError('请完成围栏绘制')
+      showError(t('ui.common.pleaseCompleteGeofenceDrawing'))
     }
   }, [drawingMode, currentCircle, currentPolygon, geofences, success, showError])
 
@@ -127,7 +129,7 @@ export default function Geofence() {
   const handleDeleteGeofence = useCallback(
     (id: string) => {
       setGeofences(geofences.filter((g) => g.id !== id))
-      success('围栏已删除')
+      success(t('ui.common.geofenceDeleted'))
     },
     [geofences, success]
   )
@@ -151,7 +153,7 @@ export default function Geofence() {
       )
       setEditingGeofence(null)
       setEditingName('')
-      success('名称已更新')
+      success(t('ui.common.nameUpdated'))
     }
   }, [editingGeofence, editingName, geofences, success])
 
@@ -161,12 +163,12 @@ export default function Geofence() {
     const lng = parseFloat(checkPoint.lng)
 
     if (isNaN(lat) || isNaN(lng)) {
-      showError('请输入有效的坐标')
+      showError(t('ui.common.pleaseEnterValidCoordinate'))
       return
     }
 
     if (geofences.length === 0) {
-      showError('请先创建围栏')
+      showError(t('ui.common.pleaseCreateGeofenceFirst'))
       return
     }
 
@@ -190,12 +192,12 @@ export default function Geofence() {
       .filter((line) => line.length > 0)
 
     if (lines.length === 0) {
-      showError('请输入坐标数据')
+      showError(t('ui.common.pleaseEnterCoordinateData'))
       return
     }
 
     if (geofences.length === 0) {
-      showError('请先创建围栏')
+      showError(t('ui.common.pleaseCreateGeofenceFirst'))
       return
     }
 
@@ -213,7 +215,7 @@ export default function Geofence() {
     }
 
     if (points.length === 0) {
-      showError('没有有效的坐标数据')
+      showError(t('ui.common.noValidCoordinateDataForCheck'))
       return
     }
 
@@ -231,7 +233,7 @@ export default function Geofence() {
       if (!file) return
 
       if (geofences.length === 0) {
-        showError('请先创建围栏')
+        showError(t('ui.common.pleaseCreateGeofenceFirst'))
         return
       }
 
@@ -305,7 +307,7 @@ export default function Geofence() {
   // 导出结果
   const handleExportResults = useCallback(() => {
     if (checkResults.length === 0) {
-      showError('没有检测结果')
+      showError(t('ui.common.noCheckResults'))
       return
     }
 
@@ -323,7 +325,7 @@ export default function Geofence() {
     link.download = `geofence_check_${Date.now()}.csv`
     link.click()
     URL.revokeObjectURL(url)
-    success('导出成功')
+    success(t('ui.common.exportSuccess'))
   }, [checkResults, success, showError])
 
   return (

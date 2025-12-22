@@ -70,7 +70,7 @@ export default function MapScreenshot() {
   // 截图
   const handleCapture = useCallback(async () => {
     if (!mapContainerRef.current) {
-      showError('地图容器未找到')
+      showError(t('ui.common.mapContainerNotFound'))
       return
     }
 
@@ -88,9 +88,9 @@ export default function MapScreenshot() {
         height: result.height,
       })
 
-      success('截图成功', [
-        { label: '格式', value: result.format.toUpperCase() },
-        { label: '尺寸', value: `${result.width} × ${result.height} px` },
+      success(t('ui.common.screenshotSuccess'), [
+        { label: t('ui.common.format'), value: result.format.toUpperCase() },
+        { label: t('ui.common.size'), value: `${result.width} × ${result.height} px` },
         { label: '文件大小', value: formatFileSize(result.size) },
       ])
     } catch (err) {
@@ -110,7 +110,7 @@ export default function MapScreenshot() {
     link.download = `map_screenshot_${Date.now()}.${ext}`
     link.click()
     URL.revokeObjectURL(result.url)
-    success('下载成功')
+    success(t('ui.common.downloadSuccess'))
   }, [result, success])
 
   // 清除结果

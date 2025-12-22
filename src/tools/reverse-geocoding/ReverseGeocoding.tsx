@@ -10,6 +10,7 @@ import * as XLSX from 'xlsx'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import { AutoFallbackTileLayer } from '../../utils/mapTiles'
 import type { ReverseGeocodingResult, BatchReverseGeocodingItem } from './types'
 import type { CoordinateSystem } from '../coordinate-converter/types'
@@ -32,6 +33,7 @@ function MapCenter({ lat, lng }: { lat: number; lng: number }) {
 
 export default function ReverseGeocoding() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   const [inputMode, setInputMode] = useState<'single' | 'batch' | 'file'>('single')
   const [coordinateSystem, setCoordinateSystem] = useState<CoordinateSystem>('wgs84')
@@ -67,12 +69,12 @@ export default function ReverseGeocoding() {
     const lng = parseFloat(coordinate.lng)
 
     if (isNaN(lat) || isNaN(lng)) {
-      showError('请输入有效的坐标值')
+      showError(t('ui.common.pleaseEnterValidCoordinates'))
       return
     }
 
     if (!validateCoordinate(lat, lng)) {
-      showError('坐标超出有效范围（纬度：-90~90，经度：-180~180）')
+      showError(t('ui.common.coordinatesOutOfRange'))
       return
     }
 
@@ -102,9 +104,9 @@ export default function ReverseGeocoding() {
 
       setResult(response.result)
 
-      success('查询成功', [
-        { label: '输入坐标', value: `${lat.toFixed(6)}, ${lng.toFixed(6)} (${coordinateSystem.toUpperCase()})` },
-        { label: 'WGS84坐标', value: `${response.lat.toFixed(6)}, ${response.lng.toFixed(6)}` },
+      success(t('ui.common.querySuccess'), [
+        { label: t('ui.common.inputCoordinates'), value: `${lat.toFixed(6)}, ${lng.toFixed(6)} (${coordinateSystem.toUpperCase()})` },
+        { label: t('ui.common.wgs84Coordinates'), value: `${response.lat.toFixed(6)}, ${response.lng.toFixed(6)}` },
         { label: '地址', value: response.result.displayName },
       ])
     } catch (err) {
@@ -122,7 +124,7 @@ export default function ReverseGeocoding() {
       .filter((line) => line.length > 0)
 
     if (lines.length === 0) {
-      showError('请输入坐标数据')
+      showError(t('ui.common.pleaseEnterCoordinateData'))
       return
     }
 
@@ -286,7 +288,7 @@ export default function ReverseGeocoding() {
   // 处理文件批量查询
   const handleFileReverseGeocode = useCallback(async () => {
     if (!fileData || fileData.latColumnIndex === null || fileData.lngColumnIndex === null) {
-      showError('请选择坐标列')
+      showError(t('ui.common.pleaseSelectCoordinateColumns'))
       return
     }
 
@@ -351,7 +353,7 @@ export default function ReverseGeocoding() {
       }
 
       if (convertedRows.length === 0) {
-        showError('没有有效的坐标数据')
+        showError(t('ui.common.noValidCoordinateData'))
         return
       }
 
@@ -664,7 +666,7 @@ export default function ReverseGeocoding() {
                     link.download = `reverse_geocoding_batch_${Date.now()}.csv`
                     link.click()
                     URL.revokeObjectURL(url)
-                    success('导出成功')
+                    success(t('ui.common.exportSuccess'))
                   }}
                   className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50 flex items-center gap-2"
                 >

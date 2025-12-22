@@ -128,7 +128,7 @@ export default function PdfEncrypt() {
     }
 
     if (selectedFile.size > 100 * 1024 * 1024) {
-      showError('文件过大', '文件大小不能超过100MB')
+      showError(t('ui.common.fileTooLarge'), t('ui.common.fileSizeCannotExceed100MB'))
       return
     }
 
@@ -150,7 +150,7 @@ export default function PdfEncrypt() {
           )
         }
       } catch (err) {
-        console.error('检查加密状态失败:', err)
+        console.error('Failed to check encryption status:', err)
       }
     }
 
@@ -167,12 +167,12 @@ export default function PdfEncrypt() {
     }
 
     if (!userPassword) {
-      showError('密码为空', '请设置用户密码（打开密码）')
+      showError(t('ui.common.passwordEmpty'), t('ui.common.pleaseSetUserPassword'))
       return
     }
 
     if (userPasswordStrength.score < 2) {
-      showError('密码强度不足', '密码强度太弱，建议使用更复杂的密码')
+      showError(t('ui.common.passwordStrengthInsufficient'), t('ui.common.passwordTooWeak'))
       return
     }
 

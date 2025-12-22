@@ -97,7 +97,7 @@ export default function ExcelValidator() {
       setData(fileData)
       setResult(null)
     } catch (err) {
-      error('文件读取失败', String(err))
+      error(t('ui.common.fileReadFailed'), String(err))
     }
   }
 
@@ -112,7 +112,7 @@ export default function ExcelValidator() {
       type,
       enabled: true,
       config: template.config || {},
-      message: template.message || '验证失败'
+      message: template.message || t('ui.common.validationFailed')
     }
     setRules([...rules, newRule])
     setShowAddRule(false)
@@ -464,7 +464,7 @@ export default function ExcelValidator() {
               }}
               className="text-sm text-red-600 hover:text-red-700"
             >
-              重新上传
+              {t('ui.common.reUpload')}
             </button>
           </div>
         </div>
@@ -486,7 +486,7 @@ export default function ExcelValidator() {
           
           {rules.length === 0 ? (
             <div className="p-8 text-center text-gray-500">
-              暂无验证规则，点击"添加规则"开始
+              {t('ui.common.noValidationRules')}
             </div>
           ) : (
             <div className="divide-y divide-gray-200">
@@ -516,7 +516,7 @@ export default function ExcelValidator() {
                         )}
                         {rule.type === 'range' && (
                           <p className="text-xs text-gray-400 mt-1">
-                            范围: {rule.config.min ?? '∞'} ~ {rule.config.max ?? '∞'}
+                            {t('ui.common.rangeLabel')}: {rule.config.min ?? '∞'} ~ {rule.config.max ?? '∞'}
                           </p>
                         )}
                         {rule.type === 'length' && (
@@ -567,7 +567,7 @@ export default function ExcelValidator() {
           <div className="grid grid-cols-4 gap-4">
             <div className="border border-gray-200 rounded p-4 text-center">
               <p className="text-2xl font-light text-gray-900">{result.totalRows}</p>
-              <p className="text-sm text-gray-500 mt-1">总行数</p>
+              <p className="text-sm text-gray-500 mt-1">{t('ui.common.totalRowsLabel2')}</p>
             </div>
             <div className="border border-green-200 rounded p-4 text-center bg-green-50">
               <p className="text-2xl font-light text-green-600">{result.passedRows}</p>
@@ -575,7 +575,7 @@ export default function ExcelValidator() {
             </div>
             <div className="border border-red-200 rounded p-4 text-center bg-red-50">
               <p className="text-2xl font-light text-red-600">{result.errorRows}</p>
-              <p className="text-sm text-gray-500 mt-1">错误</p>
+              <p className="text-sm text-gray-500 mt-1">{t('ui.common.errorRows')}</p>
             </div>
             <div className="border border-blue-200 rounded p-4 text-center bg-blue-50">
               <p className="text-2xl font-light text-blue-600">

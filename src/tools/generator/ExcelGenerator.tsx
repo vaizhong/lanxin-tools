@@ -197,7 +197,7 @@ export default function ExcelGenerator() {
       const worksheet = XLSX.utils.aoa_to_sheet([headers, ...data])
       XLSX.utils.book_append_sheet(workbook, worksheet, 'Generated Data')
 
-      const fileName = `测试数据_${rowCount}行_${Date.now()}.xlsx`
+      const fileName = t('ui.common.testDataFileName').replace('{rows}', String(rowCount)).replace('{timestamp}', String(Date.now()))
 
       // 保存数据供下载
       setGeneratedData({
@@ -411,16 +411,16 @@ export default function ExcelGenerator() {
                   <option value="name_cn">Chinese Name</option>
                   <option value="name_en">English Name</option>
                   <option value="phone">Phone Number</option>
-                  <option value="email">邮箱</option>
-                  <option value="idcard">身份证号</option>
-                  <option value="address">地址</option>
-                  <option value="company">公司名</option>
-                  <option value="number">随机数字</option>
-                  <option value="date">日期</option>
-                  <option value="text">随机文本</option>
-                  <option value="boolean">布尔值</option>
+                  <option value="email">{t('ui.common.email')}</option>
+                  <option value="idcard">{t('ui.common.idCard')}</option>
+                  <option value="address">{t('ui.common.address')}</option>
+                  <option value="company">{t('ui.common.company')}</option>
+                  <option value="number">{t('ui.common.randomNumber')}</option>
+                  <option value="date">{t('ui.common.date')}</option>
+                  <option value="text">{t('ui.common.randomText')}</option>
+                  <option value="boolean">{t('ui.common.boolean')}</option>
                   <option value="uuid">UUID</option>
-                  <option value="custom">自定义列表</option>
+                  <option value="custom">{t('ui.common.customList')}</option>
                 </select>
               </div>
 
@@ -429,7 +429,7 @@ export default function ExcelGenerator() {
                 <>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">最小值</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.minValue')}</label>
                       <input
                         type="number"
                         value={editingColumn.config.min ?? 0}
@@ -441,7 +441,7 @@ export default function ExcelGenerator() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">最大值</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.maxValue')}</label>
                       <input
                         type="number"
                         value={editingColumn.config.max ?? 100}
@@ -454,7 +454,7 @@ export default function ExcelGenerator() {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">小数位数</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.decimalPlaces')}</label>
                     <input
                       type="number"
                       value={editingColumn.config.decimals ?? 0}
@@ -475,7 +475,7 @@ export default function ExcelGenerator() {
                 <>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">开始日期</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.startDate')}</label>
                       <input
                         type="date"
                         value={editingColumn.config.startDate || '2020-01-01'}
@@ -487,7 +487,7 @@ export default function ExcelGenerator() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">结束日期</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.endDate')}</label>
                       <input
                         type="date"
                         value={editingColumn.config.endDate || new Date().toISOString().split('T')[0]}
@@ -500,7 +500,7 @@ export default function ExcelGenerator() {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">日期格式</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.dateFormat')}</label>
                     <select
                       value={editingColumn.config.format || 'YYYY-MM-DD'}
                       onChange={(e) => setEditingColumn({
@@ -521,7 +521,7 @@ export default function ExcelGenerator() {
               {editingColumn.type === 'text' && (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">最小长度</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.minLength')}</label>
                     <input
                       type="number"
                       value={editingColumn.config.minLength ?? 5}
@@ -534,7 +534,7 @@ export default function ExcelGenerator() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">最大长度</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">{t('ui.common.maxLength')}</label>
                     <input
                       type="number"
                       value={editingColumn.config.maxLength ?? 20}
@@ -553,7 +553,7 @@ export default function ExcelGenerator() {
               {editingColumn.type === 'custom' && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    选项列表（每行一个）
+                    {t('ui.common.optionList')}
                   </label>
                   <textarea
                     value={(editingColumn.config.customList || []).join('\n')}
@@ -574,13 +574,13 @@ export default function ExcelGenerator() {
                 onClick={() => setEditingColumn(null)}
                 className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50"
               >
-                取消
+                {t('ui.common.cancel')}
               </button>
               <button
                 onClick={() => updateColumn(editingColumn)}
                 className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
               >
-                保存
+                {t('ui.common.save')}
               </button>
             </div>
           </div>

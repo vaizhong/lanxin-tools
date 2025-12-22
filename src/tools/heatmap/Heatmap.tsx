@@ -10,6 +10,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import * as XLSX from 'xlsx'
 import { useNotification } from '../../components/common/Notification'
+import { useTranslation } from '../../i18n'
 import { AutoFallbackTileLayer } from '../../utils/mapTiles'
 import type { HeatPoint, HeatmapSettings } from './types'
 import { drawHeatmap, defaultGradient } from './utils'
@@ -83,6 +84,7 @@ function HeatmapLayer({
 
 export default function Heatmap() {
   const { success, error: showError } = useNotification()
+  const { t } = useTranslation()
 
   const [points, setPoints] = useState<HeatPoint[]>([])
   const [mapBounds, setMapBounds] = useState<L.LatLngBounds | null>(null)
@@ -204,7 +206,7 @@ export default function Heatmap() {
         link.download = `heatmap_${Date.now()}.png`
         link.click()
         URL.revokeObjectURL(url)
-        success('热力图已导出')
+        success(t('ui.common.heatmapExported'))
       }
     }, 'image/png')
   }, [points, settings, success])

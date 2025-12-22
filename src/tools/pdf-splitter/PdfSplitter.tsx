@@ -54,7 +54,7 @@ export default function PdfSplitter() {
       
       return canvas.toDataURL('image/png')
     } catch (err) {
-      console.error('生成缩略图失败:', err)
+      console.error('Failed to generate thumbnail:', err)
       return ''
     }
   }
@@ -116,7 +116,7 @@ export default function PdfSplitter() {
       ])
 
     } catch (err) {
-      console.error('加载PDF失败:', err)
+      console.error('Failed to load PDF:', err)
       showError('Load failed', (err as Error).message || 'Failed to read PDF file')
       setFile(null)
     } finally {

@@ -44,7 +44,7 @@ export default function ImageCompare() {
       if (!file) return
 
       if (!file.type.startsWith('image/')) {
-        showError('请上传图片文件')
+        showError(t('ui.common.pleaseUploadImage'))
         return
       }
 
@@ -56,9 +56,9 @@ export default function ImageCompare() {
           width: img.width,
           height: img.height,
         })
-        success(`图片${index}加载成功`)
+        success(t('ui.common.imageLoadSuccessWithIndex').replace('{index}', String(index)))
       } catch (err) {
-        showError('图片加载失败')
+        showError(t('ui.common.imageLoadFailed'))
       }
     },
     [success, showError]
@@ -77,7 +77,7 @@ export default function ImageCompare() {
   // 生成差异图
   const handleGenerateDiff = useCallback(async () => {
     if (!image1 || !image2 || !canvasRef.current) {
-      showError('请上传两张图片')
+      showError(t('ui.common.pleaseUploadTwoImages'))
       return
     }
 
@@ -154,9 +154,9 @@ export default function ImageCompare() {
         diffPercentage,
       })
 
-      success(`差异分析完成: ${diffPercentage.toFixed(2)}% 像素不同`)
+      success(t('ui.common.diffAnalysisComplete').replace('{percentage}', diffPercentage.toFixed(2)))
     } catch (err) {
-      showError('差异分析失败')
+      showError(t('ui.common.diffAnalysisFailed'))
     }
   }, [image1, image2, success, showError])
 
@@ -201,7 +201,7 @@ export default function ImageCompare() {
     link.download = `diff_${Date.now()}.png`
     link.click()
 
-    success('下载成功')
+    success(t('ui.common.downloadSuccess'))
   }
 
   // 清空

@@ -36,7 +36,7 @@ export default function ImageExif() {
       if (!file) return
 
       if (!file.type.startsWith('image/')) {
-        showError('请上传图片文件')
+        showError(t('ui.common.pleaseUploadImage'))
         return
       }
 
@@ -44,9 +44,9 @@ export default function ImageExif() {
         const preview = URL.createObjectURL(file)
         setImageFile({ file, preview })
         await loadExifData(file)
-        success('图片加载成功')
+        success(t('ui.common.imageLoadSuccess'))
       } catch (err) {
-        showError('图片加载失败')
+        showError(t('ui.common.imageLoadFailed'))
       }
     },
     [success, showError]
@@ -123,9 +123,9 @@ export default function ImageExif() {
       setResult(result)
       setExifData(editingData as ExifData)
       setIsEditing(false)
-      success('EXIF信息已更新（注意：浏览器端EXIF编辑功能有限）')
+      success(t('ui.common.exifUpdated'))
     } catch (err) {
-      showError('保存失败')
+      showError(t('ui.common.saveFailed'))
     }
   }
 
@@ -162,9 +162,9 @@ export default function ImageExif() {
 
       setResult(result)
       setExifData(null)
-      success('EXIF信息已清除')
+      success(t('ui.common.exifCleared'))
     } catch (err) {
-      showError('清除失败')
+      showError(t('ui.common.clearFailed'))
     }
   }
 
@@ -187,7 +187,7 @@ export default function ImageExif() {
     link.download = `no_exif_${result.originalFile}`
     link.click()
 
-    success('下载成功')
+    success(t('ui.common.downloadSuccess'))
   }
 
   // 清空
